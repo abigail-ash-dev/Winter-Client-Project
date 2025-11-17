@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Template</title>
+    <link th:replace="fragments/header :: bootstrap-css"/>
+</head>
+
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="container mt-5">
+    <h1 class="mb-3">Welcome to Demo</h1>
+    <p>This demo project</p>
+    <a href="/menu" class="btn btn-primary">View Menu</a>
+</main>
+
+<div th:replace="fragments/footer :: footer-links"></div>
+<div th:replace="fragments/footer :: bootstrap-js"></div>
+</body>
+</html>
