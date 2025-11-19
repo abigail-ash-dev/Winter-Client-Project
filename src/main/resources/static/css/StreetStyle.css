@@ -9,7 +9,7 @@ body {
     box-sizing: border-box;
 }
 
-#main-street-label {
+#street-label {
     background: linear-gradient(135deg, #6ed595 0%, #4ba281 100%);
     color: white;
     padding: 20px 40px;
