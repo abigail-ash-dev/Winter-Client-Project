@@ -39,14 +39,14 @@ body {
 
 .first-block {
     width: 200px;
-    height: 200px;
+    height: 100px;
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
     transition: transform 0.3s;
 }
 
 .first-block-background {
     width: 180px;
-    height: 180px;
+    height: 80px;
     fill: #6ed595;
     stroke: #4ba281;
     stroke-width: 4px;
