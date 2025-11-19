@@ -18,13 +18,13 @@
     let currentStreet = "main"; //Track which street viewer is seeing
 
     async function renderMap(){
-        const map = document.getElementById("map");//DOM element represting container for the blocks
+        const map = document.getElementById("map");//DOM element representing container for the blocks
         map.innerHTML = ''; //clear map div before rendering new blocks-not to stack old blocks on top of new ones
 
         //Main Street
         //check if user is viewing the main street
         if (currentStreet === "main"){
-            const res = await fetch('/api/mainStreet');
+            const res = await fetch('/mainStreet');
             const data = await res.json();
 
             //loop through each main street block:create div element,assign name to it for styling, move left and top based on coordinates
@@ -53,12 +53,12 @@
             if(Array.isArray(currentStreet)){
                 //fetch each subId
                 for(const subId of currentStreet){
-                    const res = await fetch(`/api/secondaryStreet/${subId}`);//use currentstreet ID to query API
+                    const res = await fetch(`/secondaryStreet/${subId}`);//use currentstreet ID to query API
                     const blocks = await res.json();
                     allBlocks =allBlocks.concat(blocks);
                 }
             } else{
-                const res = await fetch(`/api/secondaryStreet/${subId}`);
+                const res = await fetch(`/secondaryStreet/${subId}`);
                 const blocks = await res.json();
                 allBlocks = allBlocks.concat(blocks);
             }
