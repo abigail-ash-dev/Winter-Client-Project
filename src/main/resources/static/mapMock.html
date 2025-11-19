@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Map Mock</title>
+    <style>
+        #map { width: 600px; height: 400px; border: 1px solid #ccc; position: relative; margin: 20px auto; }
+        .block { width: 100px; height: 50px; position: absolute; text-align: center; cursor: pointer; background: #8bfa87; border-radius: 5px; padding: 5px; }
+        .back { background: #7af4ff; }
+    </style>
+</head>
+<body>
+<h2>Community Map</h2>
+<div id="map"></div>
+
+<script>
+    let currentStreet = "main"; //Track which street viewer is seeing
+
+    async function renderMap(){
+        const map = document.getElementById("map");//DOM element represting container for the blocks
+        map.innerHTML = ''; //clear map div before rendering new blocks-not to stack old blocks on top of new ones
+
+        //Main Street
+        //check if user is viewing the main street
+        if (currentStreet === "main"){
+            const res = await fetch('/api/mainStreet');
+            const data = await res.json();
+
+            //loop through each main street block:create div element,assign name to it for styling, move left and top based on coordinates
+            //given in backend,display block name inside the div
+            data.forEach(block => {
+                const div = document.createElement('div')
+                div.className = 'block';
+                div.style.left = block.x + 'px';
+                div.style.top = block.y + 'px';
+                div.innerHTML = block.name;
+
+                //check if main street block has a subcategory when clicked.
+                // if it does, set the currentstreet to subcategory ID,render the subcategory street
+                div.onclick = () =>{
+                    if(block.subCategories && block.subCategories.length > 0){
+                        currentStreet = block.subCategories;//store currentStreet as an array
+                        renderMap();//show secondary street
+                    }
+                }
+                map.appendChild(div);// add newly created div into #map container so that it appears on the page
+            });
+
+        } else{
+            //Secondary Street:fetch secondary street blocks from backend
+            let allBlocks =[];
+            if(Array.isArray(currentStreet)){
+                //fetch each subId
+                for(const subId of currentStreet){
+                    const res = await fetch(`/api/secondaryStreet/${subId}`);//use currentstreet ID to query API
+                    const blocks = await res.json();
+                    allBlocks =allBlocks.concat(blocks);
+                }
+            } else{
+                const res = await fetch(`/api/secondaryStreet/${subId}`);
+                const blocks = await res.json();
+                allBlocks = allBlocks.concat(blocks);
+            }
+
+            //Back button: When clicked it resets currentstreet to main and rerenders the mainstreet
+            const backDiv = document.createElement('div');
+            backDiv.className = 'block back';
+            backDiv.style.left = '250px';
+            backDiv.style.top = '10px';
+            backDiv.innerHTML = 'Back';
+            backDiv.onclick = () => {
+                currentStreet = "main";
+                renderMap();
+            }
+            map.appendChild(backDiv);
+
+            //Render secondary blocks
+            allBlocks.forEach(block => {
+                const div = document.createElement('div');
+                div.className = 'block';
+                div.style.left = block.x + 'px';
+                div.style.top = block.y + 'px';
+                div.innerHTML = block.name;
+                div.onclick = () => alert(`Clicked ${block.name} info panel`);
+                map.appendChild(div);//add the newly created block into the map container
+            });
+        }
+    }
+    //initial render
+    renderMap();
+</script>
+</body>
+</html>
