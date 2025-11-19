@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Adding Info Box</title>
+</head>
+<body>
+<div style="display: flex; align-items: flex-start; gap: 10px;">
+    <svg width="500" height="500" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="300" x="100" y="100" rx="20" ry="20" style="fill:red;stroke:black;stroke-width:5;opacity:0.5" display="inline" id="clickable-block"></rect>
+        <text x="170" y="240" dominant-baseline="middle" font-size="30px" fill="black"> Block 040100 </text>
+    </svg>
+    <div id="Panel" style=" display: none; border: 10px solid black; padding: 10px;">
+        <h2>Organisation Tester</h2>
+        <table>
+            <tr>
+                <th> Name:</th>
+                <td> bfeiuygfei</td>
+            </tr>
+            <tr>
+                <th> Description:</th>
+                <td> bfeiuygfei</td>
+            </tr>
+            <tr>
+                <th> Links:</th>
+                <td> bfeiuygfei</td>
+            </tr>
+            <tr>
+                <th> Promotion:</th>
+                <td> bfeiuygfei</td>
+            </tr>
+        </table>
+        <button id = "close-button"> Close</button>
+    </div>
+</div>
+
+<script>
+    const clickableBlock = document.getElementById('clickable-block');
+    const infoBlock = document.getElementById('Panel');
+    const closeButton = document.getElementById('close-button');
+    function openInfo () {
+        infoBlock.style.display = 'inline';
+    }
+    function closeInfo(){
+        infoBlock.style.display = 'none';
+    }
+    clickableBlock.addEventListener('click',openInfo);
+    closeButton.addEventListener('click', closeInfo)
+</script>
+</body>
+</body>
+</html>
