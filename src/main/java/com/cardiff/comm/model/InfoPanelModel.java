@@ -31,10 +31,12 @@ public class InfoPanelModel {
         List<InfoItem> items = new ArrayList<>();
 
         // Address
-        items.add(new InfoItem(
-                "Address",
-                dto.getAddress()
-        ));
+        if (dto.getInfoText() != null) {
+            items.add(new InfoItem(
+                    "Address",      // TODO: Need to clarify(distinguish) this label name
+                    dto.getInfoText()
+            ));
+        }
 
         // Category
         if (dto.getSubCategory() != null) {
@@ -44,17 +46,9 @@ public class InfoPanelModel {
             ));
         }
 
-        // Info text (e.g., opening hours, address)
-        if (dto.getInfoText() != null) {
-            items.add(new InfoItem(
-                    "Information",
-                    dto.getInfoText()
-            ));
-        }
-
         return InfoPanelModel.builder()
                 .address(dto.getAddress())
-                .category(dto.getSubCategory())
+                .category(dto.getMainCategory())
                 .level(dto.getLevel())
                 .items(items)
                 .build();
