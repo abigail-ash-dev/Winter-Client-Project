@@ -4,6 +4,10 @@ import com.cardiff.comm.dto.BlockDTO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+/**
+ * Organisation block model - represents actual organisations
+ * Blocks representing actual organisations (shows info panel when clicked)
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class OrganisationBlockModel extends BlockModel {
@@ -14,6 +18,9 @@ public class OrganisationBlockModel extends BlockModel {
 
     private InfoPanelModel infoPanel;
 
+    /**
+     * Returns organisation name for display
+     */
     @Override
     public String getDisplayName() {
         return title != null ? title : address;
@@ -24,11 +31,20 @@ public class OrganisationBlockModel extends BlockModel {
         return "ORGANISATION";
     }
 
+    /**
+     * Checks if detailed information is available
+     * @return true if title or description exists
+     */
     public boolean hasDetailedInfo() {
         return title != null || description != null;
     }
 
-    // Factory method
+    /**
+     * Factory method to convert DTO to Model
+     * Convert all information in BlockDTO to OrganizationBlockModel and also create InfoPanelModel
+     * @param dto DTO retrieved from database
+     * @return converted OrganisationBlockModel
+     */
     public static OrganisationBlockModel fromDTO(BlockDTO dto) {
         OrganisationBlockModel model = new OrganisationBlockModel();
 

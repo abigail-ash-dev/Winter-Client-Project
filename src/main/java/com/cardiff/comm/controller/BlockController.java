@@ -11,6 +11,10 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
+/**
+ * Controller for handling block-related web requests
+ * Handles user web requests and returns appropriate views
+ */
 @Slf4j
 @Controller
 @RequestMapping("/")
@@ -19,8 +23,9 @@ public class BlockController {
     private final BlockService blockService;
 
     /**
-     * index page - Show All Main Blocks
+     * Index page - Displays Main Street
      * GET /
+     * @return ModelAndView containing main blocks and view name
      */
     @GetMapping("/")
     public ModelAndView home() {

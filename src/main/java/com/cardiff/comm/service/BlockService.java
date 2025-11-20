@@ -11,6 +11,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Service layer for block business logic
+ * Intermediate layer between Repository and Controller
+ * - Data retrieval and transformation
+ * - Business logic processing
+ * - Transaction management
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -19,7 +26,8 @@ public class BlockService {
     private final BlockRepository blockRepository;
 
     /**
-     * Get All Main Street Blocks
+     * Fetches and transforms all Main Street blocks
+     * @return List of Main Street Block Models
      */
     public List<CategoryBlockModel> getMainBlocks() {
         List<BlockDTO> mainCategoryDTOs = blockRepository.findMainStreetBlocks();

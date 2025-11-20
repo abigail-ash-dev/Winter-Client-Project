@@ -14,12 +14,23 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * Repository for block data access
+ * Responsible for querying block information from database
+ */
 @Repository
 @RequiredArgsConstructor
 public class BlockRepository {
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
 
+    /**
+     * Fetches all blocks on Main Street
+     * Query Condition:
+     * - Blocks where NR and NL are NULL (only Main Street)
+     * - Join with the block_labels table to retrieve main category names
+     * @return List of Main Street Block DTOs
+     */
     public List<BlockDTO> findMainStreetBlocks() {
         String sql = """
                         SELECT
@@ -47,9 +58,14 @@ public class BlockRepository {
         return jdbc.query(sql, new BlockRowMapper());
     }
 
+    /**
+     * Converts database ResultSet to BlockDTO
+     * Mapping & JSON arrays parsing (links, promos)
+     */
     private class BlockRowMapper implements RowMapper<BlockDTO> {
         @Override
         public BlockDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
+            // Map basic fields
             BlockDTO dto = BlockDTO.builder()
                     .blockId(rs.getLong("block_id"))
                     .address(rs.getString("address"))

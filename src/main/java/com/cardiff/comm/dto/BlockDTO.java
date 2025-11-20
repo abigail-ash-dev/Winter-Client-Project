@@ -7,34 +7,49 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * BlockDTO (Data Transfer Object)
+ * Transfers data between database and application layer
+ * Represents each "block" in the logical map
+ */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class BlockDTO {
     private Long blockId;
-    private String address;  // "02", "0201", "020101"
+    private String address;     // "02", "0201", "020101"
 
-    private String ns;
-    private String nr;
-    private String nl;
+    // Address components
+    private String ns;          // Position on Main Street
+    private String nr;          // Position on Secondary Road
+    private String nl;          // Position on Tertiary Lane
 
-    private String mainCategory;
-    private String subCategory;
-    private String level;  // MAIN, SECONDARY, TERTIARY
+    // Category Information
+    private String mainCategory;    // "Food & Drinks"
+    private String subCategory;     // "Restaurant"
+    private String level;       // MAIN, SECONDARY, TERTIARY
 
-    private String title;
+    // Organisation Information
+    private String title;           // Organisation name
     private String description;
-    private String infoText;
+    private String infoText;        // Additional info (e.g., address)
     private String svgData;
-
-    private List<LinkDTO> links;
+    private List<LinkDTO> links;    // Social Media info
     private List<PromoDTO> promos;
 
+    /**
+     * Checks if this is an organisation block
+     * @return true if it is an organisation block
+     */
     public boolean isOrganisation() {
         return svgData == null && svgData.isEmpty();
     }
 
+    /**
+     * Checks if this is a category block
+     * @return true if it is a category block
+     */
     public boolean isCategory() {
         return svgData != null && !svgData.isEmpty();
     }

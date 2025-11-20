@@ -5,6 +5,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * External link information object
+ * Stores organisation's social media and website links
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -12,6 +16,6 @@ import lombok.NoArgsConstructor;
 public class LinkDTO {
     private Long linkId;
 
-    private String type;  // Instagram, Facebook...
+    private String type;    // Instagram, Facebook...
     private String url;
 }
