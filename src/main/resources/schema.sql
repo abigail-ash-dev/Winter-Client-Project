@@ -25,8 +25,7 @@ CREATE TABLE IF NOT EXISTS block_labels (
     NR VARCHAR(2) COMMENT 'Secondary Road ID (00-99)',
     NL VARCHAR(2) COMMENT 'Tertiary Lane ID (00-99)',
     name VARCHAR(100) NOT NULL COMMENT 'Label name',
-    level ENUM('MAIN', 'SECONDARY', 'TERTIARY') NOT NULL COMMENT 'Hierarchy level',
-    description TEXT COMMENT 'Label description'
+    level ENUM('MAIN', 'SECONDARY', 'TERTIARY') NOT NULL COMMENT 'Hierarchy level'
 ) ENGINE=InnoDB;
 
 -- SVG Table
