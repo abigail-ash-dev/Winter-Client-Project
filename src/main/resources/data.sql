@@ -11,7 +11,7 @@ ALTER TABLE links AUTO_INCREMENT = 1;
 ALTER TABLE promos AUTO_INCREMENT = 1;
 
 INSERT INTO block_labels (NS, NR, NL, name, level)
-VALUES ('00', NULL, NULL, 'Main', 'MAIN'),
+VALUES ('00', NULL, NULL, 'Main Street', 'MAIN'),
        ('01', NULL, NULL, 'Food & Drink', 'MAIN'),
        ('02', NULL, NULL, 'Cafes & Bakeries', 'MAIN'),
        ('03', NULL, NULL, 'Retail', 'MAIN'),
