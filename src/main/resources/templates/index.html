@@ -3,42 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Template</title>
-    <style>
-        .main-street {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 50px;
-        }
-
-        .block {
-            text-align: center;
-            cursor: pointer;
-        }
-
-        .block svg {
-            transition: transform 0.2s;
-        }
-
-        .block:hover svg {
-            transform: scale(1.05);
-        }
-
-        .block-name {
-            margin-top: 10px;
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-
-        .first-block {
-            cursor: default;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/BlockStyle.css">
 </head>
 
 <body>
-
 <main class="container mt-5">
     <!-- Temporary Header for user location -->
     <div id="street-label">
