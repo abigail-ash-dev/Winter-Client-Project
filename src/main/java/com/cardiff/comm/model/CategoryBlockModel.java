@@ -60,11 +60,16 @@ public class CategoryBlockModel extends BlockModel {
      * @return Navigation URL
      */
     public String getNavigationUrl() {
-        if (nl != null) {
+        //Main Street block navigate to secondary street
+        if (nr == null && nl == null) {
+            return String.format("/secondary?ns=%s",ns);
+        }
+        //Secondary Street block navigate to sub category
+        else if (nl != null) {
             return String.format("/blocks/secondary-road?ns=%s&nr=%s", ns, nr);
-        } else if (nr != null) {
-            return String.format("/blocks/category/%s/%s", ns, nr);
-        } else {
+        }
+        //default navigation
+        else {
             return String.format("/blocks/category/%s", ns);
         }
     }
