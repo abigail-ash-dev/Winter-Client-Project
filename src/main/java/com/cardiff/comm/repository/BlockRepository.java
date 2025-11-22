@@ -67,31 +67,33 @@ public class BlockRepository {
      */
     public List<BlockDTO> findSecondaryStreetBlocks(String ns) {
         String sql = """
-                        SELECT b.block_id,
-                        b.NR AS address,
-                        b.NS, b.NR,b.NL,
-                        NULL AS main_category,
-                        bl.name AS sub_category,
-                        'SECONDARY' AS level,
-                        NULL AS title,
-                        NULL AS description,
-                        NULL AS info_text,
-                        NULL AS svg_data,
-                        NULL AS links,
-                        NULL AS promos
-                        FROM blocks b
-                        INNER JOIN block_labels bl
-                        ON b.NS = bl.NS
-                        AND b.NR =bl.NR
-                        AND bl.NL IS NULL
-                        WHERE b.NS =?
-                        AND b.NR IS NOT  NULL
-                        and b.NL IS NULL
-                        ORDER BY b.NR
+            SELECT 
+                b.block_id,
+                b.NR AS address,
+                b.NS, b.NR, b.NL,
+                NULL AS main_category,
+                bl.name AS sub_category,
+                'SECONDARY' AS level,
+                NULL AS title,
+                NULL AS description,
+                NULL AS info_text,
+                NULL AS svg_data,
+                NULL AS links,
+                NULL AS promos
+            FROM blocks b
+            LEFT JOIN block_labels bl
+                ON b.NS = bl.NS
+                AND b.NR = bl.NR
+                AND bl.NL IS NULL
+            WHERE b.NS = ?
+              AND b.NR IS NOT NULL
+              AND b.NL IS NULL
+            ORDER BY b.NR
         """;
-        return jdbc.query(sql, new BlockRowMapper(), ns);
 
+        return jdbc.query(sql, new BlockRowMapper(), ns);
     }
+
 
     /**
      * Converts database ResultSet to BlockDTO

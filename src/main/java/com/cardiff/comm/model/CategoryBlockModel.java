@@ -60,6 +60,11 @@ public class CategoryBlockModel extends BlockModel {
      * @return Navigation URL
      */
     public String getNavigationUrl() {
+        // Special case: If nr = "00", go back to main street
+        if ("00".equals(nr)) {
+            return "/";
+        }
+
         //Main Street block navigate to secondary street
         if (nr == null && nl == null) {
             return String.format("/secondary?ns=%s",ns);
