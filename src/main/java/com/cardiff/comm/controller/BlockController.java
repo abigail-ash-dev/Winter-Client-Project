@@ -39,7 +39,6 @@ public class BlockController {
     public ModelAndView secondary(String ns){
         ModelAndView mav = new ModelAndView("secondary");
         List<CategoryBlockModel> secondaryBlocks = blockService.getSecondaryBlocks(ns);
-        mav.addObject("ns", ns);
         mav.addObject("secondaryBlocks", secondaryBlocks);
 
         return mav;
