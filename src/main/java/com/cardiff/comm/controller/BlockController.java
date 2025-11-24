@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -36,11 +37,20 @@ public class BlockController {
         return mav;
     }
 
+    /**
+     * Handles GET requests to the /secondary page.
+     * Retrieves all secondary street blocks for the given navigationId
+     * and passes them to the "secondary" view for rendering.
+     */
     @GetMapping("/secondary")
-    public ModelAndView secondary(String ns){
+    public ModelAndView secondary(@RequestParam("navigationId") Long navigationId) {
         ModelAndView mav = new ModelAndView("secondary");
-        List<CategoryBlockModel> secondaryBlocks = blockService.getSecondaryBlocks(ns);
+
+        List<NavigationBlockModel> secondaryBlocks =
+                blockService.getSecondaryBlocksByNavigationId(navigationId);
+
         mav.addObject("secondaryBlocks", secondaryBlocks);
+        mav.addObject("navigationId", navigationId);
 
         return mav;
     }

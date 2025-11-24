@@ -61,39 +61,43 @@ public class BlockRepository {
     }
 
     /**
-     * Fetches all blocks on Secondary Street
-     * Query Condition:
-     * - Blocks where  NL is NULL (only Secondary Street)
-     * - Join with the block_labels table to retrieve main category names
-     * @return List of Secondary Street Block DTOs
+     * Retrieves all Secondary Street blocks for a given navigation level.
+     * Uses the navigationId (current_navigation_id) to load only the blocks
+     * belonging to the selected secondary category. Returns all blocks where:
+     * - NR is not null (secondary row)
+     * - NL is null (not a tertiary block)
+     * Joins with block_labels to fetch the sub-category name for each block.
      */
-    public List<BlockDTO> findSecondaryStreetBlocks(String ns) {
+    public List<BlockDTO> findSecondaryStreetBlocksByNavigationId(Long navigationId) {
         String sql = """
-            SELECT 
+            SELECT
                 b.block_id,
                 b.NR AS address,
-                b.NS, b.NR, b.NL,
+                b.NS,
+                b.NR,
+                b.NL,
                 NULL AS main_category,
                 bl.name AS sub_category,
                 'SECONDARY' AS level,
+                'Navigation' AS block_type,
                 NULL AS title,
                 NULL AS description,
                 NULL AS info_text,
                 NULL AS svg_data,
                 NULL AS links,
                 NULL AS promos
-            FROM blocks b
+            FROM map_blocks b
             LEFT JOIN block_labels bl
                 ON b.NS = bl.NS
                 AND b.NR = bl.NR
                 AND bl.NL IS NULL
-            WHERE b.NS = ?
+            WHERE b.current_navigation_id = ?
               AND b.NR IS NOT NULL
               AND b.NL IS NULL
-            ORDER BY b.NR
+            ORDER BY b.NR;
         """;
 
-        return jdbc.query(sql, new BlockRowMapper(), ns);
+        return jdbc.query(sql, new BlockRowMapper(), navigationId);
     }
 
 
