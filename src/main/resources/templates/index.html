@@ -16,7 +16,7 @@
     <div id="main-street">
         <!-- All blocks -->
         <div th:each="block : ${mainBlocks}">
-            <!-- Label Block (00) -->
+            <!-- Label Block -->
             <div th:if="${block.blockType == 'Label'}" class="first-block block">
                 <svg width="150" height="150">
                     <circle cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
@@ -28,10 +28,9 @@
                 <div class="block-name" th:text="${block.name}">Main</div>
             </div>
 
-            <!-- Navigation Blocks (01-05) -->
+            <!-- Navigation Blocks -->
             <a th:if="${block.blockType == 'Navigation'}"
-               th:href="@{/secondary(navigationId=${block.targetNavigationId})}"
-               class="block-link">
+               th:href="@{/secondary(navigationId=${block.targetNavigationId})}">
                 <div class="block">
                     <svg width="150" height="150">
                         <rect x="20" y="20" width="110" height="110" rx="10"
@@ -40,6 +39,18 @@
                               th:text="${block.ns}">01</text>
                     </svg>
                     <div class="block-name" th:text="${block.name}">Category</div>
+                </div>
+            </a>
+
+            <a th:if="${block.blockType == 'Organisation'}">
+                <div class="block">
+                    <svg width="150" height="150">
+                        <rect x="20" y="20" width="110" height="110" rx="10"
+                              fill="#9C27B0" stroke="#333" stroke-width="3"/>
+                        <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
+                              th:text="${block.ns}">06</text>
+                    </svg>
+                    <div class="block-name" th:text="${block.displayName}">Organisation</div>
                 </div>
             </a>
         </div>

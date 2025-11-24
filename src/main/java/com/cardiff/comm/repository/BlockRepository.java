@@ -42,15 +42,40 @@ public class BlockRepository {
                 n_target.name AS main_category,
                 NULL AS sub_category,
                 'MAIN' AS level,
-                NULL AS title,
-                NULL AS description,
-                NULL AS info_text,
-                NULL AS svg_data,
-                NULL AS links,
-                NULL AS promos
+                pc.main_text_title AS title,
+                o.description,
+                pi.info_text,
+                pc.svg_data,
+                (
+                    SELECT JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'linkType', pl.link_type,
+                            'description', pl.link_description,
+                            'url', pl.link_url
+                        )
+                    )
+                    FROM panel_link pl
+                    WHERE pl.organisation_id = o.organisation_id
+                ) AS links,
+                (
+                    SELECT JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'text', pp.promo_text,
+                            'type', pp.promo_type
+                        )
+                    )
+                    FROM panel_promos pp
+                    WHERE pp.organisation_id = o.organisation_id
+                ) AS promos
             FROM map_blocks b
             LEFT JOIN navigations n_target 
                 ON b.target_navigation_id = n_target.navigation_id
+            LEFT JOIN organisations o 
+                ON b.organisation_id = o.organisation_id
+            LEFT JOIN panel_content pc 
+                ON o.organisation_id = pc.organisation_id
+            LEFT JOIN panel_info pi 
+                ON o.organisation_id = pi.organisation_id
             WHERE b.current_navigation_id = 1
             ORDER BY b.NS
             """;

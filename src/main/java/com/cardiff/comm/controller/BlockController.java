@@ -1,5 +1,6 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.NavigationBlockModel;
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class BlockController {
     @GetMapping("/")
     public ModelAndView home() {
         ModelAndView mav = new ModelAndView("index");
-        List<NavigationBlockModel> mainBlocks = blockService.getMainBlocks();
+        List<BlockModel> mainBlocks = blockService.getMainBlocks();
         mav.addObject("mainBlocks", mainBlocks);
         return mav;
     }
