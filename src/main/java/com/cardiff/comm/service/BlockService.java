@@ -1,7 +1,9 @@
 package com.cardiff.comm.service;
 
 import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.NavigationBlockModel;
+import com.cardiff.comm.model.OrganisationBlockModel;
 import com.cardiff.comm.repository.BlockRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,13 +29,19 @@ public class BlockService {
 
     /**
      * Fetches and transforms all Main Street blocks
-     * @return List of Main Street Block Models
+     * Main Street can have both Navigation and Organisation blocks
      */
-    public List<NavigationBlockModel> getMainBlocks() {
-        List<BlockDTO> mainCategoryDTOs = blockRepository.findMainStreetBlocks();
+    public List<BlockModel> getMainBlocks() {
+        List<BlockDTO> mainDTOs = blockRepository.findMainStreetBlocks();
 
-        return mainCategoryDTOs.stream()
-                .map(NavigationBlockModel::fromDTO)
+        return mainDTOs.stream()
+                .map(dto -> {
+                    if ("Organisation".equals(dto.getBlockType())) {
+                        return OrganisationBlockModel.fromDTO(dto);
+                    } else {
+                        return NavigationBlockModel.fromDTO(dto);
+                    }
+                })
                 .collect(Collectors.toList());
     }
 
