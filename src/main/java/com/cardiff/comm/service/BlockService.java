@@ -1,7 +1,7 @@
 package com.cardiff.comm.service;
 
 import com.cardiff.comm.dto.BlockDTO;
-import com.cardiff.comm.model.CategoryBlockModel;
+import com.cardiff.comm.model.NavigationBlockModel;
 import com.cardiff.comm.repository.BlockRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,11 +29,11 @@ public class BlockService {
      * Fetches and transforms all Main Street blocks
      * @return List of Main Street Block Models
      */
-    public List<CategoryBlockModel> getMainBlocks() {
+    public List<NavigationBlockModel> getMainBlocks() {
         List<BlockDTO> mainCategoryDTOs = blockRepository.findMainStreetBlocks();
 
         return mainCategoryDTOs.stream()
-                .map(CategoryBlockModel::fromDTO)
+                .map(NavigationBlockModel::fromDTO)
                 .collect(Collectors.toList());
     }
 
