@@ -55,13 +55,58 @@ public class BlockRepository {
                         ORDER BY b.NS
                 """;
 
-        return jdbc.query(sql, new BlockRowMapper());
+        return jdbc.query(sql, new BlockRowMapper());//returns Block ID, Address(NS),Main category name,hardcoded values frontend expects but main doesn't use,Sorted by NS
     }
+
+    /**
+     * Fetches all blocks on Secondary Street
+     * Query Condition:
+     * - Blocks where  NL is NULL (only Secondary Street)
+     * - Join with the block_labels table to retrieve main category names
+     * @return List of Secondary Street Block DTOs
+     */
+    public List<BlockDTO> findSecondaryStreetBlocks(String ns) {
+        String sql = """
+            SELECT 
+                b.block_id,
+                b.NR AS address,
+                b.NS, b.NR, b.NL,
+                NULL AS main_category,
+                bl.name AS sub_category,
+                'SECONDARY' AS level,
+                NULL AS title,
+                NULL AS description,
+                NULL AS info_text,
+                NULL AS svg_data,
+                NULL AS links,
+                NULL AS promos
+            FROM blocks b
+            LEFT JOIN block_labels bl
+                ON b.NS = bl.NS
+                AND b.NR = bl.NR
+                AND bl.NL IS NULL
+            WHERE b.NS = ?
+              AND b.NR IS NOT NULL
+              AND b.NL IS NULL
+            ORDER BY b.NR
+        """;
+
+        return jdbc.query(sql, new BlockRowMapper(), ns);
+    }
+
 
     /**
      * Converts database ResultSet to BlockDTO
      * Mapping & JSON arrays parsing (links, promos)
      */
+    /*For my Understanding -Kelly
+    BlockRowMapper:
+    Reads each row of SQL result
+    Creates BlockDTO object
+    Maps simple fields(ns,nr,categories...)
+    Parses JSON fields (links,promos-stored as strings) into Java lists
+    returns a complete Block DTO ready for use by service layer
+    * */
     private class BlockRowMapper implements RowMapper<BlockDTO> {
         @Override
         public BlockDTO mapRow(ResultSet rs, int rowNum) throws SQLException {

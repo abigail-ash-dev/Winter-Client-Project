@@ -34,4 +34,14 @@ public class BlockController {
         mav.addObject("mainBlocks", mainBlocks);
         return mav;
     }
+
+    @GetMapping("/secondary")
+    public ModelAndView secondary(String ns){
+        ModelAndView mav = new ModelAndView("secondary");
+        List<CategoryBlockModel> secondaryBlocks = blockService.getSecondaryBlocks(ns);
+        mav.addObject("secondaryBlocks", secondaryBlocks);
+
+        return mav;
+    }
 }
+

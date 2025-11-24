@@ -28,7 +28,13 @@ VALUES ('01', '01', NULL, 'Restaurant', 'SECONDARY'),
        ('04', '02', NULL, 'Salon', 'SECONDARY'),
        ('04', '03', NULL, 'Barber', 'SECONDARY'),
        ('05', '01', NULL, 'Club', 'SECONDARY'),
-       ('05', '02', NULL, 'Bar', 'SECONDARY');
+       ('05', '02', NULL, 'Bar', 'SECONDARY'),
+
+       ('01', '00', NULL, 'Food & Drink Street', 'SECONDARY'),
+       ('02', '00', NULL, 'Cafes & Bakeries Street', 'SECONDARY'),
+       ('03', '00', NULL, 'Retail Street', 'SECONDARY'),
+       ('04', '00', NULL, 'Wellness Street', 'SECONDARY'),
+       ('05', '00', NULL, 'Nightlife Street', 'SECONDARY');
 
 -- 2. Data Setting [Link Blocks]
 -- First Block: 00
