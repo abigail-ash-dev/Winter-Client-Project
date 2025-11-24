@@ -47,13 +47,16 @@ public class BlockService {
 
     /**
      * Fetch and transform all Secondary Street Blocks
-     * @param ns the NS code of the Main Street Block
+     * @param navigationId the NS code of the Main Street Block
      * @return List of Secondary Street Blocks
      */
-    public List <CategoryBlockModel> getSecondaryBlocks(String ns) {
-        List<BlockDTO> secondaryDTOs = blockRepository.findSecondaryStreetBlocks(ns);
-        return secondaryDTOs.stream()
-                .map(CategoryBlockModel::fromDTO)
+    public List<NavigationBlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
+        List<BlockDTO> dtos =
+                blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+
+        return dtos.stream()
+                .map(NavigationBlockModel::fromDTO)
                 .collect(Collectors.toList());
     }
+
 }

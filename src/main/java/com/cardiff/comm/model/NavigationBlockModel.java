@@ -34,6 +34,7 @@ public class NavigationBlockModel extends BlockModel {
      * @return true if it is a category block in the Main Street
      */
     public boolean isMainCategory() {
+
         return "MAIN".equals(level);
     }
 
@@ -54,11 +55,10 @@ public class NavigationBlockModel extends BlockModel {
     }
 
     /**
-     * Generates navigation URL when clicked
-     * Rules:
-     * - Label block: Go back (handled by frontend)
-     * - Navigation block: Go to target_navigation_id
-     * @return Navigation URL
+     * Generates the URL to navigate when a block is clicked.
+     * - Label blocks: go back to the previous page.
+     * - Navigation blocks: go to the appropriate secondary or tertiary page based on targetNavigationId.
+     * - Default fallback: main page ("/").
      */
     public String getNavigationUrl() {
         // Label blocks don't navigate (they go back)
