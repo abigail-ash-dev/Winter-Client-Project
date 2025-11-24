@@ -43,6 +43,7 @@ public class BlockDTO {
      * @return true if it is an organisation block
      */
     public boolean isOrganisation() {
+
         return svgData == null && svgData.isEmpty();
     }
 
@@ -51,6 +52,7 @@ public class BlockDTO {
      * @return true if it is a category block
      */
     public boolean isCategory() {
+
         return svgData != null && !svgData.isEmpty();
     }
 }
