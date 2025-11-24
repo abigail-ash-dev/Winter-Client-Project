@@ -97,6 +97,8 @@ public class CategoryBlockModel extends BlockModel {
         model.setSubCategory(dto.getSubCategory());
         model.setLevel(dto.getLevel());
 
+        model.setSvgData(dto.getSvgData());
+
         // set category name
         if ("SECONDARY".equals(dto.getLevel())) {
             model.setName(dto.getSubCategory());

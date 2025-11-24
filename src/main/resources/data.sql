@@ -45,6 +45,29 @@ SET @block_id = LAST_INSERT_ID();
 INSERT INTO blocks (NS, NR, NL) VALUES ('01', NULL, NULL);
 SET @block_id = LAST_INSERT_ID();
 
+INSERT INTO svgs (block_id, data)
+VALUES (@block_id,
+        '<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="14" fill="#3E2723" text-anchor="middle" font-weight="bold">Food &amp Drink</text>
+        </g>
+       ');
+
 -- Food & Drink > First Block: 0100
 INSERT INTO blocks (NS, NR, NL) VALUES ('01', '00', NULL);
 SET @block_id = LAST_INSERT_ID();
@@ -60,6 +83,29 @@ SET @block_id = LAST_INSERT_ID();
 -- Cafes & Bakeries: 02
 INSERT INTO blocks (NS, NR, NL) VALUES ('02', NULL, NULL);
 SET @block_id = LAST_INSERT_ID();
+
+INSERT INTO svgs (block_id, data)
+VALUES (@block_id,
+        '<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="29" font-family="serif" font-size="12.5" fill="#3E2723" text-anchor="middle" font-weight="bold">Cafes &amp Bakeries</text>
+        </g>
+       ');
 
 -- Cafes & Bakeries > First Block: 0200
 INSERT INTO blocks (NS, NR, NL) VALUES ('02', '00', NULL);
@@ -77,6 +123,29 @@ SET @block_id = LAST_INSERT_ID();
 INSERT INTO blocks (NS, NR, NL) VALUES ('03', NULL, NULL);
 SET @block_id = LAST_INSERT_ID();
 
+INSERT INTO svgs (block_id, data)
+VALUES (@block_id,
+        '<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Retail</text>
+        </g>
+       ');
+
 -- Retail > First Block: 0300
 INSERT INTO blocks (NS, NR, NL) VALUES ('03', '00', NULL);
 SET @block_id = LAST_INSERT_ID();
@@ -88,6 +157,29 @@ SET @block_id = LAST_INSERT_ID();
 -- Wellness: 04
 INSERT INTO blocks (NS, NR, NL) VALUES ('04', NULL, NULL);
 SET @block_id = LAST_INSERT_ID();
+
+INSERT INTO svgs (block_id, data)
+VALUES (@block_id,
+        '<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Wellness</text>
+        </g>
+       ');
 
 -- Wellness > First Block: 0400
 INSERT INTO blocks (NS, NR, NL) VALUES ('04', '00', NULL);
@@ -108,6 +200,29 @@ SET @block_id = LAST_INSERT_ID();
 -- Nightlife: 05
 INSERT INTO blocks (NS, NR, NL) VALUES ('05', NULL, NULL);
 SET @block_id = LAST_INSERT_ID();
+
+INSERT INTO svgs (block_id, data)
+VALUES (@block_id,
+        '<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Nightlife</text>
+        </g>
+       ');
 
 -- Nightlife > First Block: 0500
 INSERT INTO blocks (NS, NR, NL) VALUES ('05', '00', NULL);
