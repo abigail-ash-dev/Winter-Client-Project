@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Secondary Street</title>
+    <style>
+        .secondary-street {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .block {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .block svg {
+            transition: transform 0.2s;
+        }
+
+        .block:hover svg {
+            transform: scale(1.05);
+        }
+
+        .block-name {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container mt-5">
+  
+
+    <div class="secondary-street">
+        <div class="block"
+             th:each="block : ${secondaryBlocks}"
+             th:onclick="${block.nr == '00'}
+        ? 'location.href=\'/\''
+        : 'location.href=\'' + @{'/tertiary'(ns=${block.ns}, nr=${block.nr})} + '\''">
+
+            <svg width="150" height="150">
+                <rect x="20" y="20" width="110" height="110" rx="10"
+                      fill="#FF9900" stroke="#333" stroke-width="3"/>
+                <text x="75" y="115" text-anchor="middle" font-size="18"
+                      font-weight="bold" fill="white"
+                      th:text="${block.nr}">01</text>
+            </svg>
+
+            <div class="block-name" th:text="${block.name}">Subcategory</div>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>
