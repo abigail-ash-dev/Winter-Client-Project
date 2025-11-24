@@ -9,44 +9,51 @@
 
 <body>
 <main class="container mt-5">
-    <!-- Temporary Header for user location -->
     <div id="street-label">
         Main Street
     </div>
-    <!-- Main Categories Grid -->
-    <div id="main-street">
-        <!-- Block 00 (Special Home Design) -->
-        <div class="first-block block" th:if="${mainBlocks.size() > 0}">
-            <svg width="150" height="150">
-                <!-- Home block -->
-                <circle cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
-                <path d="M 75 45 L 50 65 L 50 100 L 65 100 L 65 80 L 85 80 L 85 100 L 100 100 L 100 65 Z"
-                      fill="white"/>
-                <text x="75" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="white">
-                    00
-                </text>
-            </svg>
-            <div class="block-name" th:text="${mainBlocks[0].name}">Home</div>
-        </div>
 
-        <!-- Blocks 01-05 (Regular Category Design) -->
-        <a th:each="block, iterStat : ${mainBlocks}"
-           th:if="${iterStat.index > 0}"
-           th:href="@{/secondary(ns=${block.ns})}"
-           class="block-link">
-            <div class="block">
+    <div id="main-street">
+        <!-- All blocks -->
+        <div th:each="block : ${mainBlocks}">
+            <!-- Label Block -->
+            <div th:if="${block.blockType == 'Label'}" class="first-block block">
                 <svg width="150" height="150">
-                    <!-- Category block -->
-                    <rect x="20" y="20" width="110" height="110" rx="10"
-                          fill="#0066CC"
-                          stroke="#333" stroke-width="3"/>
-                    <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
-                          th:text="${block.ns}">01
-                    </text>
+                    <circle cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
+                    <path d="M 75 45 L 50 65 L 50 100 L 65 100 L 65 80 L 85 80 L 85 100 L 100 100 L 100 65 Z"
+                          fill="white"/>
+                    <text x="75" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
+                          th:text="${block.ns}">00</text>
                 </svg>
-                <div class="block-name" th:text="${block.name}">Category</div>
+                <div class="block-name" th:text="${block.name}">Main</div>
             </div>
-        </a>
+
+            <!-- Navigation Blocks -->
+            <a th:if="${block.blockType == 'Navigation'}"
+               th:href="@{/secondary(navigationId=${block.targetNavigationId})}">
+                <div class="block">
+                    <svg width="150" height="150">
+                        <rect x="20" y="20" width="110" height="110" rx="10"
+                              fill="#0066CC" stroke="#333" stroke-width="3"/>
+                        <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
+                              th:text="${block.ns}">01</text>
+                    </svg>
+                    <div class="block-name" th:text="${block.name}">Category</div>
+                </div>
+            </a>
+
+            <a th:if="${block.blockType == 'Organisation'}">
+                <div class="block">
+                    <svg width="150" height="150">
+                        <rect x="20" y="20" width="110" height="110" rx="10"
+                              fill="#9C27B0" stroke="#333" stroke-width="3"/>
+                        <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
+                              th:text="${block.ns}">06</text>
+                    </svg>
+                    <div class="block-name" th:text="${block.displayName}">Organisation</div>
+                </div>
+            </a>
+        </div>
     </div>
 </main>
 </body>

@@ -751,3 +751,28 @@ INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
 VALUES
     (@org_id, '"Penny Pinching": Trade an old copper penny for a house shot (One per person).', 'weekly'),
     (@org_id, '"Soundtrack Sat": Request a song from the vinyl collection, get 10% off your round.', 'daily');
+
+
+-- TEMP ORGANISATION BLOCK in main street
+INSERT INTO organisations (name, description)
+VALUES ('Cardiff Castle', 'Historic Norman castle and Victorian Gothic revival mansion located in the heart of Cardiff.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '06', NULL, NULL, '06');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Castle', 'Historic Norman castle and Victorian Gothic revival mansion located in the heart of Cardiff.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Castle St, Cardiff CF10 3RB', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_description)
+VALUES
+    (@org_id, 'Instagram', '@cardiffcastle'),
+    (@org_id, 'Facebook', 'Cardiff Castle');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Castle Sunday": Family ticket for £30 on Sundays (2 adults + 3 children).', 'weekly'),
+    (@org_id, '"Tower Tour Tuesday": Free guided tour of the Clock Tower at 2 PM.', 'daily');
