@@ -12,33 +12,39 @@
 
         <div th:each="block : ${secondaryBlocks}" class="block">
 
-            <!-- Navigation Block -->
-            <div th:if="${block.blockType == 'Navigation'}"
-                 th:onclick="'location.href=\'' + (${block.nr == '00'} ? '/' : block.navigationUrl) + '\';'">
+            <!-- Label Block (Back button / Street Name) -->
+            <div th:if="${block.level == 'SECONDARY' and block.nr == '00'}" class="first-block block"
+                 th:onclick="'location.href=\'' + block.navigationUrl + '\';'">
+                <svg width="150" height="150">
+                    <circle cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
+                    <text x="75" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
+                          th:text="${block.ns}">00</text>
+                </svg>
+                <div class="block-name" th:text="${block.name}">Street</div>
+                <div class="block-address" th:text="'Address: ' + block.address">Address</div>
+            </div>
 
+            <!-- Navigation Block (Subcategory) -->
+            <div th:if="${block.blockType == 'Navigation'}"
+                 th:onclick="'location.href=\'' + block.navigationUrl + '\';'">
                 <svg width="150" height="150">
                     <rect x="20" y="20" width="110" height="110" rx="10"
                           fill="#FF9900" stroke="#333" stroke-width="3"/>
-                    <text x="75" y="115" text-anchor="middle" font-size="18"
-                          font-weight="bold" fill="white"
+                    <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
                           th:text="${block.displayName}">Subcategory</text>
                 </svg>
-
                 <div class="block-name" th:text="${block.displayName}">Subcategory</div>
             </div>
 
             <!-- Organisation Block -->
             <div th:if="${block.blockType == 'Organisation'}"
                  th:onclick="'location.href=\'/organisation?blockId=' + block.blockId + '\';'">
-
                 <svg width="150" height="150">
                     <rect x="20" y="20" width="110" height="110" rx="10"
                           fill="#3399FF" stroke="#333" stroke-width="3"/>
-                    <text x="75" y="115" text-anchor="middle" font-size="14"
-                          font-weight="bold" fill="white"
+                    <text x="75" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
                           th:text="${block.displayName}">Organisation</text>
                 </svg>
-
                 <div class="block-name" th:text="${block.displayName}">Organisation</div>
             </div>
 

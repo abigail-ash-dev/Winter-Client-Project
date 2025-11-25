@@ -103,14 +103,19 @@ public class NavigationBlockModel extends BlockModel {
         model.setSubCategory(dto.getSubCategory());
         model.setLevel(dto.getLevel());
 
-        // set category name based on level
-        if ("Label".equals(dto.getBlockType())) {
-            // Label blocks show the street name
+        // force secondary level for NR='00' blocks
+        // force Label for NR='00' blocks
+        if ("Label".equals(dto.getBlockType()) || "00".equals(dto.getNr())) {
+            model.setBlockType("Label");  // << force this
+            model.setLevel("SECONDARY");
             model.setName(dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory());
-        } else if ("SECONDARY".equals(dto.getLevel())) {
-            model.setName(dto.getSubCategory());
         } else {
-            model.setName(dto.getMainCategory());
+            model.setLevel(dto.getLevel());
+            if ("SECONDARY".equals(dto.getLevel())) {
+                model.setName(dto.getSubCategory());
+            } else {
+                model.setName(dto.getMainCategory());
+            }
         }
 
         model.setLinks(dto.getLinks());
