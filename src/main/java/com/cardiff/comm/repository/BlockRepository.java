@@ -43,7 +43,7 @@ public class BlockRepository {
                             NULL AS title,
                             NULL AS description,
                             NULL AS info_text,
-                            NULL AS svg_data,
+                            s.data AS svg_data,
                             NULL AS links,
                             NULL AS promos
                         FROM blocks b
@@ -51,6 +51,8 @@ public class BlockRepository {
                             ON b.NS = bl.NS
                             AND bl.NR IS NULL
                             AND bl.NL IS NULL
+                        LEFT JOIN svgs s
+                            ON b.block_id = s.block_id
                         WHERE b.NR IS NULL AND b.NL IS NULL
                         ORDER BY b.NS
                 """;
