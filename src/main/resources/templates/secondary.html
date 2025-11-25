@@ -6,31 +6,45 @@
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
 </head>
-
 <body>
-
 <main class="container mt-5">
-
     <div class="secondary-street">
-        <div class="block"
-             th:each="block : ${secondaryBlocks}"
-             th:onclick="${block.nr == '00'}
-        ? 'location.href=\'/\''
-        : 'location.href=\'' + @{'/tertiary'(ns=${block.ns}, nr=${block.nr})} + '\''">
 
-            <svg width="150" height="150">
-                <rect x="20" y="20" width="110" height="110" rx="10"
-                      fill="#FF9900" stroke="#333" stroke-width="3"/>
-                <text x="75" y="115" text-anchor="middle" font-size="18"
-                      font-weight="bold" fill="white"
-                      th:text="${block.nr}">01</text>
-            </svg>
+        <div th:each="block : ${secondaryBlocks}" class="block">
 
-            <div class="block-name" th:text="${block.name}">Subcategory</div>
+            <!-- Navigation Block -->
+            <div th:if="${block.blockType == 'Navigation'}"
+                 th:onclick="'location.href=\'' + (${block.nr == '00'} ? '/' : block.navigationUrl) + '\';'">
+
+                <svg width="150" height="150">
+                    <rect x="20" y="20" width="110" height="110" rx="10"
+                          fill="#FF9900" stroke="#333" stroke-width="3"/>
+                    <text x="75" y="115" text-anchor="middle" font-size="18"
+                          font-weight="bold" fill="white"
+                          th:text="${block.displayName}">Subcategory</text>
+                </svg>
+
+                <div class="block-name" th:text="${block.displayName}">Subcategory</div>
+            </div>
+
+            <!-- Organisation Block -->
+            <div th:if="${block.blockType == 'Organisation'}"
+                 th:onclick="'location.href=\'/organisation?blockId=' + block.blockId + '\';'">
+
+                <svg width="150" height="150">
+                    <rect x="20" y="20" width="110" height="110" rx="10"
+                          fill="#3399FF" stroke="#333" stroke-width="3"/>
+                    <text x="75" y="115" text-anchor="middle" font-size="14"
+                          font-weight="bold" fill="white"
+                          th:text="${block.displayName}">Organisation</text>
+                </svg>
+
+                <div class="block-name" th:text="${block.displayName}">Organisation</div>
+            </div>
+
         </div>
 
     </div>
 </main>
-
 </body>
 </html>

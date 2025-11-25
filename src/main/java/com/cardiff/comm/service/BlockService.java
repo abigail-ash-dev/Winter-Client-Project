@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -46,17 +47,22 @@ public class BlockService {
     }
 
     /**
-     * Fetch and transform all Secondary Street Blocks
-     * @param navigationId the NS code of the Main Street Block
-     * @return List of Secondary Street Blocks
+     * Retrieves all Secondary Street blocks for a given navigationId
+     * - Returns both Navigation and Organisation blocks
      */
-    public List<NavigationBlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
-        List<BlockDTO> dtos =
-                blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+    public List<BlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
+        List<BlockDTO> dtos = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+        List<BlockModel> blocks = new ArrayList<>();
 
-        return dtos.stream()
-                .map(NavigationBlockModel::fromDTO)
-                .collect(Collectors.toList());
+        for (BlockDTO dto : dtos) {
+            if ("Navigation".equals(dto.getBlockType())) {
+                blocks.add(NavigationBlockModel.fromDTO(dto));
+            } else if ("Organisation".equals(dto.getBlockType())) {
+                blocks.add(OrganisationBlockModel.fromDTO(dto));
+            }
+        }
+
+        return blocks;
     }
 
 }
