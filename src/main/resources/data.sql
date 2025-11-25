@@ -776,3 +776,46 @@ INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
 VALUES
     (@org_id, '"Castle Sunday": Family ticket for £30 on Sundays (2 adults + 3 children).', 'weekly'),
     (@org_id, '"Tower Tour Tuesday": Free guided tour of the Clock Tower at 2 PM.', 'daily');
+
+-- TEMP ORGANISATION BLOCK in secondary street(Food & Drinks)
+INSERT INTO organisations (name, description)
+VALUES ('Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 2, @org_id, '01', '03', NULL, '0103');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'St Mary St, Cardiff CF10 1AU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_description)
+VALUES
+    (@org_id, 'Instagram', '@cardiffmarket'),
+    (@org_id, 'Facebook', 'Cardiff Market');
+
+-- TEMP ORGANISATION BLOCK in secondary street(Cafes & Bakeries)
+INSERT INTO organisations (name, description)
+VALUES ('Pettigrew Tea Rooms', 'Charming vintage tea room serving afternoon tea and homemade cakes in the historic arcade.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 3, @org_id, '02', '03', NULL, '0203');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Pettigrew Tea Rooms', 'Charming vintage tea room serving afternoon tea and homemade cakes in the historic arcade.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Castle Arcade, Cardiff CF10 1BW', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_description)
+VALUES
+    (@org_id, 'Instagram', '@pettigrewtearooms'),
+    (@org_id, 'Facebook', 'Pettigrew Tea Rooms');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Tea Time Tuesday": Traditional afternoon tea for 2 at £25.', 'weekly'),
+    (@org_id, '"Vintage Vibes": Free scone with any pot of tea 2-4 PM.', 'daily');
