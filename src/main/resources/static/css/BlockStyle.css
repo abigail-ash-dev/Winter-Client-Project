@@ -42,3 +42,27 @@
     text-align: center;
     color: #2e7d32;       /* dark green text */
 }
+.info-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 380px;
+    height: 100%;
+    background: #fff;
+    padding: 20px;
+    box-shadow: -3px 0 10px rgba(0,0,0,0.3);
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
+
+#close-panel {
+    float: right;
+    font-size: 18px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}

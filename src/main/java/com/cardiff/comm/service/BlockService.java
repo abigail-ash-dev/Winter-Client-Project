@@ -85,4 +85,14 @@ public class BlockService {
         return blocks;
     }
 
+
+    public OrganisationBlockModel getOrganisationByBlockId(Long blockId) {
+        BlockDTO dto = blockRepository.findOrganisationByBlockId(blockId);
+
+        if (dto == null) {
+            return null; // or throw custom exception
+        }
+
+        return OrganisationBlockModel.fromDTO(dto);
+    }
 }
