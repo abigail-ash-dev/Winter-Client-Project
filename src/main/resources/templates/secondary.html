@@ -10,19 +10,38 @@
 <main class="container mt-5">
     <div class="secondary-street">
 
-        <div th:each="block : ${secondaryBlocks}" class="block">
-            <!-- Navigation Block (Subcategory) -->
+        <div th:each="block, iterStat : ${secondaryBlocks}"
+             class="block"
+             th:classappend="${iterStat.index == 0} ? ' special-block' : ''">
+
+            <!-- Navigation Block -->
             <div th:if="${block.blockType == 'Navigation'}"
-                 th:attr="data-url=${block.navigationUrl}"
+                 th:attr="data-url=${block.navigationUrl != null ? block.navigationUrl : '/'}"
                  onclick="goTo(this)">
                 <svg width="150" height="150">
                     <rect x="20" y="20" width="110" height="110" rx="10"
-                          fill="#FF9900" stroke="#333" stroke-width="3"/>
-                    <text x="75" y="115" text-anchor="middle" font-size="18"
-                          font-weight="bold" fill="white"
-                          th:text="${block.nr}">Subcategory</text>
+                          fill="#FF9900" stroke="#333" stroke-width="3"
+                          th:if="${iterStat.index != 0}"/> <!-- navigationblocks -->
+
+                    <!-- label block --> -->
+                    <svg width="150" height="150">
+                        <!-- Circle background -->
+                        <circle cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"
+                                th:if="${iterStat.index == 0}" />
+
+                        <!-- White path symbol -->
+                        <path d="M 75 45 L 50 65 L 50 100 L 65 100 L 65 80 L 85 80 L 85 100 L 100 100 L 100 65 Z"
+                              fill="white" th:if="${iterStat.index == 0}" />
+
+                        <!-- Text label -->
+                        <text x="75" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
+                              th:text="${block.ns}" th:if="${iterStat.index == 0}">00</text>
+                    </svg>
+
+                    <text x="75" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
+                          th:text="${block.nr}">Block</text>
                 </svg>
-                <div class="block-name" th:text="${block.displayName}">Subcategory</div>
+                <div class="block-name" th:text="${block.displayName}">Block Name</div>
             </div>
 
             <!-- Organisation Block -->
@@ -37,9 +56,10 @@
                 </svg>
                 <div class="block-name" th:text="${block.displayName}">Organisation</div>
             </div>
-
         </div>
+
     </div>
+
     <script>
         function goTo(element) {
             const url = element.getAttribute("data-url");
