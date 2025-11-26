@@ -56,6 +56,13 @@ public class BlockController {
 
         return mav;
     }
+    @GetMapping("/tertiary")
+    public  ModelAndView tertiary(String ns, String nr ) {
+        ModelAndView mav = new ModelAndView("tertiary");
+        List<BlockModel> tertiaryBlocks = blockService.getTertiaryBlocks(ns, nr);
+        mav.addObject("tertiaryBlocks", tertiaryBlocks);
+        return mav;
+    }
 
 
     @GetMapping("/organisation/{id}")
@@ -63,5 +70,6 @@ public class BlockController {
     public OrganisationBlockModel getOrganisation(@PathVariable Long id) {
         return blockService.getOrganisationByBlockId(id);
     }
+
 }
 

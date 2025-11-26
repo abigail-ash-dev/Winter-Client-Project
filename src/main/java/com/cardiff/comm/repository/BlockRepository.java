@@ -211,6 +211,36 @@ public class BlockRepository {
             return dto;
         }, navigationId);
     }
+    public  List<BlockDTO> findTertiaryLaneBlocks(String ns, String nr) {
+        String sql = """
+                SELECT
+                    b.block_id,
+                    b.NL AS address,
+                    b.NS, b.NR, b.NL,
+                    NULL AS main_category,
+                    NULL AS sub_category,
+                    'TERTIARY' AS level,
+                    ap.title AS title,
+                    NULL AS description,
+                    NULL AS info_text,
+                    NULL AS svg_data,
+                    NULL AS links,
+                    NULL AS promos
+                FROM map_blocks b
+                    LEFT JOIN main_texts ap 
+                    ON b.block_id = ap.block_id
+                    LEFT JOIN block_labels bl
+                    ON b.NS = bl.NS
+                    AND b.NR = bl.NR
+                    AND b.NL = bl.NL 
+                WHERE b.NS = ?
+                    AND b.NR = ?
+                    AND b.NL IS NOT NULL
+                    ORDER BY b.NL
+        """;
+        return jdbc.query(sql, new BlockRowMapper(), ns, nr);
+    }
+
 
 
 
