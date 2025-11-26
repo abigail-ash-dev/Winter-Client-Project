@@ -3,13 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <title>Main Street</title>
-    <link rel="stylesheet" href="/css/BackgroundStyle.css">
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
 </head>
 
 <body>
 <div th:replace="fragments/header :: header"></div>
+
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
 
 <!-- Blocks -->
 <main class="block-container">
