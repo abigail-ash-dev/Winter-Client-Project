@@ -140,10 +140,76 @@ public class BlockRepository {
             ON o.organisation_id = pi.organisation_id
         WHERE b.current_navigation_id = ?
           AND b.NL IS NULL
-        ORDER BY b.NR;
+        ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
     """;
 
-        return jdbc.query(sql, new BlockRowMapper(), navigationId);
+        return jdbc.query(sql, (rs, rowNum) -> {
+            String nr = rs.getString("NR");
+            String blockType = rs.getString("block_type");
+
+            // Force Label for NR='00'
+            if ("00".equals(nr)) {
+                blockType = "Label";
+            }
+
+            BlockDTO dto = BlockDTO.builder()
+                    .blockId(rs.getLong("block_id"))
+                    .address(rs.getString("address"))
+                    .ns(rs.getString("NS"))
+                    .nr(nr)
+                    .nl(rs.getString("NL"))
+                    .blockType(blockType)
+                    .mainCategory(rs.getString("main_category"))
+                    .subCategory(rs.getString("sub_category"))
+                    .level("SECONDARY")
+                    .title(rs.getString("title"))
+                    .description(rs.getString("description"))
+                    .infoText(rs.getString("info_text"))
+                    .svgData(rs.getString("svg_data"))
+                    .build();
+
+            // Set targetNavigationId if available
+            long targetNavId = rs.getLong("target_navigation_id");
+            if (!rs.wasNull()) {
+                dto.setTargetNavigationId(targetNavId);
+            }
+
+            // Set displayName based on block type
+            if ("Label".equals(dto.getBlockType())) {
+                // Label shows NS (street number) or a default
+                dto.setDisplayName(dto.getNs() != null ? dto.getNs() : "Street");
+            } else if ("Navigation".equals(dto.getBlockType())) {
+                // Navigation shows mainCategory
+                dto.setDisplayName(dto.getMainCategory() != null ? dto.getMainCategory() : "Subcategory");
+            } else if ("Organisation".equals(dto.getBlockType())) {
+                // Organisation shows title
+                dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
+            }
+
+            // Parse JSON arrays for links and promos
+            try {
+                String linksJson = rs.getString("links");
+                if (linksJson != null && !linksJson.equals("null")) {
+                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                }
+
+                String promosJson = rs.getString("promos");
+                if (promosJson != null && !promosJson.equals("null")) {
+                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // DEBUG: show block info
+            System.out.printf("DEBUG: blockType=%s | name=%s | NR=%s%n",
+                    dto.getBlockType(),
+                    dto.getDisplayName(),
+                    dto.getNr() != null ? dto.getNr() : "N/A"
+            );
+
+            return dto;
+        }, navigationId);
     }
 
 

@@ -55,9 +55,29 @@ public class BlockService {
         List<BlockModel> blocks = new ArrayList<>();
 
         for (BlockDTO dto : dtos) {
-            if ("Navigation".equals(dto.getBlockType())) {
+            if ("00".equals(dto.getNr())) {
+                // Create NavigationBlockModel for NR=00
+                NavigationBlockModel backBlock = new NavigationBlockModel();
+                backBlock.setBlockId(dto.getBlockId());
+                backBlock.setBlockType("Navigation");
+                backBlock.setLevel("SECONDARY");
+
+                // Set name explicitly: show MainCategory if present, else SubCategory
+                String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
+                backBlock.setName(name != null ? name : "Back to Main Street");
+
+                // targetNavigationId null → getNavigationUrl() returns "/"
+                backBlock.setTargetNavigationId(null);
+
+                backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
+                backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
+
+                blocks.add(backBlock);
+            }
+            else if ("Navigation".equals(dto.getBlockType())) {
                 blocks.add(NavigationBlockModel.fromDTO(dto));
-            } else if ("Organisation".equals(dto.getBlockType())) {
+            }
+            else if ("Organisation".equals(dto.getBlockType())) {
                 blocks.add(OrganisationBlockModel.fromDTO(dto));
             }
         }
