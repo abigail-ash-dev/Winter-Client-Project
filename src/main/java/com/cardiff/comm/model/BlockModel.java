@@ -33,6 +33,7 @@ public abstract class BlockModel {
     protected String subCategory;
     protected String level;     // Street level (MAIN, SECONDARY, TERTIARY)
 
+    protected String svgData;
     protected List<LinkDTO> links;
     protected List<PromoDTO> promos;
 

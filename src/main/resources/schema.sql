@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS navigations (
     navigation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL COMMENT 'Street name (e.g., Food & Drinks, Wellness)',
     description TEXT COMMENT 'Street description',
+    svg_data TEXT COMMENT 'SVG data',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB;

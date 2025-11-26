@@ -106,6 +106,7 @@ public class NavigationBlockModel extends BlockModel {
         model.setSubCategory(dto.getSubCategory());
         model.setLevel(dto.getLevel());
 
+        model.setSvgData(dto.getSvgData());
 
         // Display name
         model.setName(dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory());
