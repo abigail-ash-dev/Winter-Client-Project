@@ -34,26 +34,318 @@ FOREIGN_KEY_CHECKS = 1;
 
 -- 2. Create Navigations [Link Blocks]
 -- Main Street
-INSERT INTO navigations (navigation_id, name, description)
-VALUES (1, 'Main Street', 'Main community street'),
-       (2, 'Food & Drink', 'Food and drink category'),
-       (3, 'Cafes & Bakeries', 'Cafes and bakeries category'),
-       (4, 'Retail', 'Retail category'),
-       (5, 'Wellness', 'Wellness category'),
-       (6, 'Nightlife', 'Nightlife category');
+INSERT INTO navigations (navigation_id, name, description,svg_data)
+VALUES (1, 'Main Street', 'Main community street','<g id="house">
+    <rect x="50" y="100" width="200" height="160" fill="#9575CD"/>
+    <polygon points="40,100 150,10 260,100" fill="#673AB7"/>
+    <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+    <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+    <rect x="120" y="180" width="60" height="80" fill="#5D4037"/>
+    <circle cx="165" cy="220" r="4" fill="#F1C40F"/>
+
+    <circle cx="150" cy="60" r="22" fill="#B39DDB" opacity="0.8"/>
+
+    <g fill="#FFFFFF">
+        <path d="M 150,74 C 150,74 141,64 141,55 A 9,9 0 1,1 159,55 C 159,64 150,74 150,74 Z"/>
+        <circle cx="150" cy="55" r="4" fill="#673AB7"/>
+    </g>
+  </g>
+
+  <g id="sign" transform="translate(235, 180)">
+    <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+
+    <rect x="-48" y="10" width="96" height="30" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2" rx="3" ry="3"/>
+
+    <text x="0" y="30" font-family="serif" font-size="16" fill="#3E2723" text-anchor="middle" font-weight="bold">Main Street</text>
+  </g>'),
+       (2, 'Food and Drink', 'Food and Drink Category','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="14" fill="#3E2723" text-anchor="middle" font-weight="bold">Food &amp Drink</text>
+        </g>'),
+       (3, 'Cafes & Bakeries', 'Cafes and Bakeries category','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="29" font-family="serif" font-size="12.5" fill="#3E2723" text-anchor="middle" font-weight="bold">Cafes &amp Bakeries</text>
+        </g>'),
+       (4, 'Retail', 'Retail category','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Retail</text>
+        </g>'),
+       (5, 'Wellness', 'Wellness category','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Wellness</text>
+        </g>'),
+       (6, 'Nightlife', 'Nightlife category','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Nightlife</text>
+        </g>');
 
 -- Secondary Streets
-INSERT INTO navigations (navigation_id, name, description)
-VALUES (7, 'Restaurant', 'Under Food & Drink'),
-       (8, 'Bar', 'Under Food & Drink'),
-       (9, 'Cafe', 'Under Cafes & Bakeries'),
-       (10, 'Bakery', 'Under Cafes & Bakeries'),
-       (11, 'Shop', 'Under Retail'),
-       (12, 'Spa', 'Under Retail'),
-       (13, 'Salon', 'Under Wellness'),
-       (14, 'Barber', 'Under Wellness'),
-       (15, 'Club', 'Under Nightlife'),
-       (16, 'Bar', 'Under Nightlife');
+INSERT INTO navigations (navigation_id, name, description,svg_data)
+VALUES (7, 'Restaurant', 'Under Food & Drink','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Restaurant</text>
+        </g>'),
+       (8, 'Bar', 'Under Food & Drink','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Bar</text>
+        </g>'),
+       (9, 'Cafe', 'Under Cafes & Bakeries','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Cafe</text>
+        </g>'),
+       (10, 'Bakery', 'Under Cafes & Bakeries','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Bakery</text>
+        </g>'),
+       (11, 'Shop', 'Under Retail','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Shop</text>
+        </g>'),
+       (12, 'Spa', 'Under Retail','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Spa</text>
+        </g>'),
+       (13, 'Salon', 'Under Wellness','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Salon</text>
+        </g>'),
+       (14, 'Barber', 'Under Wellness','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Barber</text>
+        </g>'),
+       (15, 'Club', 'Under Nightlife','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Club</text>
+        </g>'),
+       (16, 'Bar', 'Under Nightlife','<g id="house">
+        <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+        <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+        <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+        <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+        <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
+
+        <g>
+        <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+        <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+        </g>
+        </g>
+        <g id="sign" transform="translate(235, 180)">
+        <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+        <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+        <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold">Bar</text>
+        </g>');
 
 -- 3. Main Street Blocks
 -- Label Block: Main
@@ -762,7 +1054,29 @@ INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, 
 VALUES ('Organisation', 1, @org_id, '06', NULL, NULL, '06');
 
 INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
-VALUES (@org_id, 'temp', 'Cardiff Castle', 'Historic Norman castle and Victorian Gothic revival mansion located in the heart of Cardiff.');
+VALUES (@org_id, '<g id="store">
+      <rect x="50" y="100" width="200" height="160" fill="#f57c00"/>
+      <polygon points="40,100 150,10 260,100" fill="#d84315"/>
+
+      <rect x="55" y="105" width="190" height="30" fill="#fff9c4" stroke="#d84315" stroke-width="1"/>
+      <text x="150" y="124" font-family="serif" font-size="15" fill="#5d4037" text-anchor="middle" font-weight="bold">Cardiff Castle</text>
+
+      <rect x="65" y="145" width="40" height="40" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="195" y="145" width="40" height="40" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"/>
+
+      <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+      <rect x="125" y="185" width="43" height="70" fill="#B3E5FC"/>
+      <circle cx="175" cy="220" r="4" fill="#F1C40F"/>
+
+      <circle cx="150" cy="60" r="22" fill="#ff9800" opacity="0.7"/>
+
+      <g stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M 138 55 H 162 L 158 50 H 142 Z" />
+         <path d="M 138 55 V 58 H 162 V 55" />
+         <path d="M 142 58 V 70 H 158 V 58" />
+         <path d="M 147 70 V 64 A 3 3 0 0 1 153 64 V 70" />
+      </g>
+  </g>', 'Cardiff Castle', 'Historic Norman castle and Victorian Gothic revival mansion located in the heart of Cardiff.');
 
 INSERT INTO panel_info (organisation_id, info_text, info_category)
 VALUES (@org_id, 'Castle St, Cardiff CF10 3RB', 'address');
@@ -786,7 +1100,29 @@ INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, 
 VALUES ('Organisation', 2, @org_id, '01', '03', NULL, '0103');
 
 INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
-VALUES (@org_id, 'temp', 'Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
+VALUES (@org_id, '<g id="store">
+      <rect x="50" y="100" width="200" height="160" fill="#f57c00"/>
+      <polygon points="40,100 150,10 260,100" fill="#d84315"/>
+
+      <rect x="55" y="105" width="190" height="30" fill="#fff9c4" stroke="#d84315" stroke-width="1"/>
+      <text x="150" y="124" font-family="serif" font-size="15" fill="#5d4037" text-anchor="middle" font-weight="bold">Cardiff Market</text>
+
+      <rect x="65" y="145" width="40" height="40" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="195" y="145" width="40" height="40" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"/>
+
+      <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+      <rect x="125" y="185" width="43" height="70" fill="#B3E5FC"/>
+      <circle cx="175" cy="220" r="4" fill="#F1C40F"/>
+
+      <circle cx="150" cy="60" r="22" fill="#ff9800" opacity="0.7"/>
+
+      <g stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M 138 55 H 162 L 158 50 H 142 Z" />
+         <path d="M 138 55 V 58 H 162 V 55" />
+         <path d="M 142 58 V 70 H 158 V 58" />
+         <path d="M 147 70 V 64 A 3 3 0 0 1 153 64 V 70" />
+      </g>
+  </g>', 'Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
 
 INSERT INTO panel_info (organisation_id, info_text, info_category)
 VALUES (@org_id, 'St Mary St, Cardiff CF10 1AU', 'address');
@@ -805,7 +1141,29 @@ INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, 
 VALUES ('Organisation', 3, @org_id, '02', '03', NULL, '0203');
 
 INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
-VALUES (@org_id, 'temp', 'Pettigrew Tea Rooms', 'Charming vintage tea room serving afternoon tea and homemade cakes in the historic arcade.');
+VALUES (@org_id, '<g id="store">
+      <rect x="50" y="100" width="200" height="160" fill="#f57c00"/>
+      <polygon points="40,100 150,10 260,100" fill="#d84315"/>
+
+      <rect x="55" y="105" width="190" height="30" fill="#fff9c4" stroke="#d84315" stroke-width="1"/>
+      <text x="150" y="124" font-family="serif" font-size="15" fill="#5d4037" text-anchor="middle" font-weight="bold">Pettigrew Tea Rooms</text>
+
+      <rect x="65" y="145" width="40" height="40" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="195" y="145" width="40" height="40" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"/>
+
+      <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+      <rect x="125" y="185" width="43" height="70" fill="#B3E5FC"/>
+      <circle cx="175" cy="220" r="4" fill="#F1C40F"/>
+
+      <circle cx="150" cy="60" r="22" fill="#ff9800" opacity="0.7"/>
+
+      <g stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M 138 55 H 162 L 158 50 H 142 Z" />
+         <path d="M 138 55 V 58 H 162 V 55" />
+         <path d="M 142 58 V 70 H 158 V 58" />
+         <path d="M 147 70 V 64 A 3 3 0 0 1 153 64 V 70" />
+      </g>
+  </g>', 'Pettigrew Tea Rooms', 'Charming vintage tea room serving afternoon tea and homemade cakes in the historic arcade.');
 
 INSERT INTO panel_info (organisation_id, info_text, info_category)
 VALUES (@org_id, 'Castle Arcade, Cardiff CF10 1BW', 'address');

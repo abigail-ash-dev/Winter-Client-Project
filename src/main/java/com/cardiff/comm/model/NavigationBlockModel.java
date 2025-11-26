@@ -107,6 +107,7 @@ public class NavigationBlockModel extends BlockModel {
         model.setLevel(dto.getLevel());
 
         model.setDescription(dto.getDescription());
+        model.setSvgData(dto.getSvgData());
 
         // set category name based on level
         if ("Label".equals(dto.getBlockType())) {

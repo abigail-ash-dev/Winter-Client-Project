@@ -33,7 +33,7 @@ public class BlockRepository {
      */
     public List<BlockDTO> findMainStreetBlocks() {
         String sql = """
-            SELECT
+                SELECT
                 b.block_id,
                 b.position AS address,
                 b.NS,
@@ -55,7 +55,12 @@ public class BlockRepository {
                         ELSE NULL
                     END AS description,
                 pi.info_text,
-                pc.svg_data,
+                CASE
+                   WHEN b.block_type = 'Label' THEN n_current.svg_data
+                   WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                   WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                   ELSE NULL
+                END AS svg_data,
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
@@ -80,16 +85,16 @@ public class BlockRepository {
             FROM map_blocks b
             LEFT JOIN navigations n_current
                 ON b.current_navigation_id = n_current.navigation_id
-            LEFT JOIN navigations n_target 
+            LEFT JOIN navigations n_target
                 ON b.target_navigation_id = n_target.navigation_id
-            LEFT JOIN organisations o 
+            LEFT JOIN organisations o
                 ON b.organisation_id = o.organisation_id
-            LEFT JOIN panel_content pc 
+            LEFT JOIN panel_content pc
                 ON o.organisation_id = pc.organisation_id
-            LEFT JOIN panel_info pi 
+            LEFT JOIN panel_info pi
                 ON o.organisation_id = pi.organisation_id
             WHERE b.current_navigation_id = 1;
-            """;
+           """;
 
         return jdbc.query(sql, new BlockRowMapper());
     }
@@ -116,7 +121,7 @@ public class BlockRepository {
             CASE
                     WHEN b.block_type = 'Label' THEN n_current.name
                     WHEN b.block_type = 'Navigation' THEN n_target.name
-                    ELSE o.name
+                    ELSE bl.name
                 END AS sub_category,
             'SECONDARY' AS level,
             pc.main_text_title AS title,
@@ -127,7 +132,12 @@ public class BlockRepository {
                     ELSE NULL
                 END AS description,
             pi.info_text,
-            pc.svg_data,
+            CASE
+                    WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                    WHEN b.block_type = 'Label' THEN n_current.svg_data
+                    WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                    ELSE NULL
+                END AS svg_data,
             (
                 SELECT JSON_ARRAYAGG(
                     JSON_OBJECT(
@@ -149,7 +159,7 @@ public class BlockRepository {
                 FROM panel_promos pp
                 WHERE pp.organisation_id = o.organisation_id
             ) AS promos
-        FROM map_blocks b            
+        FROM map_blocks b
         LEFT JOIN navigations n_current
             ON b.current_navigation_id = n_current.navigation_id
         LEFT JOIN navigations n_target
@@ -160,6 +170,10 @@ public class BlockRepository {
             ON o.organisation_id = pc.organisation_id
         LEFT JOIN panel_info pi
             ON o.organisation_id = pi.organisation_id
+        LEFT JOIN block_labels bl
+            ON b.NS = bl.NS
+            AND b.NR = bl.NR
+            AND bl.NL IS NULL
         WHERE b.current_navigation_id = ?
           AND b.NL IS NULL
         ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
