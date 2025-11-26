@@ -45,19 +45,29 @@
                 </div>
             </a>
 
-            <a th:if="${block.blockType == 'Organisation'}">
-                <div class="block">
-                    <svg width="150" height="150">
-                        <rect x="20" y="20" width="110" height="110" rx="10"
-                              fill="#9C27B0" stroke="#333" stroke-width="3"/>
-                        <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
-                              th:text="${block.ns}">06</text>
-                    </svg>
-                    <div class="block-name" th:text="${block.displayName}">Organisation</div>
-                </div>
-            </a>
+            <!-- Organisation Block -->
+            <div th:if="${block.blockType == 'Organisation'}"
+                 class="block organisation-block"
+                 th:attr="data-id=${block.blockId}">
+                <svg width="150" height="150">
+                    <rect x="20" y="20" width="110" height="110" rx="10" fill="#9C27B0" stroke="#333" stroke-width="3"/>
+                    <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
+                          th:text="${block.ns}">06</text>
+                </svg>
+                <div class="block-name" th:text="${block.displayName}">Organisation</div>
+            </div>
         </div>
     </div>
+    <div id="info-panel" class="info-panel hidden">
+        <button id="close-panel">X</button>
+        <h2 id="panel-title"></h2>
+        <p id="panel-description"></p>
+        <p id="panel-infoText"></p>
+        <div id="panel-promos"></div>
+        <div id="panel-links"></div>
+    </div>
+
+    <script src="/js/organisationPanel.js"></script>
 </main>
 </body>
 </html>

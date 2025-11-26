@@ -235,6 +235,77 @@ public class BlockRepository {
     }
 
 
+
+    public BlockDTO findOrganisationByBlockId(Long blockId) {
+        String sql = """
+        SELECT
+            b.block_id,
+            b.position AS address,
+            b.NS, b.NR, b.NL,
+            b.block_type,
+            o.description,
+            pc.main_text_title AS title,
+            pi.info_text,
+            pc.svg_data,
+            (
+                SELECT JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'linkType', pl.link_type,
+                        'description', pl.link_description,
+                        'url', pl.link_url
+                    )
+                )
+                FROM panel_link pl
+                WHERE pl.organisation_id = o.organisation_id
+            ) AS links,
+            (
+                SELECT JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'text', pp.promo_text,
+                        'type', pp.promo_type
+                    )
+                )
+                FROM panel_promos pp
+                WHERE pp.organisation_id = o.organisation_id
+            ) AS promos
+        FROM map_blocks b
+        LEFT JOIN organisations o ON b.organisation_id = o.organisation_id
+        LEFT JOIN panel_content pc ON o.organisation_id = pc.organisation_id
+        LEFT JOIN panel_info pi ON o.organisation_id = pi.organisation_id
+        WHERE b.block_id = ?
+    """;
+
+        return jdbc.queryForObject(sql, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setAddress(rs.getString("address"));
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));
+            dto.setNl(rs.getString("NL"));
+            dto.setBlockType(rs.getString("block_type"));
+            dto.setTitle(rs.getString("title"));
+            dto.setDescription(rs.getString("description"));
+            dto.setInfoText(rs.getString("info_text"));
+            dto.setSvgData(rs.getString("svg_data"));
+
+            // Parse JSON arrays for links and promos
+            try {
+                String linksJson = rs.getString("links");
+                if (linksJson != null && !linksJson.equals("null")) {
+                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                }
+
+                String promosJson = rs.getString("promos");
+                if (promosJson != null && !promosJson.equals("null")) {
+                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            return dto;
+        }, blockId);
+    }
     /**
      * Converts database ResultSet to BlockDTO
      * Mapping & JSON arrays parsing (links, promos)
@@ -249,14 +320,14 @@ public class BlockRepository {
                     .nr(rs.getString("NR"))
                     .nl(rs.getString("NL"))
                     .blockType(rs.getString("block_type"))
-                    .mainCategory(rs.getString("main_category"))
-                    .subCategory(rs.getString("sub_category"))
+                    .mainCategory(rs.getString("main_category")).subCategory(rs.getString("sub_category"))
                     .level(rs.getString("level"))
                     .title(rs.getString("title"))
                     .description(rs.getString("description"))
                     .infoText(rs.getString("info_text"))
                     .svgData(rs.getString("svg_data"))
                     .build();
+
 
             // target_navigation_id 추가
             try {
