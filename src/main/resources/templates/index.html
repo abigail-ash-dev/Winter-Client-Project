@@ -37,14 +37,17 @@
                 </div>
             </a>
 
-            <a th:if="${block.blockType == 'Organisation'}">
+            <!-- Organisation Blocks -->
+            <div th:if="${block.blockType == 'Organisation'}"
+                 class="block organisation-block"
+                 th:attr="data-id=${block.blockId}">
                 <div class="block">
                     <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
                         <g th:utext="${block.getSvgData()}"></g>
                     </svg>
                     <div class="block-name" th:text="${block.displayName}">Organisation</div>
                 </div>
-            </a>
+            </div>
         </div>
     </div>
     <div id="info-panel" class="info-panel hidden">
