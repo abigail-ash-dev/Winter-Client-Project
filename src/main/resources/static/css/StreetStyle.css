@@ -17,6 +17,11 @@ body {
     margin-top: 50px;
 }
 
+#main-street a{
+    text-decoration: none;
+    color: black;
+}
+
 #street-label {
     background: linear-gradient(135deg, #6ed595 0%, #4ba281 100%);
     color: white;

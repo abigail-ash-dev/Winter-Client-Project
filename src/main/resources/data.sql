@@ -35,7 +35,7 @@ FOREIGN_KEY_CHECKS = 1;
 -- 2. Create Navigations [Link Blocks]
 -- Main Street
 INSERT INTO navigations (navigation_id, name, description)
-VALUES (1, 'Main', 'Main community street'),
+VALUES (1, 'Main Street', 'Main community street'),
        (2, 'Food & Drink', 'Food and drink category'),
        (3, 'Cafes & Bakeries', 'Cafes and bakeries category'),
        (4, 'Retail', 'Retail category'),

@@ -5,11 +5,14 @@
     <title>Secondary Street</title>
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
+    <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
 </head>
 
 <body>
 
 <main class="container mt-5">
+
+    <div th:replace="~{fragments/location :: banner(${secondaryBlocks})}"></div>
 
     <div class="secondary-street">
         <div class="block"

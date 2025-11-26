@@ -36,14 +36,24 @@ public class BlockRepository {
             SELECT
                 b.block_id,
                 b.position AS address,
-                b.NS, b.NR, b.NL,
+                b.NS,
+                b.NR,
+                b.NL,
                 b.block_type,
                 b.target_navigation_id,
-                n_target.name AS main_category,
+                CASE
+                    WHEN b.block_type = 'Label' THEN n_current.name
+                    ELSE n_target.name
+                END AS main_category,
                 NULL AS sub_category,
                 'MAIN' AS level,
                 pc.main_text_title AS title,
-                o.description,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.description
+                        WHEN b.block_type = 'Navigation' THEN n_target.description
+                        WHEN b.block_type = 'Organisation' THEN o.description
+                        ELSE NULL
+                    END AS description,
                 pi.info_text,
                 pc.svg_data,
                 (
@@ -68,6 +78,8 @@ public class BlockRepository {
                     WHERE pp.organisation_id = o.organisation_id
                 ) AS promos
             FROM map_blocks b
+            LEFT JOIN navigations n_current
+                ON b.current_navigation_id = n_current.navigation_id
             LEFT JOIN navigations n_target 
                 ON b.target_navigation_id = n_target.navigation_id
             LEFT JOIN organisations o 
@@ -76,8 +88,7 @@ public class BlockRepository {
                 ON o.organisation_id = pc.organisation_id
             LEFT JOIN panel_info pi 
                 ON o.organisation_id = pi.organisation_id
-            WHERE b.current_navigation_id = 1
-            ORDER BY b.NS
+            WHERE b.current_navigation_id = 1;
             """;
 
         return jdbc.query(sql, new BlockRowMapper());
@@ -103,11 +114,20 @@ public class BlockRepository {
             b.target_navigation_id,
 
             n_target.name AS main_category,
-            bl.name AS sub_category,
+            CASE
+                    WHEN b.block_type = 'Label' THEN n_current.name
+                    WHEN b.block_type = 'Navigation' THEN n_target.name
+                    ELSE bl.name
+                END AS sub_category,
             'SECONDARY' AS level,
 
             pc.main_text_title AS title,
-            o.description,
+            CASE
+                    WHEN b.block_type = 'Label' THEN n_current.description
+                    WHEN b.block_type = 'Navigation' THEN n_target.description
+                    WHEN b.block_type = 'Organisation' THEN o.description
+                    ELSE NULL
+                END AS description,
             pi.info_text,
             pc.svg_data,
 
@@ -135,6 +155,9 @@ public class BlockRepository {
             ) AS promos
 
         FROM map_blocks b
+            
+        LEFT JOIN navigations n_current
+            ON b.current_navigation_id = n_current.navigation_id
 
         LEFT JOIN navigations n_target
             ON b.target_navigation_id = n_target.navigation_id
