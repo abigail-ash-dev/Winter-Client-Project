@@ -4,6 +4,8 @@ import com.cardiff.comm.dto.BlockDTO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.List;
+
 /**
  * Category block model - represents navigable category blocks
  * Blocks that represent categories (clicking navigates to sub-streets)
@@ -66,18 +68,19 @@ public class NavigationBlockModel extends BlockModel {
             return "javascript:history.back()";
         }
 
-        // Navigation blocks go to their target
-        if (targetNavigationId != null) {
-            // If target is 2-6, it's Secondary
-            if (targetNavigationId >= 2 && targetNavigationId <= 6) {
-                return String.format("/secondary?navigationId=%d", targetNavigationId);
-            }
-            // If target is 7-16, it's Tertiary
-            else if (targetNavigationId >= 7 && targetNavigationId <= 16) {
-                return String.format("/tertiary?navigationId=%d", targetNavigationId);
-            }
+        // targetNavigationId null → main street
+        if (targetNavigationId == null) {
+            return "/"; // NR=00 goes back to Main Street
         }
 
+        // If target is 2-6, it's Secondary
+        if (targetNavigationId >= 2 && targetNavigationId <= 6) {
+                return String.format("/secondary?navigationId=%d", targetNavigationId);
+        }
+        // If target is 7-16, it's Tertiary
+        else if (targetNavigationId >= 7 && targetNavigationId <= 16) {
+                return String.format("/tertiary?navigationId=%d", targetNavigationId);
+        }
         // Fallback to main
         return "/";
     }
@@ -112,8 +115,12 @@ public class NavigationBlockModel extends BlockModel {
         } else if ("SECONDARY".equals(dto.getLevel())) {
             model.setName(dto.getSubCategory());
         } else {
-            model.setName(dto.getMainCategory());
+            model.setTargetNavigationId(dto.getTargetNavigationId());
         }
+
+        model.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
+        model.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
+
 
         model.setLinks(dto.getLinks());
         model.setPromos(dto.getPromos());
