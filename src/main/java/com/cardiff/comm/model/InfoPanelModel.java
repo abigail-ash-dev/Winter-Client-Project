@@ -20,7 +20,8 @@ import java.util.List;
 public class InfoPanelModel {
     private String address;     // "010101"
     private String category;    // Main Category "Food & Drinks"
-    private String level;       // "TERTIARY"
+    private String level;// "TERTIARY"
+    private String title;
 
     private List<InfoItem> items;
 

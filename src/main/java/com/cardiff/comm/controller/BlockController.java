@@ -1,6 +1,7 @@
 package com.cardiff.comm.controller;
 
 import com.cardiff.comm.model.CategoryBlockModel;
+import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BlockController {
     private final BlockService blockService;
+    private final BlockRepository blockRepository;
 
     /**
      * Index page - Displays Main Street
@@ -43,5 +45,14 @@ public class BlockController {
 
         return mav;
     }
+
+    @GetMapping("/tertiary")
+    public  ModelAndView tertiary(String ns, String nr ) {
+        ModelAndView mav = new ModelAndView("tertiary");
+        List<CategoryBlockModel> tertiaryBlocks = blockService.getTertiaryBlocks(ns, nr);
+        mav.addObject("tertiaryBlocks", tertiaryBlocks);
+        return mav;
+    }
+
 }
 

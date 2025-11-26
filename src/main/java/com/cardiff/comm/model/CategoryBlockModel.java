@@ -69,7 +69,7 @@ public class CategoryBlockModel extends BlockModel {
         if (nr == null && nl == null) {
             return String.format("/secondary?ns=%s",ns);
         }
-        //Secondary Street block navigate to sub category
+        //Secondary Street block navigate to tertiary street
         else if (nl != null) {
             return String.format("/blocks/secondary-road?ns=%s&nr=%s", ns, nr);
         }
@@ -96,11 +96,15 @@ public class CategoryBlockModel extends BlockModel {
         model.setMainCategory(dto.getMainCategory());
         model.setSubCategory(dto.getSubCategory());
         model.setLevel(dto.getLevel());
+        model.setTitle(dto.getTitle());
 
         // set category name
         if ("SECONDARY".equals(dto.getLevel())) {
             model.setName(dto.getSubCategory());
-        } else {
+        } else if ("TERTIARY".equals(dto.getLevel())) {
+            model.setName(dto.getSubCategory());
+        }
+        else {
             model.setName(dto.getMainCategory());
         }
 

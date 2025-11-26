@@ -48,4 +48,11 @@ public class BlockService {
                 .map(CategoryBlockModel::fromDTO)
                 .collect(Collectors.toList());
     }
+
+    public List<CategoryBlockModel> getTertiaryBlocks(String ns, String nr) {
+        List<BlockDTO> tertiaryDTOs = blockRepository.findTertiaryLaneBlocks(ns, nr);
+        return tertiaryDTOs.stream()
+                .map(CategoryBlockModel::fromDTO)
+                .collect(Collectors.toList());
+    }
 }

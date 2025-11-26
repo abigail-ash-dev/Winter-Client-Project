@@ -17,6 +17,7 @@ import java.util.List;
 @Data
 public abstract class BlockModel {
     protected Long blockId;
+    protected String title;
     protected String address;
 
     // Address components
