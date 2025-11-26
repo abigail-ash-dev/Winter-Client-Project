@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -46,17 +47,42 @@ public class BlockService {
     }
 
     /**
-     * Fetch and transform all Secondary Street Blocks
-     * @param navigationId the NS code of the Main Street Block
-     * @return List of Secondary Street Blocks
+     * Retrieves all Secondary Street blocks for a given navigationId
+     * - Returns both Navigation and Organisation blocks
      */
-    public List<NavigationBlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
-        List<BlockDTO> dtos =
-                blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+    public List<BlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
+        List<BlockDTO> dtos = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+        List<BlockModel> blocks = new ArrayList<>();
 
-        return dtos.stream()
-                .map(NavigationBlockModel::fromDTO)
-                .collect(Collectors.toList());
+        for (BlockDTO dto : dtos) {
+            if ("00".equals(dto.getNr())) {
+                // Create NavigationBlockModel for NR=00
+                NavigationBlockModel backBlock = new NavigationBlockModel();
+                backBlock.setBlockId(dto.getBlockId());
+                backBlock.setBlockType("Navigation");
+                backBlock.setLevel("SECONDARY");
+
+                // Set name explicitly: show MainCategory if present, else SubCategory
+                String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
+                backBlock.setName(name != null ? name : "Back to Main Street");
+
+                // targetNavigationId null → getNavigationUrl() returns "/"
+                backBlock.setTargetNavigationId(null);
+
+                backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
+                backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
+
+                blocks.add(backBlock);
+            }
+            else if ("Navigation".equals(dto.getBlockType())) {
+                blocks.add(NavigationBlockModel.fromDTO(dto));
+            }
+            else if ("Organisation".equals(dto.getBlockType())) {
+                blocks.add(OrganisationBlockModel.fromDTO(dto));
+            }
+        }
+
+        return blocks;
     }
 
 }

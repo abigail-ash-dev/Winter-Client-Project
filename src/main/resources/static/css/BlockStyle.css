@@ -20,3 +20,25 @@
 .first-block {
     cursor: default;
 }
+.special-block svg circle {
+    fill: #4CAF50;        /* green background */
+    stroke: #2e7d32;      /* dark green border */
+    stroke-width: 4;
+}
+
+.special-block svg path {
+    fill: white;          /* the white symbol inside the circle */
+}
+
+.special-block svg text {
+    fill: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.special-block .block-name {
+    margin-top: 10px;
+    font-weight: bold;
+    text-align: center;
+    color: #2e7d32;       /* dark green text */
+}

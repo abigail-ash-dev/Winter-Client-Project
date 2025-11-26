@@ -46,9 +46,12 @@ public class BlockController {
     public ModelAndView secondary(@RequestParam("navigationId") Long navigationId) {
         ModelAndView mav = new ModelAndView("secondary");
 
-        List<NavigationBlockModel> secondaryBlocks =
-                blockService.getSecondaryBlocksByNavigationId(navigationId);
+        // Fetch all secondary blocks for this navigationId
+        List<BlockModel> secondaryBlocks = blockService.getSecondaryBlocksByNavigationId(navigationId);
 
+
+
+        // Add blocks and navigationId to the view
         mav.addObject("secondaryBlocks", secondaryBlocks);
         mav.addObject("navigationId", navigationId);
 
