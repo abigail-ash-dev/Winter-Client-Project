@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Secondary Street</title>
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/BlockStyle.css">
     <style>
         .secondary-street {
             display: flex;
@@ -34,11 +36,12 @@
 </head>
 
 <body>
+<div th:replace="fragments/header :: header"></div>
 
-<main class="container mt-5">
+<main class="block-container">
   
 
-    <div class="secondary-street">
+    <div class="street">
         <div class="block"
              th:each="block : ${secondaryBlocks}"
              th:onclick="${block.nr == '00'}
@@ -58,6 +61,6 @@
 
     </div>
 </main>
-
+<script src="/js/road-length.js"></script>
 </body>
 </html>

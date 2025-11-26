@@ -1,6 +1,15 @@
 .block {
     text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
     cursor: pointer;
+    width: 240px;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .block svg {

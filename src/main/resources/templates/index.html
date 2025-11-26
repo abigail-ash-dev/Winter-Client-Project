@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Main Street</title>
+    <link rel="stylesheet" href="/css/BackgroundStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
 </head>
 
 <body>
-<main class="container mt-5">
-    <!-- Temporary Header for user location -->
-    <div id="street-label">
-        Main Street
-    </div>
+<div th:replace="fragments/header :: header"></div>
+
+<!-- Blocks -->
+<main class="block-container">
     <!-- Main Categories Grid -->
-    <div id="main-street">
+    <div class="street">
         <!-- Block 00 (Special Home Design) -->
         <div class="first-block block" th:if="${mainBlocks.size() > 0}">
             <a th:href="@{/}">
@@ -44,7 +44,6 @@
                     </g>
                 </svg>
             </a>
-            <div class="block-name" th:text="${mainBlocks[0].name}">Home</div>
         </div>
 
         <!-- Blocks 01-05 (Regular Category Design) -->
@@ -56,10 +55,10 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
                     <g th:utext="${block.svgData}"></g>
                 </svg>
-                <div class="block-name" th:text="${block.name}">Category</div>
             </div>
         </a>
     </div>
 </main>
+<script src="/js/road-length.js"></script>
 </body>
 </html>
