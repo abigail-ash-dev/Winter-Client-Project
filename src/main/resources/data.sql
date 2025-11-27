@@ -1,0 +1,821 @@
+-- 1. Initiate
+DELETE
+FROM panel_promos
+WHERE 1 = 1;
+DELETE
+FROM panel_info
+WHERE 1 = 1;
+DELETE
+FROM panel_link
+WHERE 1 = 1;
+DELETE
+FROM panel_content
+WHERE 1 = 1;
+DELETE
+FROM map_blocks
+WHERE 1 = 1;
+DELETE
+FROM organisations
+WHERE 1 = 1;
+DELETE
+FROM navigations
+WHERE 1 = 1;
+
+ALTER TABLE navigations AUTO_INCREMENT = 1;
+ALTER TABLE organisations AUTO_INCREMENT = 1;
+ALTER TABLE map_blocks AUTO_INCREMENT = 1;
+ALTER TABLE panel_content AUTO_INCREMENT = 1;
+ALTER TABLE panel_link AUTO_INCREMENT = 1;
+ALTER TABLE panel_info AUTO_INCREMENT = 1;
+ALTER TABLE panel_promos AUTO_INCREMENT = 1;
+
+SET
+FOREIGN_KEY_CHECKS = 1;
+
+-- 2. Create Navigations [Link Blocks]
+-- Main Street
+INSERT INTO navigations (navigation_id, name, description)
+VALUES (1, 'Main', 'Main community street'),
+       (2, 'Food & Drink', 'Food and drink category'),
+       (3, 'Cafes & Bakeries', 'Cafes and bakeries category'),
+       (4, 'Retail', 'Retail category'),
+       (5, 'Wellness', 'Wellness category'),
+       (6, 'Nightlife', 'Nightlife category');
+
+-- Secondary Streets
+INSERT INTO navigations (navigation_id, name, description)
+VALUES (7, 'Restaurant', 'Under Food & Drink'),
+       (8, 'Bar', 'Under Food & Drink'),
+       (9, 'Cafe', 'Under Cafes & Bakeries'),
+       (10, 'Bakery', 'Under Cafes & Bakeries'),
+       (11, 'Shop', 'Under Retail'),
+       (12, 'Spa', 'Under Retail'),
+       (13, 'Salon', 'Under Wellness'),
+       (14, 'Barber', 'Under Wellness'),
+       (15, 'Club', 'Under Nightlife'),
+       (16, 'Bar', 'Under Nightlife');
+
+-- 3. Main Street Blocks
+-- Label Block: Main
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 1, '00', NULL, NULL, '00');
+
+-- Navigation Blocks on Main Street
+INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, NS, NR, NL, position)
+VALUES
+    ('Navigation', 1, 2, '01', NULL, NULL, '01'),  -- Food & Drink
+    ('Navigation', 1, 3, '02', NULL, NULL, '02'),  -- Cafes & Bakeries
+    ('Navigation', 1, 4, '03', NULL, NULL, '03'),  -- Retail
+    ('Navigation', 1, 5, '04', NULL, NULL, '04'),  -- Wellness
+    ('Navigation', 1, 6, '05', NULL, NULL, '05');  -- Nightlife
+
+-- 4. Food & Drink Street (navigation_id=2)
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 2, '01', '00', NULL, '0100');
+
+INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, NS, NR, NL, position)
+VALUES
+    ('Navigation', 2, 7, '01', '01', NULL, '0101'),  -- Restaurant
+    ('Navigation', 2, 8, '01', '02', NULL, '0102');  -- Bar
+
+-- 5. Cafes & Bakeries Street (navigation_id=3)
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 3, '02', '00', NULL, '0200');
+
+INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, NS, NR, NL, position)
+VALUES
+    ('Navigation', 3, 9, '02', '01', NULL, '0201'),   -- Cafe
+    ('Navigation', 3, 10, '02', '02', NULL, '0202');  -- Bakery
+
+-- 6. Retail Street (navigation_id=4)
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 4, '03', '00', NULL, '0300');
+
+INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, NS, NR, NL, position)
+VALUES ('Navigation', 4, 11, '03', '01', NULL, '0301');  -- Shop
+
+-- 7. Wellness Street (navigation_id=5)
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 5, '04', '00', NULL, '0400');
+
+INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, NS, NR, NL, position)
+VALUES
+    ('Navigation', 5, 12, '04', '01', NULL, '0401'),  -- Spa
+    ('Navigation', 5, 13, '04', '02', NULL, '0402'),  -- Salon
+    ('Navigation', 5, 14, '04', '03', NULL, '0403');  -- Barber
+
+-- 8. Nightlife Street (navigation_id=6)
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 6, '05', '00', NULL, '0500');
+
+INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, NS, NR, NL, position)
+VALUES
+    ('Navigation', 6, 15, '05', '01', NULL, '0501'),  -- Club
+    ('Navigation', 6, 16, '05', '02', NULL, '0502');  -- Bar
+
+-- 9. Restaurant Street (navigation_id=7) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 7, '01', '01', '00', '010100');
+
+-- The Botanist
+INSERT INTO organisations (name, description)
+VALUES ('The Botanist', 'Garden-themed gastropub with hanging kebabs and botanical cocktails.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 7, @org_id, '01', '01', '01', '010101');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'The Botanist', 'Garden-themed gastropub with hanging kebabs and botanical cocktails.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '10 Church St, CF10 1BG', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@thebotanistcardiff'),
+    (@org_id, 'Facebook', 'The Botanist');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Flora Fridays": Free plant propagation cutting with every cocktail tree.', 'weekly'),
+    (@org_id, '"Watering Can Wed": 2-for-1 on sharing cocktails.', 'daily');
+
+-- The Welsh House
+INSERT INTO organisations (name, description) VALUES ('The Welsh House', 'Dedicated to Welsh produce, sustainable ingredients, and regional gins.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 7, @org_id, '01', '01', '02', '010102');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'The Welsh House', 'Dedicated to Welsh produce, sustainable ingredients, and regional gins.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '5A High St, CF10 1AW', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@thewelshhousecardiff'),
+    (@org_id, 'Facebook', 'The Welsh House');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Dragon''s Feast": 30% off if you sing the anthem at the door.', 'weekly'),
+    (@org_id, '"Rarebit Rush": Free Rarebit bites with any pint 5-6 PM.', 'daily');
+
+-- Cardiff Townhouse
+INSERT INTO organisations (name, description) VALUES ('Cardiff Townhouse', 'Multi-floor venue by Coppa Club designed for working, dining, and drinking.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 7, @org_id, '01', '01', '03', '010103');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Townhouse', 'Multi-floor venue by Coppa Club designed for working, dining, and drinking.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '18 The Hayes, CF10 1AH', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@coppaclub'),
+    (@org_id, 'Facebook', 'Coppa Club');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Townhouse Takeover": Kids eat free Sundays with adult roast.', 'weekly'),
+    (@org_id, '"Remote Work": Free coffee refills 11am-3pm with lunch.', 'daily');
+
+-- Pasture
+INSERT INTO organisations (name, description) VALUES ('Pasture', 'Chic venue for fire-cooked steaks and craft cocktails.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 7, @org_id, '01', '01', '04', '010104');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Pasture', 'Chic venue for fire-cooked steaks and craft cocktails.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '8-10 High St, CF10 1AW', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@pasture_cardiff'),
+    (@org_id, 'Facebook', 'Pasture Cardiff');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Tomahawk Team": 50% off the biggest steak if one person finishes it.', 'weekly'),
+    (@org_id, '"Butcher''s Block": Free bone marrow side with any steak before 6 PM.', 'daily');
+
+-- Casanova
+INSERT INTO organisations (name, description) VALUES ('Casanova', 'Authentic, understated Italian dining using imported regional produce.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 7, @org_id, '01', '01', '05', '010105');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Casanova', 'Authentic, understated Italian dining using imported regional produce.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '13 Quay St, CF10 1EA', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@casanovacardiff'),
+    (@org_id, 'Facebook', 'Casanova');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Pasta Passport": Try a dish from 4 different regions this month to win a hamper.', 'weekly'),
+    (@org_id, '"Aperitivo Hour": Complimentary antipasti with any Negroni 5-6 PM.', 'daily');
+
+-- 10. Bar Street (navigation_id=8) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 8, '01', '02', '00', '010200');
+
+-- Nomad
+INSERT INTO organisations (name, description) VALUES ('Nomad', 'Modern Pan-Asian small plates venue with Instagrammable decor.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 8, @org_id, '01', '02', '01', '010201');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Nomad', 'Modern Pan-Asian small plates venue with Instagrammable decor.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '28 High St, CF10 1PU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@nomadcardiff'),
+    (@org_id, 'Facebook', 'Nomad Cardiff');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Nomad Passport": Collect 5 stamps for a private dining night.', 'weekly'),
+    (@org_id, '"Tapas Tuesday": 3 small plates for £15 all day.', 'daily');
+
+-- 11. Cafe Street (navigation_id=9) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 9, '02', '01', '00', '020100');
+
+-- Corner Coffee
+INSERT INTO organisations (name, description) VALUES ('Corner Coffee', 'Independent shop focusing on precision coffee science and guest roasts.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 9, @org_id, '02', '01', '01', '020101');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Corner Coffee', 'Independent shop focusing on precision coffee science and guest roasts.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '13 High St, CF10 1AX', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@cornercoffeecardiff'),
+    (@org_id, 'Facebook', 'Corner Coffee');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Bean Loyalty": Double stamps on single-origin pour-overs.', 'weekly'),
+    (@org_id, '"Matcha Mornings": £2.50 Matcha Lattes before 9 AM.', 'daily');
+
+-- Hard Lines
+INSERT INTO organisations (name, description) VALUES ('Hard Lines', 'Fun, colourful independent roastery serving strong coffee and merch.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 9, @org_id, '02', '01', '02', '020102');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Hard Lines', 'Fun, colourful independent roastery serving strong coffee and merch.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Cardiff Market, CF10 1AU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@hardlinescoffee'),
+    (@org_id, 'Facebook', 'Hard Lines');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Mug Monday": Bring your own ugly mug, get coffee for £1.', 'weekly'),
+    (@org_id, '"Filter Friday": Unlimited batch brew refills for £4.', 'daily');
+
+-- 12. Bakery Street (navigation_id=10) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 10, '02', '02', '00', '020200');
+
+-- Pettigrew Bakeries
+INSERT INTO organisations (name, description) VALUES ('Pettigrew Bakeries', 'Famous for authentic sourdough and flaky pastries at the arcade entrance.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 10, @org_id, '02', '02', '01', '020201');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Pettigrew Bakeries', 'Famous for authentic sourdough and flaky pastries at the arcade entrance.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '37 Castle Arcade, CF10 1BW', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@pettigrewbakeries'),
+    (@org_id, 'Facebook', 'Pettigrew');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Sourdough Sunday": Buy a large loaf, get a mystery pastry for £1.', 'weekly'),
+    (@org_id, '"Crumb Catchers": 50% off all pastries in the last hour.', 'daily');
+
+-- Cardiff Bakestones
+INSERT INTO organisations (name, description) VALUES ('Cardiff Bakestones', 'Legendary market stall cooking Welsh cakes on a griddle in front of you.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 10, @org_id, '02', '02', '02', '020202');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Bakestones', 'Legendary market stall cooking Welsh cakes on a griddle in front of you.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Cardiff Market, CF10 1AU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@cardiffbakestones'),
+    (@org_id, 'Facebook', 'Cardiff Bakestones');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"The Big Flip": Guess the cake count on the griddle to win a dozen.', 'weekly'),
+    (@org_id, '"Handshake": Free hot Welsh cake if you buy a box of 10.', 'daily');
+
+-- Nata & Co
+INSERT INTO organisations (name, description) VALUES ('Nata & Co', 'Portuguese bakery famous for fresh Pastel de Nata custard tarts.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 10, @org_id, '02', '02', '03', '020203');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Nata & Co', 'Portuguese bakery famous for fresh Pastel de Nata custard tarts.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '3 Castle St, CF10 1BS', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@nataandco'),
+    (@org_id, 'Facebook', 'Nata & Co');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Lisbon Weekender": Buy 6 Natas, get a free Galão coffee.', 'weekly'),
+    (@org_id, '"Tart o''clock": BOGO on custard tarts daily at 3 PM.', 'daily');
+
+-- 13. Shop Street (navigation_id=11) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 11, '03', '01', '00', '030100');
+
+-- Bear Island
+INSERT INTO organisations (name, description) VALUES ('Bear Island', 'A maze of thousands of second-hand books inside the market.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 11, @org_id, '03', '01', '01', '030101');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Bear Island', 'A maze of thousands of second-hand books inside the market.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Cardiff Market, CF10 2AU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@bearislandbooks'),
+    (@org_id, 'Facebook', 'Bear Island');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Blind Date Book": Mystery wrapped books for £3.', 'weekly'),
+    (@org_id, '"Paperback Payback": Trade a used book for 10% off.', 'daily');
+
+-- Flamingos Vintage
+INSERT INTO organisations (name, description) VALUES ('Flamingos Vintage', '80s/90s vintage store famous for its "Kilo Sale" and reworked denim.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 11, @org_id, '03', '01', '02', '030102');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Flamingos Vintage', '80s/90s vintage store famous for its "Kilo Sale" and reworked denim.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Capitol Centre, CF10 2HQ', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@flamingosvintage'),
+    (@org_id, 'Facebook', 'Flamingos');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Kilo Saturday": Fill a bag for £15/kg on selected rails.', 'weekly'),
+    (@org_id, '"Denim Days": 20% off vintage Levi''s on Thursdays.', 'daily');
+
+-- Mojo King
+INSERT INTO organisations (name, description) VALUES ('Mojo King', 'British subculture fashion specialist (Mod, Ska) on the market balcony.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 11, @org_id, '03', '01', '03', '030103');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Mojo King', 'British subculture fashion specialist (Mod, Ska) on the market balcony.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Cardiff Market, CF10 1AU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@mojokingcardiff'),
+    (@org_id, 'Facebook', 'Mojo King');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Suit Up": Free silk pocket square with every suit purchase.', 'weekly'),
+    (@org_id, '"Fred Perry Fri": 15% off all polo shirts.', 'daily');
+
+-- Book Space
+INSERT INTO organisations (name, description) VALUES ('Book Space', 'Independent bookstore hosting poetry nights and reading groups.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 11, @org_id, '03', '01', '04', '030104');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Book Space', 'Independent bookstore hosting poetry nights and reading groups.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '26A Crwys Rd, CF24 4NL', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@bookspacecardiff'),
+    (@org_id, 'Facebook', 'Book Space');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Storytime Sat": 20% off kids books if attending reading circle.', 'weekly'),
+    (@org_id, '"Quiet Hour": Free bookmark with purchase 2-3 PM.', 'daily');
+
+-- Spillers Records
+INSERT INTO organisations (name, description) VALUES ('Spillers Records', 'The oldest record shop in the world (est. 1894), selling vinyl and CDs.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 11, @org_id, '03', '01', '05', '030105');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Spillers Records', 'The oldest record shop in the world (est. 1894), selling vinyl and CDs.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '27 Morgan Arcade, CF10 1AF', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@spillersrecords'),
+    (@org_id, 'Facebook', 'Spillers Records');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Vinyl Vulture": Find the hidden ''golden ticket'' in a record sleeve to win a £50 voucher.', 'weekly'),
+    (@org_id, '"B-Side Bonus": Free pin badge with any album purchase over £20.', 'daily');
+
+-- 14. Spa Street (navigation_id=12) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 12, '04', '01', '00', '040100');
+
+-- Lush Spa
+INSERT INTO organisations (name, description) VALUES ('Lush Spa', 'Immersive spa treatments choreographed to music and scents.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 12, @org_id, '04', '01', '01', '040101');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Lush Spa', 'Immersive spa treatments choreographed to music and scents.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '59-61 Queen St, CF10 2AT', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@lushcardiff'),
+    (@org_id, 'Facebook', 'Lush Cardiff');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Bath Bomb Lab": Make-your-own workshop every Saturday.', 'weekly'),
+    (@org_id, '"Fresh Face": Free 10-min mask trial with consultation.', 'daily');
+
+-- Laguna Spa
+INSERT INTO organisations (name, description) VALUES ('Laguna Spa', 'High-end health club with UV-filtered pool within Park Plaza Hotel.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 12, @org_id, '04', '01', '02', '040102');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Laguna Spa', 'High-end health club with UV-filtered pool within Park Plaza Hotel.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Greyfriars Rd, CF10 3AL', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@lagunahealth'),
+    (@org_id, 'Facebook', 'Laguna Health');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Dip & Dine": Spa access + 2-course lunch for £45 on Sundays.', 'weekly'),
+    (@org_id, '"Twilight Tue": Late swim & sauna for £15 after 7 PM.', 'daily');
+
+-- 15. Salon Street (navigation_id=13) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 13, '04', '02', '00', '040200');
+
+-- Slunks
+INSERT INTO organisations (name, description) VALUES ('Slunks', 'Alternative hair salon specializing in creative colors and shags.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 13, @org_id, '04', '02', '01', '040201');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Slunks', 'Alternative hair salon specializing in creative colors and shags.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '13-15 Morgan Arcade, CF10 1AF', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@slunks'),
+    (@org_id, 'Facebook', 'Slunks Salon');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Neon Nights": 20% off vivid creative coloring on Friday nights.', 'weekly'),
+    (@org_id, '"Fringe Benefits": Free bang trims for existing clients on Tue.', 'daily');
+
+-- 16. Barber Street (navigation_id=14) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 14, '04', '03', '00', '040300');
+
+-- KTF Self Care
+INSERT INTO organisations (name, description) VALUES ('KTF Self Care', '"Keep The Faith" - a community-led barber studio and tattoo parlour.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 14, @org_id, '04', '03', '01', '040301');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'KTF Self Care', '"Keep The Faith" - a community-led barber studio and tattoo parlour.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '13 Duke St, CF10 1AY', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@ktfselfcarestudio'),
+    (@org_id, 'Facebook', 'KTF Cardiff');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Fade Friday": Free beard trim with every full haircut booking.', 'weekly'),
+    (@org_id, '"Walk-in Wed": 10% discount for walk-ins before midday.', 'daily');
+
+-- 17. Club Street (navigation_id=15) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 15, '05', '01', '00', '050100');
+
+-- Clwb Ifor Bach
+INSERT INTO organisations (name, description) VALUES ('Clwb Ifor Bach', 'Three-story venue hosting live bands and indie club nights.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 15, @org_id, '05', '01', '01', '050101');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Clwb Ifor Bach', 'Three-story venue hosting live bands and indie club nights.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '11 Womanby St, CF10 1BR', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@clwbiforbach'),
+    (@org_id, 'Facebook', 'Clwb Ifor Bach');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Welsh Week": Free entry to bar with a Welsh band T-shirt.', 'weekly'),
+    (@org_id, '"Student Sync": £2 entry with student ID on Thursdays.', 'daily');
+
+-- 18. Bar (Nightlife) Street (navigation_id=16) - TERTIARY
+INSERT INTO map_blocks (block_type, current_navigation_id, NS, NR, NL, position)
+VALUES ('Label', 16, '05', '02', '00', '050200');
+
+-- The Live Lounge
+INSERT INTO organisations (name, description) VALUES ('The Live Lounge', 'High-energy bar with live cover bands playing all day and night.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 16, @org_id, '05', '02', '01', '050201');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'The Live Lounge', 'High-energy bar with live cover bands playing all day and night.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '9 The Friary, CF10 3FA', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@liveloungecardiff'),
+    (@org_id, 'Facebook', 'The Live Lounge');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Power Ballad Sun": Free shot if the whole bar sings your request.', 'weekly'),
+    (@org_id, '"Midday Music": 2-for-1 pizzas 12 PM - 3 PM.', 'daily');
+
+-- The Piano Works
+INSERT INTO organisations (name, description) VALUES ('The Piano Works', 'Audience-requested live music venue with non-stop piano battles.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 16, @org_id, '05', '02', '02', '050202');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'The Piano Works', 'Audience-requested live music venue with non-stop piano battles.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Imperial Gate, CF10 1FA', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@pianoworkscardiff'),
+    (@org_id, 'Facebook', 'The Piano Works');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Maestro Menu": Dinner + guaranteed song request for £35.', 'weekly'),
+    (@org_id, '"Tipsy Keys": Happy Hour cocktails 5-7 PM daily.', 'daily');
+
+-- The Dead Canary
+INSERT INTO organisations (name, description) VALUES ('The Dead Canary', 'Hidden speakeasy serving award-winning eccentric cocktails.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 16, @org_id, '05', '02', '03', '050203');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'The Dead Canary', 'Hidden speakeasy serving award-winning eccentric cocktails.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Barrack Ln, CF10 2FR', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@thedeadcanary'),
+    (@org_id, 'Facebook', 'The Dead Canary');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Birdcage Thursday": Find the secret feather hidden in the menu for a free drink.', 'weekly'),
+    (@org_id, '"Early Bird": Classic cocktails £8 between 5 PM and 7 PM.', 'daily');
+
+-- Lab 22
+INSERT INTO organisations (name, description) VALUES ('Lab 22', 'World-renowned bar focusing on molecular mixology and science.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 16, @org_id, '05', '02', '04', '050204');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Lab 22', 'World-renowned bar focusing on molecular mixology and science.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '22 Caroline St, CF10 1FG', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@lab22cardiff'),
+    (@org_id, 'Facebook', 'Lab 22');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Science Sunday": Free liquid nitrogen popcorn with every table booking.', 'weekly'),
+    (@org_id, '"Test Tube Tue": Try a flight of 3 mini experimental cocktails for £15.', 'daily');
+
+-- Pennyroyal
+INSERT INTO organisations (name, description) VALUES ('Pennyroyal', 'Dark, hip cocktail bar with a rock ''n'' roll soundtrack.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 16, @org_id, '05', '02', '05', '050205');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Pennyroyal', 'Dark, hip cocktail bar with a rock ''n'' roll soundtrack.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, '22 High St, CF10 1PT', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES
+    (@org_id, 'Instagram', '@pennyroyalcardiff'),
+    (@org_id, 'Facebook', 'Pennyroyal');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Penny Pinching": Trade an old copper penny for a house shot (One per person).', 'weekly'),
+    (@org_id, '"Soundtrack Sat": Request a song from the vinyl collection, get 10% off your round.', 'daily');
+
+
+-- TEMP ORGANISATION BLOCK in main street
+INSERT INTO organisations (name, description)
+VALUES ('Cardiff Castle', 'Historic Norman castle and Victorian Gothic revival mansion located in the heart of Cardiff.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '06', NULL, NULL, '06');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Castle', 'Historic Norman castle and Victorian Gothic revival mansion located in the heart of Cardiff.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Castle St, Cardiff CF10 3RB', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_description)
+VALUES
+    (@org_id, 'Instagram', '@cardiffcastle'),
+    (@org_id, 'Facebook', 'Cardiff Castle');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Castle Sunday": Family ticket for £30 on Sundays (2 adults + 3 children).', 'weekly'),
+    (@org_id, '"Tower Tour Tuesday": Free guided tour of the Clock Tower at 2 PM.', 'daily');
+
+-- TEMP ORGANISATION BLOCK in secondary street(Food & Drinks)
+INSERT INTO organisations (name, description)
+VALUES ('Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 2, @org_id, '01', '03', NULL, '0103');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'St Mary St, Cardiff CF10 1AU', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_description)
+VALUES
+    (@org_id, 'Instagram', '@cardiffmarket'),
+    (@org_id, 'Facebook', 'Cardiff Market');
+
+-- TEMP ORGANISATION BLOCK in secondary street(Cafes & Bakeries)
+INSERT INTO organisations (name, description)
+VALUES ('Pettigrew Tea Rooms', 'Charming vintage tea room serving afternoon tea and homemade cakes in the historic arcade.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 3, @org_id, '02', '03', NULL, '0203');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Pettigrew Tea Rooms', 'Charming vintage tea room serving afternoon tea and homemade cakes in the historic arcade.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Castle Arcade, Cardiff CF10 1BW', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_description)
+VALUES
+    (@org_id, 'Instagram', '@pettigrewtearooms'),
+    (@org_id, 'Facebook', 'Pettigrew Tea Rooms');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES
+    (@org_id, '"Tea Time Tuesday": Traditional afternoon tea for 2 at £25.', 'weekly'),
+    (@org_id, '"Vintage Vibes": Free scone with any pot of tea 2-4 PM.', 'daily');
