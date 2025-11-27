@@ -84,19 +84,24 @@ public class BlockService {
 
         return blocks;
     }
-    public List<BlockModel> getTertiaryBlocks(String ns, String nr) {
-        List<BlockDTO> tertiaryDTOs = blockRepository.findTertiaryLaneBlocks(ns, nr);
+    public List<BlockModel> getNavigationTertiaryBlocks(Long navigationId) {
+        List<BlockDTO> tertiaryDTOs = blockRepository.findTertiaryLaneBlocksByNavigationId(navigationId);
         List<BlockModel> blocks = new ArrayList<>();
 
         for (BlockDTO dto : tertiaryDTOs) {
             if ("00".equals(dto.getNl())) {
+                //Creating the NavigationBlockModel for NL = 00
                 NavigationBlockModel backBlock = new NavigationBlockModel();
                 backBlock.setBlockId(dto.getBlockId());
                 backBlock.setBlockType("Navigation");
                 backBlock.setLevel("TERTIARY");
-                
+
+
+
             }
         }
+
+        return blocks;
     }
 
 

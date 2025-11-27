@@ -57,9 +57,9 @@ public class BlockController {
         return mav;
     }
     @GetMapping("/tertiary")
-    public  ModelAndView tertiary(String ns, String nr ) {
+    public  ModelAndView tertiary(@RequestParam("navigationId") Long navigationId) {
         ModelAndView mav = new ModelAndView("tertiary");
-        List<BlockModel> tertiaryBlocks = blockService.getTertiaryBlocks(ns, nr);
+        List<BlockModel> tertiaryBlocks = blockService.getNavigationTertiaryBlocks(navigationId);
         mav.addObject("tertiaryBlocks", tertiaryBlocks);
         return mav;
     }

@@ -81,9 +81,9 @@ public class NavigationBlockModel extends BlockModel {
         else if (targetNavigationId >= 7 && targetNavigationId <= 16) {
                 return String.format("/tertiary?navigationId=%d", targetNavigationId);
         }
-        else if ("TERTIARY".equals(level) && "00".equals(nl)) {
-            return String.format("/secondary?navigationId=%d", getNavigationId);
-        }
+//        else if ("TERTIARY".equals(level) && "00".equals(nl)) {
+//            return String.format("/secondary?navigationId=%d", targetNavigationId);
+//        }
         // Fallback to main
         return "/";
     }
