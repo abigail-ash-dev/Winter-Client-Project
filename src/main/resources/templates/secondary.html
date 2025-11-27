@@ -3,14 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <title>Secondary Street</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
     <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
 </head>
 <body>
-<main class="container mt-5">
-    <div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/header :: header"></div>
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
+<div class="location-container">
     <div th:replace="~{fragments/location :: banner(${secondaryBlocks})}"></div>
+</div>
+<main class="block-container">
 
     <div class="street">
         <div th:each="block, iterStat : ${secondaryBlocks}"
