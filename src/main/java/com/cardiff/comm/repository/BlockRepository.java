@@ -85,11 +85,19 @@ public class BlockRepository {
 
     /**
      * Retrieves all Secondary Street blocks for a given navigation level.
-     * Uses the navigationId (current_navigation_id) to load only the blocks
-     * belonging to the selected secondary category. Returns all blocks where:
-     * - NR is not null (secondary row)
-     * - NL is null (not a tertiary block)
-     * Joins with block_labels to fetch the sub-category name for each block.
+     *  Uses the navigationId (current_navigation_id) to load only the blocks
+     *      * belonging to the selected secondary category. Returns all blocks where:
+     *      * - NR is not null (secondary row)
+     *      * - NL is null (not a tertiary block)
+     * Join navigation,organisation and panel tables
+     * Build JSON arrays for links/promos
+     * Convert beach row into BlockDTO
+     * Applies rules for display:
+     *       NR 00 → Label
+     *       Labels show NS
+     *       Navigation blocks show category name
+     *       Organisation blocks show title
+     * Parses JSON into Java objects.
      */
     public List<BlockDTO> findSecondaryStreetBlocksByNavigationId(Long navigationId) {
         String sql = """
@@ -143,15 +151,17 @@ public class BlockRepository {
         ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
     """;
 
+        //Extract NR and blockType
         return jdbc.query(sql, (rs, rowNum) -> {
             String nr = rs.getString("NR");
             String blockType = rs.getString("block_type");
 
-            // Force Label for NR='00'
+            // Force Label for NR='00'-ensure first secondary block is treated as label
             if ("00".equals(nr)) {
                 blockType = "Label";
             }
 
+            //Build blockDTO
             BlockDTO dto = BlockDTO.builder()
                     .blockId(rs.getLong("block_id"))
                     .address(rs.getString("address"))
@@ -168,7 +178,7 @@ public class BlockRepository {
                     .svgData(rs.getString("svg_data"))
                     .build();
 
-            // Set targetNavigationId if available
+            // Set targetNavigationId(ID of the destination block for a navigation block) if available-Prevents DTO from getting an invalid ID
             long targetNavId = rs.getLong("target_navigation_id");
             if (!rs.wasNull()) {
                 dto.setTargetNavigationId(targetNavId);
@@ -212,8 +222,12 @@ public class BlockRepository {
         }, navigationId);
     }
 
-
-
+    /**
+     * Takes a block ID
+     * Fetches one organisation block
+     * Combines data from organisations, panel_content, panel_info, panel_promos, panel_link
+     * Returns a BlockDTO ready for the info panel.
+     * */
     public BlockDTO findOrganisationByBlockId(Long blockId) {
         String sql = """
         SELECT

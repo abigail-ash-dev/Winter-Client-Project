@@ -57,7 +57,10 @@ public class BlockController {
         return mav;
     }
 
-
+    /**
+     * Returns organisation block details as JSON for the info panel.
+     * Called via AJAX when an organisation block is clicked.
+     */
     @GetMapping("/organisation/{id}")
     @ResponseBody
     public OrganisationBlockModel getOrganisation(@PathVariable Long id) {

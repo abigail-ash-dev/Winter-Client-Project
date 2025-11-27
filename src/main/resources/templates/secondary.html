@@ -9,15 +9,16 @@
 <body>
 <main class="container mt-5">
     <div class="secondary-street">
-
+        <!--Loop through all blocks returned by backend-->
         <div th:each="block, iterStat : ${secondaryBlocks}"
              class="block"
              th:classappend="${iterStat.index == 0} ? ' special-block' : ''">
 
-            <!-- Navigation / Label Block -->
+            <!--FIRST BLOCK(Label Block): Street sign  -->
             <div th:if="${block.blockType == 'Navigation'}"
                  th:attr="data-url=${block.navigationUrl != null ? block.navigationUrl : '/'}"
                  onclick="goTo(this)">
+                <!-- Decorative SVG house + sign -->
                 <svg width="150" height="150">
                     <!-- First block (label) -->
                     <circle th:if="${iterStat.index == 0}" cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
@@ -33,7 +34,7 @@
                 <div class="block-name" th:text="${block.displayName}">Block Name</div>
             </div>
 
-            <!-- Organisation Block -->
+            <!-- ORGANISATION BLOCK (opens info panel when clicked) -->
             <div th:if="${block.blockType == 'Organisation'}"
                  class="block organisation-block"
                  th:attr="data-id=${block.blockId}">
@@ -49,7 +50,7 @@
 
     </div>
 
-    <!-- Info Panel -->
+    <!-- Info panel that appears when an organisation block is clicked -->
     <div id="info-panel" class="info-panel hidden">
         <button id="close-panel">X</button>
         <h2 id="panel-title"></h2>
@@ -60,6 +61,10 @@
     </div>
 
     <script>
+        /**
+         * Redirects to the URL stored in the element's data-url attribute.
+         * Used when clicking the first navigation block.
+         */
         function goTo(element) {
             const url = element.getAttribute("data-url");
             if (url) window.location.href = url;
