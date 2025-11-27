@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:>
+<head>
+    <meta charset="UTF-8">
+    <title>Tertiary Lane</title>
+    <style>
+        .tertiary-street {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .block {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .block svg {
+            transition: transform 0.2s;
+        }
+
+        .block:hover svg {
+            transform: scale(1.05);
+        }
+
+        .block-name {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+<main class="container mt-5">
+
+    <div class="tertiary-street">
+        <div class="block"
+             th:each="block : ${tertiaryBlocks}"
+                th:onclick="${block.nl == '00'}
+                ? 'location.href=\''+ @{'/secondary'(ns=${block.ns})} + '\''">
+            <svg width="150" height="150">
+                <rect x="20" y="20" width="110" height="110" rx="10"
+                      fill="#FFC0CB" stroke="#333" stroke-width="3"/>
+                <text x="75" y="115" text-anchor="middle" font-size="18"
+                      font-weight="bold" fill="black"
+                      th:text="${block.nl}"></text>
+            </svg>
+            <div class="block-name" th:text="${block.name} ?: ${block.title}" >Organisations</div>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

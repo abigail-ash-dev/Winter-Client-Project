@@ -85,6 +85,21 @@ public class BlockService {
 
         return blocks;
     }
+    public List<BlockModel> getTertiaryBlocks(String ns, String nr) {
+        List<BlockDTO> tertiaryDTOs = blockRepository.findTertiaryLaneBlocks(ns, nr);
+        List<BlockModel> blocks = new ArrayList<>();
+
+        for (BlockDTO dto : tertiaryDTOs) {
+            if ("00".equals(dto.getNl())) {
+                NavigationBlockModel backBlock = new NavigationBlockModel();
+                backBlock.setBlockId(dto.getBlockId());
+                backBlock.setBlockType("Navigation");
+                backBlock.setLevel("TERTIARY");
+                
+            }
+        }
+    }
+
 
 
     public OrganisationBlockModel getOrganisationByBlockId(Long blockId) {
