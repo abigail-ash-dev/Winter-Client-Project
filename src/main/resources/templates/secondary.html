@@ -57,15 +57,34 @@
                 <div class="block-name" th:text="${block.displayName}">Block Name</div>
             </div>
 
-            <div th:if="${block.blockType == 'Navigation' and iterStat.index != 0}"
-                 th:attr="data-url=${block.navigationUrl != null ? block.navigationUrl : '/'}"
-                 onclick="goTo(this)">
+            <a th:if="${block.blockType == 'Navigation' and iterStat.index != 0}"
+               th:href="@{/secondary(navigationId=${block.targetNavigationId})}">
+                <div class="block">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                        <g id="house">
+                            <rect x="50" y="100" width="200" height="160" fill="#4CAF50"/>
+                            <polygon points="40,100 150,10 260,100" fill="#2E7D32"/>
+                            <rect x="65" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+                            <rect x="195" y="130" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="3"/>
+                            <rect x="120" y="180" width="60" height="80" fill="#5d4037"/>
+                            <circle cx="165" cy="220" r="4" fill="#FFEB3B"/>
+                            <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.8"/>
 
-                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
-                    <g th:utext="${block.getSvgData()}"></g>
-                </svg>
-                <div class="block-name" th:text="${block.displayName}">Block Name</div>
-            </div>
+                            <g>
+                                <path d="M 138 75 L 162 75 L 155 45 L 145 45 Z" fill="#FFFFFF"/>
+                                <line x1="150" y1="75" x2="150" y2="45" stroke="#43A047" stroke-width="2" stroke-dasharray="4,3"/>
+                            </g>
+                        </g>
+                        <g id="sign" transform="translate(235, 180)">
+                            <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
+                            <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
+                            <text x="0" y="30" font-family="serif" font-size="18" fill="#3E2723" text-anchor="middle" font-weight="bold"
+                                  th:text="${block.displayName}">Bar</text>
+                        </g>
+                    </svg>
+                    <div class="block-name" th:text="${block.displayName}">Category</div>
+                </div>
+            </a>
 
             <div th:if="${block.blockType == 'Organisation'}"
                  class="block organisation-block"

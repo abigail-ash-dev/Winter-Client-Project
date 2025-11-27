@@ -117,27 +117,16 @@ public class BlockRepository {
             b.NL,
             b.block_type,
             b.target_navigation_id,
-            n_target.name AS main_category,
             CASE
-                    WHEN b.block_type = 'Label' THEN n_current.name
-                    WHEN b.block_type = 'Navigation' THEN n_target.name
-                    ELSE bl.name
-                END AS sub_category,
+                WHEN b.block_type = 'Label' THEN n_current.name
+                ELSE n_target.name
+            END AS main_category,
+            NULL AS sub_category,
             'SECONDARY' AS level,
             pc.main_text_title AS title,
-            CASE
-                    WHEN b.block_type = 'Label' THEN n_current.description
-                    WHEN b.block_type = 'Navigation' THEN n_target.description
-                    WHEN b.block_type = 'Organisation' THEN o.description
-                    ELSE NULL
-                END AS description,
+            o.description,
             pi.info_text,
-            CASE
-                    WHEN b.block_type = 'Navigation' THEN n_target.svg_data
-                    WHEN b.block_type = 'Label' THEN n_current.svg_data
-                    WHEN b.block_type = 'Organisation' THEN pc.svg_data
-                    ELSE NULL
-                END AS svg_data,
+            pc.svg_data,
             (
                 SELECT JSON_ARRAYAGG(
                     JSON_OBJECT(
@@ -170,10 +159,6 @@ public class BlockRepository {
             ON o.organisation_id = pc.organisation_id
         LEFT JOIN panel_info pi
             ON o.organisation_id = pi.organisation_id
-        LEFT JOIN block_labels bl
-            ON b.NS = bl.NS
-            AND b.NR = bl.NR
-            AND bl.NL IS NULL
         WHERE b.current_navigation_id = ?
           AND b.NL IS NULL
         ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
@@ -247,6 +232,7 @@ public class BlockRepository {
             return dto;
         }, navigationId);
     }
+
 
 
 
