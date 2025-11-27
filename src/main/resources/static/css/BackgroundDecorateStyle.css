@@ -1,0 +1,39 @@
+.sky-decoration-container {
+    position: fixed;
+    top: 100px;
+    left: 0;
+    width: 100%;
+    height: 65%;
+    pointer-events: none;
+    z-index: -2;
+}
+
+.sun {
+    position: absolute;
+    top: 60px;
+    right: 100px;
+    width: 100px;
+    height: 100px;
+    filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.5));
+}
+
+.cloud {
+    position: absolute;
+    width: 200px;
+    height: 80px;
+}
+
+.cloud-1 {
+    top: 120px;
+    left: 35%;
+}
+
+.cloud-2 {
+    top: 250px;
+    left: 55%;
+}
+
+.cloud-3 {
+    top: 160px;
+    left: 75%;
+}

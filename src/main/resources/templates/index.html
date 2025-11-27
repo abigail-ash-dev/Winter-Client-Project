@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Main Street</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
     <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
@@ -10,12 +11,18 @@
 
 <body>
 <main class="container mt-5">
-    <div id="street-label">
-        Main Street
+    <div th:replace="fragments/header :: header"></div>
+
+    <!-- Decorations -->
+    <div class="sky-decoration-container">
+        <div th:replace="fragments/bg-sun :: bg-sun"></div>
+        <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
     </div>
+
+    <!-- Location Banner -->
     <div th:replace="~{fragments/location :: banner(${mainBlocks})}"></div>
 
-    <div id="main-street">
+    <div class="street">
         <!-- All blocks -->
         <div th:each="block : ${mainBlocks}">
             <!-- Label Block -->
@@ -58,8 +65,8 @@
         <div id="panel-promos"></div>
         <div id="panel-links"></div>
     </div>
-
-    <script src="/js/organisationPanel.js"></script>
 </main>
+<script src="/js/organisationPanel.js"></script>
+<script src="/js/road-length.js"></script>
 </body>
 </html>
