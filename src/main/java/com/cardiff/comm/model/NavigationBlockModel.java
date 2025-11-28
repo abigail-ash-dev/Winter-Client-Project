@@ -63,10 +63,6 @@ public class NavigationBlockModel extends BlockModel {
      * - Default fallback: main page ("/").
      */
     public String getNavigationUrl() {
-        if ("TERTIARY".equals(level) && "00".equals(nl)) {
-            return "javascript:history.back()";
-//            return String.format("/secondary?navigationId=%d", targetNavigationId);
-        }
 
         // Label blocks don't navigate (they go back)
         if (isLabel()) {
@@ -85,6 +81,9 @@ public class NavigationBlockModel extends BlockModel {
         // If target is 7-16, it's Tertiary
         else if (targetNavigationId >= 7 && targetNavigationId <= 16) {
                 return String.format("/tertiary?navigationId=%d", targetNavigationId);
+        }
+        if ("TERTIARY".equals(level) && "00".equals(nl)) {
+            return String.format("/secondary?navigationId=%d", targetNavigationId);
         }
         // Fallback to main
         return "/";

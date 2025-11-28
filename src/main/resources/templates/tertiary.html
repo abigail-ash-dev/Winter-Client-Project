@@ -25,8 +25,7 @@
              th:classappend="${iterStat.index == 0} ? ' special-block' : ''">
 
             <div th:if="${iterStat.index == 0}"
-                 th:attr="data-url=${block.navigationUrl != null ? block.navigationUrl : '/'}"
-                 onclick="goTo(this)"
+                 onclick="history.back()"
                  class="nav-block-label">
 
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
@@ -43,7 +42,7 @@
                             <circle cx="150" cy="53" r="4" fill="#546E7A"/>
                         </g>
                     </g>
-
+git
                     <g id="sign-left" transform="translate(65, 180)">
                         <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
                         <path d="M 55 10 L -55 10 L -65 25 L -55 40 L 55 40 Z" fill="#CDB38B" stroke="#8B5A2B"
