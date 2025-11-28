@@ -85,11 +85,19 @@ public class BlockRepository {
 
     /**
      * Retrieves all Secondary Street blocks for a given navigation level.
-     * Uses the navigationId (current_navigation_id) to load only the blocks
-     * belonging to the selected secondary category. Returns all blocks where:
-     * - NR is not null (secondary row)
-     * - NL is null (not a tertiary block)
-     * Joins with block_labels to fetch the sub-category name for each block.
+     *  Uses the navigationId (current_navigation_id) to load only the blocks
+     *      * belonging to the selected secondary category. Returns all blocks where:
+     *      * - NR is not null (secondary row)
+     *      * - NL is null (not a tertiary block)
+     * Join navigation,organisation and panel tables
+     * Build JSON arrays for links/promos
+     * Convert beach row into BlockDTO
+     * Applies rules for display:
+     *       NR 00 → Label
+     *       Labels show NS
+     *       Navigation blocks show category name
+     *       Organisation blocks show title
+     * Parses JSON into Java objects.
      */
     public List<BlockDTO> findSecondaryStreetBlocksByNavigationId(Long navigationId) {
         String sql = """
@@ -143,15 +151,17 @@ public class BlockRepository {
         ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
     """;
 
+        //Extract NR and blockType
         return jdbc.query(sql, (rs, rowNum) -> {
             String nr = rs.getString("NR");
             String blockType = rs.getString("block_type");
 
-            // Force Label for NR='00'
+            // Force Label for NR='00'-ensure first secondary block is treated as label
             if ("00".equals(nr)) {
                 blockType = "Label";
             }
 
+            //Build blockDTO
             BlockDTO dto = BlockDTO.builder()
                     .blockId(rs.getLong("block_id"))
                     .address(rs.getString("address"))
@@ -168,7 +178,7 @@ public class BlockRepository {
                     .svgData(rs.getString("svg_data"))
                     .build();
 
-            // Set targetNavigationId if available
+            // Set targetNavigationId(ID of the destination block for a navigation block) if available-Prevents DTO from getting an invalid ID
             long targetNavId = rs.getLong("target_navigation_id");
             if (!rs.wasNull()) {
                 dto.setTargetNavigationId(targetNavId);
@@ -212,7 +222,82 @@ public class BlockRepository {
         }, navigationId);
     }
 
+    /**
+     * Takes a block ID
+     * Fetches one organisation block
+     * Combines data from organisations, panel_content, panel_info, panel_promos, panel_link
+     * Returns a BlockDTO ready for the info panel.
+     * */
+    public BlockDTO findOrganisationByBlockId(Long blockId) {
+        String sql = """
+        SELECT
+            b.block_id,
+            b.position AS address,
+            b.NS, b.NR, b.NL,
+            b.block_type,
+            o.description,
+            pc.main_text_title AS title,
+            pi.info_text,
+            pc.svg_data,
+            (
+                SELECT JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'linkType', pl.link_type,
+                        'description', pl.link_description,
+                        'url', pl.link_url
+                    )
+                )
+                FROM panel_link pl
+                WHERE pl.organisation_id = o.organisation_id
+            ) AS links,
+            (
+                SELECT JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'text', pp.promo_text,
+                        'type', pp.promo_type
+                    )
+                )
+                FROM panel_promos pp
+                WHERE pp.organisation_id = o.organisation_id
+            ) AS promos
+        FROM map_blocks b
+        LEFT JOIN organisations o ON b.organisation_id = o.organisation_id
+        LEFT JOIN panel_content pc ON o.organisation_id = pc.organisation_id
+        LEFT JOIN panel_info pi ON o.organisation_id = pi.organisation_id
+        WHERE b.block_id = ?
+    """;
 
+        return jdbc.queryForObject(sql, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setAddress(rs.getString("address"));
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));
+            dto.setNl(rs.getString("NL"));
+            dto.setBlockType(rs.getString("block_type"));
+            dto.setTitle(rs.getString("title"));
+            dto.setDescription(rs.getString("description"));
+            dto.setInfoText(rs.getString("info_text"));
+            dto.setSvgData(rs.getString("svg_data"));
+
+            // Parse JSON arrays for links and promos
+            try {
+                String linksJson = rs.getString("links");
+                if (linksJson != null && !linksJson.equals("null")) {
+                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                }
+
+                String promosJson = rs.getString("promos");
+                if (promosJson != null && !promosJson.equals("null")) {
+                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            return dto;
+        }, blockId);
+    }
     /**
      * Converts database ResultSet to BlockDTO
      * Mapping & JSON arrays parsing (links, promos)
@@ -227,14 +312,14 @@ public class BlockRepository {
                     .nr(rs.getString("NR"))
                     .nl(rs.getString("NL"))
                     .blockType(rs.getString("block_type"))
-                    .mainCategory(rs.getString("main_category"))
-                    .subCategory(rs.getString("sub_category"))
+                    .mainCategory(rs.getString("main_category")).subCategory(rs.getString("sub_category"))
                     .level(rs.getString("level"))
                     .title(rs.getString("title"))
                     .description(rs.getString("description"))
                     .infoText(rs.getString("info_text"))
                     .svgData(rs.getString("svg_data"))
                     .build();
+
 
             // target_navigation_id 추가
             try {

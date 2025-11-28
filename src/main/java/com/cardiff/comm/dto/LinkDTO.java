@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 public class LinkDTO {
     private Long linkId;
 
-    private String type;    // Instagram, Facebook...
-    private String url;
+    private String linkType;       // "Instagram", "Facebook"
+    private String description;    // "@cardiffcastle"
+    private String url;            // optional, can be null or added later
 }

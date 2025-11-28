@@ -1,16 +1,15 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.dto.BlockDTO;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.NavigationBlockModel;
+import com.cardiff.comm.model.OrganisationBlockModel;
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
 import java.util.List;
 
 /**
@@ -56,6 +55,16 @@ public class BlockController {
         mav.addObject("navigationId", navigationId);
 
         return mav;
+    }
+
+    /**
+     * Returns organisation block details as JSON for the info panel.
+     * Called via AJAX when an organisation block is clicked.
+     */
+    @GetMapping("/organisation/{id}")
+    @ResponseBody
+    public OrganisationBlockModel getOrganisation(@PathVariable Long id) {
+        return blockService.getOrganisationByBlockId(id);
     }
 }
 
