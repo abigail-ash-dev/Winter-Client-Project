@@ -103,19 +103,19 @@ public class NavigationBlockModel extends BlockModel {
         model.setSubCategory(dto.getSubCategory());
         model.setLevel(dto.getLevel());
 
+        model.setDescription(dto.getDescription());
+        model.setSvgData(dto.getSvgData());
+
         // set category name based on level
         if ("Label".equals(dto.getBlockType())) {
             // Label blocks show the street name
             model.setName(dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory());
         } else if ("SECONDARY".equals(dto.getLevel())) {
             model.setName(dto.getSubCategory());
-        } else {
-            model.setName(dto.getMainCategory());
         }
+            model.setLinks(dto.getLinks());
+            model.setPromos(dto.getPromos());
 
-        model.setLinks(dto.getLinks());
-        model.setPromos(dto.getPromos());
-
-        return model;
-    }
+            return model;
+        }
 }
