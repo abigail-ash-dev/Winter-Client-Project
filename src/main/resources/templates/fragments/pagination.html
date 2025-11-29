@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Pagination</title>
+</head>
+<body>
+<!-- Pagination Fragment -->
+<div th:fragment="pagination(totalBlocks)">
+  <!-- Transfer blocks to js -->
+  <div id="pagination-data"
+       th:attr="data-total-blocks=${totalBlocks}"
+       style="display: none;">
+  </div>
+
+  <!-- Pagination Controls -->
+  <div class="pagination-wrapper">
+    <div class="pagination-controls">
+      <button id="prev-page" class="page-nav" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <div id="page-numbers" class="page-numbers"></div>
+
+      <button id="next-page" class="page-nav">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="page-info">
+      Showing <span id="current-range">1-10</span> of <span id="total-blocks">0</span> blocks
+    </div>
+  </div>
+</div>
+</body>
+</html>

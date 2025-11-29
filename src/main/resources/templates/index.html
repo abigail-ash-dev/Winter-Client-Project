@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
+    <link rel="stylesheet" href="/css/PaginationStyle.css">
 </head>
 
 <body>
@@ -16,6 +17,8 @@
     <div th:replace="fragments/bg-sun :: bg-sun"></div>
     <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
 </div>
+
+<div th:replace="~{fragments/pagination :: pagination(${mainBlocks.size() - 1})}"></div>
 
 <!-- Blocks -->
 <main class="block-container">
@@ -52,11 +55,12 @@
             </a>
         </div>
 
-        <!-- Blocks 01-05 (Regular Category Design) -->
+        <!-- Regular Blocks (Paginated) -->
         <a th:each="block, iterStat : ${mainBlocks}"
            th:if="${iterStat.index > 0}"
            th:href="@{/secondary(ns=${block.ns})}"
-           class="block-link">
+           th:attr="data-index=${iterStat.index}"
+           class="block-link paginated-block">
             <div class="block">
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
                     <g th:utext="${block.svgData}"></g>
@@ -66,5 +70,6 @@
     </div>
 </main>
 <script src="/js/road-length.js"></script>
+<script src="/js/pagination.js"></script>
 </body>
 </html>

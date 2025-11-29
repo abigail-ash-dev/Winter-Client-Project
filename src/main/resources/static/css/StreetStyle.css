@@ -63,9 +63,9 @@ body::after {
     border-top: 3px solid #5D4A37;
 }
 
-main.block-container {
+.block-container {
     position: relative;
-    min-height: calc(100vh - 180px);
+    min-height: calc(80vh - 20px);
     z-index: 1;
     overflow-x: auto;
     overflow-y: hidden;
