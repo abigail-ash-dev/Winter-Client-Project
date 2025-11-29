@@ -5,9 +5,13 @@
     <title>Secondary Street</title>
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
+    <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
 </head>
 <body>
 <main class="container mt-5">
+
+    <div th:replace="~{fragments/location_box :: banner(${secondaryBlocks})}"></div>
+
     <div class="secondary-street">
         <!--Loop through all blocks returned by backend-->
         <div th:each="block, iterStat : ${secondaryBlocks}"
@@ -31,7 +35,7 @@
                     <text x="75" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
                           th:text="${iterStat.index == 0 ? block.ns : block.nr}">Block</text>
                 </svg>
-                <div class="block-name" th:text="${block.displayName}">Block Name</div>
+                <div class="block-name" th:text="${block.name}">Block Name</div>
             </div>
 
             <!-- ORGANISATION BLOCK (opens info panel when clicked) -->
