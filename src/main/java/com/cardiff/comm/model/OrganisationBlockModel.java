@@ -26,11 +26,6 @@ public class OrganisationBlockModel extends BlockModel {
         return title != null ? title : address;
     }
 
-    @Override
-    public String getBlockType() {
-        return "ORGANISATION";
-    }
-
     /**
      * Checks if detailed information is available
      * @return true if title or description exists
@@ -54,6 +49,9 @@ public class OrganisationBlockModel extends BlockModel {
         model.setNs(dto.getNs());
         model.setNr(dto.getNr());
         model.setNl(dto.getNl());
+
+        // block info
+        model.setBlockType(dto.getBlockType());
 
         // category info
         model.setMainCategory(dto.getMainCategory());
