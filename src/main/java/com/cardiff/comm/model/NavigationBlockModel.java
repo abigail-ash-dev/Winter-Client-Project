@@ -103,6 +103,8 @@ public class NavigationBlockModel extends BlockModel {
         model.setSubCategory(dto.getSubCategory());
         model.setLevel(dto.getLevel());
 
+        model.setSvgData(dto.getSvgData());
+
         // set category name based on level
         if ("Label".equals(dto.getBlockType())) {
             // Label blocks show the street name

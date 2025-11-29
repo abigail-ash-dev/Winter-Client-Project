@@ -39,13 +39,21 @@ public class BlockRepository {
                 b.NS, b.NR, b.NL,
                 b.block_type,
                 b.target_navigation_id,
-                n_target.name AS main_category,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.name
+                        ELSE n_target.name
+                    END AS main_category,
                 NULL AS sub_category,
                 'MAIN' AS level,
                 pc.main_text_title AS title,
                 o.description,
                 pi.info_text,
-                pc.svg_data,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.svg_data
+                        WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                        WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                        ELSE NULL
+                    END AS svg_data,                
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
@@ -68,6 +76,8 @@ public class BlockRepository {
                     WHERE pp.organisation_id = o.organisation_id
                 ) AS promos
             FROM map_blocks b
+            LEFT JOIN navigations n_current
+                ON b.current_navigation_id = n_current.navigation_id
             LEFT JOIN navigations n_target 
                 ON b.target_navigation_id = n_target.navigation_id
             LEFT JOIN organisations o 
