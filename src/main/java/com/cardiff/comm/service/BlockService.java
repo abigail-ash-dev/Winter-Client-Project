@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -46,17 +47,64 @@ public class BlockService {
     }
 
     /**
-     * Fetch and transform all Secondary Street Blocks
-     * @param navigationId the NS code of the Main Street Block
-     * @return List of Secondary Street Blocks
+     * Retrieves all Secondary Street blocks for a given navigationId
+     * - Returns both Navigation and Organisation blocks
      */
-    public List<NavigationBlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
-        List<BlockDTO> dtos =
-                blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+    public List<BlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
+        //fetch secondary blocks(DTOs) from DB and create a list of BlockModels
+        List<BlockDTO> dtos = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+        List<BlockModel> blocks = new ArrayList<>();
 
-        return dtos.stream()
-                .map(NavigationBlockModel::fromDTO)
-                .collect(Collectors.toList());
+        //For NR="00" manually build a NavigationBlockModel for it:
+        for (BlockDTO dto : dtos) {
+            if ("00".equals(dto.getNr())) {
+                // Create NavigationBlockModel for NR=00
+                NavigationBlockModel backBlock = new NavigationBlockModel();
+                backBlock.setBlockId(dto.getBlockId());
+                backBlock.setBlockType("Navigation");
+                backBlock.setLevel("SECONDARY");
+
+                // Set name explicitly: show name of street/category else display "Back to Main Street"
+                String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
+                backBlock.setName(name != null ? name : "Back to Main Street");
+
+                // targetNavigationId null → getNavigationUrl() returns "/"-back to main street
+                backBlock.setTargetNavigationId(null);
+
+                //copy promos and links
+                backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
+                backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
+
+                //add to result
+                blocks.add(backBlock);
+            }
+            //Build NavigationBlockModel using a helper method (fromDTO) and add it to the result
+            else if ("Navigation".equals(dto.getBlockType())) {
+                blocks.add(NavigationBlockModel.fromDTO(dto));
+            }
+            //Build OrganisationBlockModel using a helper method (fromDTO) and add it to the result
+            else if ("Organisation".equals(dto.getBlockType())) {
+                blocks.add(OrganisationBlockModel.fromDTO(dto));
+            }
+        }
+
+        //list of what front end uses
+        return blocks;
     }
 
+    /**
+     * Fetch an organisation block (DTO) from the database
+     * Convert it into an OrganisationBlockModel
+     * Return it for use in the info panel when the user clicks on an organisation block.*/
+    public OrganisationBlockModel getOrganisationByBlockId(Long blockId) {
+        BlockDTO dto = blockRepository.findOrganisationByBlockId(blockId);
+
+        //If the block ID does not match any organisation,return null
+        if (dto == null) {
+            return null; // or throw custom exception
+        }
+
+        //Convert DTO to OrganisationBlockModel
+        return OrganisationBlockModel.fromDTO(dto);
+    }
 }

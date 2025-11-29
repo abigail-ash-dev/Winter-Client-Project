@@ -43,10 +43,16 @@ public abstract class BlockModel {
      */
     public abstract String getDisplayName();
 
-    /**
-     * Returns block type identifier
-     */
-    public String getBlockType() {
-        return blockType;
+
+    public boolean isLabel() {
+        return "Label".equalsIgnoreCase(this.blockType);
+    }
+
+    public boolean isNavigation() {
+        return "Navigation".equalsIgnoreCase(this.blockType);
+    }
+
+    public boolean isOrganisation() {
+        return "Organisation".equalsIgnoreCase(this.blockType);
     }
 }
