@@ -1,5 +1,6 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.CategoryBlockModel;
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -41,6 +43,14 @@ public class BlockController {
         List<CategoryBlockModel> secondaryBlocks = blockService.getSecondaryBlocks(ns);
         mav.addObject("secondaryBlocks", secondaryBlocks);
 
+        return mav;
+    }
+
+    @GetMapping("/tertiary")
+    public  ModelAndView tertiary(@RequestParam("navigationId") Long navigationId) {
+        ModelAndView mav = new ModelAndView("tertiary");
+        List<BlockModel> tertiaryBlocks = blockService.getNavigationTertiaryBlocks(navigationId);
+        mav.addObject("tertiaryBlocks", tertiaryBlocks);
         return mav;
     }
 }

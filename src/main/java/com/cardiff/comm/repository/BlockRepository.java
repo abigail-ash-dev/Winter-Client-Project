@@ -95,6 +95,104 @@ public class BlockRepository {
 
         return jdbc.query(sql, new BlockRowMapper(), ns);
     }
+    public List<BlockDTO> findTertiaryLaneBlocksByNavigationId(Long navigationId) {
+        String sql = """
+                        SELECT
+                            b.block_id,
+                            b.position AS address,
+                            b.NS, b.NR, b.NL, b.block_type, b.target_navigation_id,
+                            n_target.name AS main_category,
+                            NULL AS sub_category,
+                            'TERTIARY' AS level,
+                            pc.main_text_title AS title,
+                            o.description,
+                            pi.info_text,
+                            pc.svg_data,
+                            (
+                                SELECT JSON_ARRAYAGG(
+                                       JSON_OBJECT(
+                                           'linkType', pl.link_type,
+                                           'description', pl.link_description,
+                                           'url', pl.link_url
+                                       )
+                                )
+                                FROM panel_link pl 
+                                WHERE pl.organisation_id = o.organisation_id
+                            ) AS links,
+                            (
+                                SELECT JSON_ARRAYAGG(
+                                       JSON_OBJECT(
+                                           'text', pp.promo_text,
+                                           'type', pp.promo_type
+                                       )
+                                    )
+                                    FROM panel_promos pp
+                                    WHERE pp.organisation_id = o.organisation_id
+                            ) AS promos
+                        FROM map_blocks b
+                        LEFT JOIN navigations n_target
+                            ON b.target_navigation_id = n_target.navigation_id
+                        LEFT JOIN organisations o
+                            ON b.organisation_id = o.organisation_id
+                        LEFT JOIN panel_content pc
+                            ON o.organisation_id = pc.organisation_id
+                        LEFT JOIN panel_info pi
+                            ON o.organisation_id = pi.organisation_id
+                        WHERE b.current_navigation_id = ?
+                            AND b.NL IS NOT NULL
+                        ORDER BY CASE WHEN b.NL = '00' THEN 0 ELSE 1 END, b.NL;
+                        """;
+                        return jdbc.query(sql, (rs, rowNum) -> {
+                            ;
+                            String nl = rs.getString("NL");
+                            String blockType = rs.getString("block_type");
+                            //Forcing the Label for NL='00'
+                            if ("00".equals(nl)) {
+                                blockType = "Label";
+                            }
+                            BlockDTO dto = BlockDTO.builder()
+                                    .blockId(rs.getLong("block_id"))
+                                    .address(rs.getString("address"))
+                                    .ns(rs.getString("NS"))
+                                    .nr(rs.getString("NR"))
+                                    .nl(nl)
+                                    .blockType(blockType)
+                                    .mainCategory(rs.getString("main_category"))
+                                    .subCategory(rs.getString("sub_category"))
+                                    .level("TERTIARY")
+                                    .title(rs.getString("title"))
+                                    .description(rs.getString("description"))
+                                    .infoText(rs.getString("info_text"))
+                                    .svgData(rs.getString("svg_data"))
+                                    .build();
+
+                            //setting target navigation if available
+                            long targetNavId = rs.getLong("target_navigation_id");
+                            if (!rs.wasNull()) {
+                                dto.setTargetNavigationId(targetNavId);
+                            }
+                            //Setting displayName based on block type within Tertiary
+                            if ("Label".equals(dto.getBlockType())) {
+                                dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Road");
+                            } else if ("Organisation".equals(dto.getBlockType())) {
+                                dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
+                            }
+                            // Parse JSON arrays for links and promos
+                            try {
+                                String linksJson = rs.getString("links");
+                                if (linksJson != null && !linksJson.equals("null")) {
+                                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                                }
+
+                                String promosJson = rs.getString("promos");
+                                if (promosJson != null && !promosJson.equals("null")) {
+                                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                                }
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                            return dto;
+                        }, navigationId);
 
 
     /**
