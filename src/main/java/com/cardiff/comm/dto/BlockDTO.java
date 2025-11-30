@@ -41,6 +41,7 @@ public class BlockDTO {
     private String svgData;
     private List<LinkDTO> links;    // Social Media info
     private List<PromoDTO> promos;
+    private String displayName;
 
     /**
      * Checks if this is an organisation block
@@ -65,4 +66,5 @@ public class BlockDTO {
     public boolean isLabel() {
         return "Label".equals(blockType);
     }
+
 }
