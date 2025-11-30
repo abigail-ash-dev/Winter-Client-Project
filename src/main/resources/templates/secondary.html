@@ -13,32 +13,27 @@
     <div th:replace="~{fragments/location_box :: banner(${secondaryBlocks})}"></div>
 
     <div class="secondary-street">
-        <!--Loop through all blocks returned by backend-->
         <div th:each="block, iterStat : ${secondaryBlocks}"
              class="block"
              th:classappend="${iterStat.index == 0} ? ' special-block' : ''">
 
-            <!--FIRST BLOCK(Label Block): Street sign  -->
-            <div th:if="${block.blockType == 'Navigation'}"
+            <div th:if="${block.blockType == 'Navigation' or block.blockType == 'Label'}"
                  th:attr="data-url=${block.navigationUrl != null ? block.navigationUrl : '/'}"
                  onclick="goTo(this)">
-                <!-- Decorative SVG house + sign -->
+
                 <svg width="150" height="150">
-                    <!-- First block (label) -->
-                    <circle th:if="${iterStat.index == 0}" cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
-                    <path th:if="${iterStat.index == 0}" d="M 75 45 L 50 65 L 50 100 L 65 100 L 65 80 L 85 80 L 85 100 L 100 100 L 100 65 Z" fill="white"/>
+                    <circle th:if="${block.blockType == 'Label' or iterStat.index == 0}" cx="75" cy="75" r="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="4"/>
+                    <path th:if="${block.blockType == 'Label' or iterStat.index == 0}" d="M 75 45 L 50 65 L 50 100 L 65 100 L 65 80 L 85 80 L 85 100 L 100 100 L 100 65 Z" fill="white"/>
 
-                    <!-- Other navigation blocks -->
-                    <rect th:if="${iterStat.index != 0}" x="20" y="20" width="110" height="110" rx="10" fill="#FF9900" stroke="#333" stroke-width="3"/>
+                    <rect th:if="${block.blockType != 'Label' and iterStat.index != 0}" x="20" y="20" width="110" height="110" rx="10" fill="#FF9900" stroke="#333" stroke-width="3"/>
 
-                    <!-- Text for all -->
                     <text x="75" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="white"
                           th:text="${iterStat.index == 0 ? block.ns : block.nr}">Block</text>
                 </svg>
-                <div class="block-name" th:text="${block.name}">Block Name</div>
+
+                <div class="block-name" th:text="${block.displayName != null ? block.displayName : block.name}">Block Name</div>
             </div>
 
-            <!-- ORGANISATION BLOCK (opens info panel when clicked) -->
             <div th:if="${block.blockType == 'Organisation'}"
                  class="block organisation-block"
                  th:attr="data-id=${block.blockId}">
@@ -54,7 +49,6 @@
 
     </div>
 
-    <!-- Info panel that appears when an organisation block is clicked -->
     <div id="info-panel" class="info-panel hidden">
         <button id="close-panel">X</button>
         <h2 id="panel-title"></h2>
@@ -65,10 +59,6 @@
     </div>
 
     <script>
-        /**
-         * Redirects to the URL stored in the element's data-url attribute.
-         * Used when clicking the first navigation block.
-         */
         function goTo(element) {
             const url = element.getAttribute("data-url");
             if (url) window.location.href = url;

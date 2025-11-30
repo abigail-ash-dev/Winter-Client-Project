@@ -119,7 +119,12 @@ public class BlockRepository {
             b.NL,
             b.block_type,
             b.target_navigation_id,
-            n_target.name AS main_category,
+            CASE
+                    WHEN n_target.name IS NOT NULL THEN n_target.name
+                    WHEN o.name IS NOT NULL THEN o.name
+                    WHEN b.block_type = 'Label' THEN n_current.name
+                    ELSE 'Unnamed Block'
+                END AS main_category,
             NULL AS sub_category,
             'SECONDARY' AS level,
             pc.main_text_title AS title,

@@ -61,12 +61,15 @@ public class BlockService {
                 // Create NavigationBlockModel for NR=00
                 NavigationBlockModel backBlock = new NavigationBlockModel();
                 backBlock.setBlockId(dto.getBlockId());
-                backBlock.setBlockType("Navigation");
+                backBlock.setBlockType("Label");
                 backBlock.setLevel("SECONDARY");
 
                 // Set name explicitly: show name of street/category else display "Back to Main Street"
                 String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
                 backBlock.setName(name != null ? name : "Back to Main Street");
+
+                // Set Description
+                backBlock.setDescription(dto.getDescription());
 
                 // targetNavigationId null → getNavigationUrl() returns "/"-back to main street
                 backBlock.setTargetNavigationId(null);

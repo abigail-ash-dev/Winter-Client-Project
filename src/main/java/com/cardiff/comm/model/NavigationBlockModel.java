@@ -109,7 +109,12 @@ public class NavigationBlockModel extends BlockModel {
         model.setDescription(dto.getDescription());
 
         // Display name
-        model.setName(dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory());
+        if (dto.getDisplayName() != null) {
+            model.setName(dto.getDisplayName());
+        } else {
+            // Fallback if DTO didn't set it
+            model.setName(dto.getMainCategory());
+        }
 
         // If NR="00", force URL to main page
         if ("00".equals(dto.getNr())) {

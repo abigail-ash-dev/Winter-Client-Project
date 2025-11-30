@@ -37,12 +37,12 @@
 
             <th:block th:if="${block.blockType == 'Label'}">
 
-                <h1 class="location-title" th:text="${block.subCategory != null ? block.subCategory : block.mainCategory}">
+                <h1 class="location-title"
+                    th:text="${block.displayName != null ? block.displayName : block.mainCategory}">
                     Street Name
                 </h1>
 
-                <p class="location-desc" th:if="${block.description != null and !block.description.isEmpty()}"
-                   th:text="${block.description}">
+                <p class="location-desc" th:text="${block.description}">
                     Description
                 </p>
 
