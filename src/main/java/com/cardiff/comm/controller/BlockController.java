@@ -1,0 +1,58 @@
+package com.cardiff.comm.controller;
+
+import com.cardiff.comm.model.BlockModel;
+import com.cardiff.comm.model.NavigationBlockModel;
+import com.cardiff.comm.service.BlockService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.util.List;
+
+/**
+ * Controller for handling block-related web requests
+ * Handles user web requests and returns appropriate views
+ */
+@Slf4j
+@Controller
+@RequestMapping("/")
+@RequiredArgsConstructor
+public class BlockController {
+    private final BlockService blockService;
+
+    /**
+     * Index page - Displays Main Street
+     * GET /
+     * @return ModelAndView containing main blocks and view name
+     */
+    @GetMapping("/")
+    public ModelAndView home() {
+        ModelAndView mav = new ModelAndView("index");
+        List<BlockModel> mainBlocks = blockService.getMainBlocks();
+        mav.addObject("mainBlocks", mainBlocks);
+        return mav;
+    }
+
+    /**
+     * Handles GET requests to the /secondary page.
+     * Retrieves all secondary street blocks for the given navigationId
+     * and passes them to the "secondary" view for rendering.
+     */
+    @GetMapping("/secondary")
+    public ModelAndView secondary(@RequestParam("navigationId") Long navigationId) {
+        ModelAndView mav = new ModelAndView("secondary");
+
+        List<NavigationBlockModel> secondaryBlocks =
+                blockService.getSecondaryBlocksByNavigationId(navigationId);
+
+        mav.addObject("secondaryBlocks", secondaryBlocks);
+        mav.addObject("navigationId", navigationId);
+
+        return mav;
+    }
+}
+

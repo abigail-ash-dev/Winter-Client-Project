@@ -2,20 +2,49 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Template</title>
-    <link th:replace="fragments/header :: bootstrap-css"/>
+    <title>Main Street</title>
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/BlockStyle.css">
 </head>
 
 <body>
-<div th:replace="fragments/header :: header"></div>
-
 <main class="container mt-5">
-    <h1 class="mb-3">Welcome to Demo</h1>
-    <p>This demo project</p>
-    <a href="/menu" class="btn btn-primary">View Menu</a>
-</main>
+    <div id="street-label">
+        Main Street
+    </div>
 
-<div th:replace="fragments/footer :: footer-links"></div>
-<div th:replace="fragments/footer :: bootstrap-js"></div>
+    <div id="main-street">
+        <!-- All blocks -->
+        <div th:each="block : ${mainBlocks}">
+            <!-- Label Block -->
+            <a th:if="${block.blockType == 'Label'}" class="first-block block">
+                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                    <g th:utext="${block.getSvgData()}"></g>
+                </svg>
+                <div class="block-name" th:text="${block.name}">Main</div>
+            </a>
+
+            <!-- Navigation Blocks -->
+            <a th:if="${block.blockType == 'Navigation'}"
+               th:href="@{/secondary(navigationId=${block.targetNavigationId})}">
+                <div class="block">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                        <g th:utext="${block.getSvgData()}"></g>
+                    </svg>
+                    <div class="block-name" th:text="${block.name}">Category</div>
+                </div>
+            </a>
+
+            <a th:if="${block.blockType == 'Organisation'}">
+                <div class="block">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                        <g th:utext="${block.getSvgData()}"></g>
+                    </svg>
+                    <div class="block-name" th:text="${block.displayName}">Organisation</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
 </body>
 </html>
