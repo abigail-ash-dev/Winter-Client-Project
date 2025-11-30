@@ -1,7 +1,9 @@
 package com.cardiff.comm.service;
 
 import com.cardiff.comm.dto.BlockDTO;
-import com.cardiff.comm.model.CategoryBlockModel;
+import com.cardiff.comm.model.BlockModel;
+import com.cardiff.comm.model.NavigationBlockModel;
+import com.cardiff.comm.model.OrganisationBlockModel;
 import com.cardiff.comm.repository.BlockRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,25 +29,34 @@ public class BlockService {
 
     /**
      * Fetches and transforms all Main Street blocks
-     * @return List of Main Street Block Models
+     * Main Street can have both Navigation and Organisation blocks
      */
-    public List<CategoryBlockModel> getMainBlocks() {
-        List<BlockDTO> mainCategoryDTOs = blockRepository.findMainStreetBlocks();
+    public List<BlockModel> getMainBlocks() {
+        List<BlockDTO> mainDTOs = blockRepository.findMainStreetBlocks();
 
-        return mainCategoryDTOs.stream()
-                .map(CategoryBlockModel::fromDTO)
+        return mainDTOs.stream()
+                .map(dto -> {
+                    if ("Organisation".equals(dto.getBlockType())) {
+                        return OrganisationBlockModel.fromDTO(dto);
+                    } else {
+                        return NavigationBlockModel.fromDTO(dto);
+                    }
+                })
                 .collect(Collectors.toList());
     }
 
     /**
      * Fetch and transform all Secondary Street Blocks
-     * @param ns the NS code of the Main Street Block
+     * @param navigationId the NS code of the Main Street Block
      * @return List of Secondary Street Blocks
      */
-    public List <CategoryBlockModel> getSecondaryBlocks(String ns) {
-        List<BlockDTO> secondaryDTOs = blockRepository.findSecondaryStreetBlocks(ns);
-        return secondaryDTOs.stream()
-                .map(CategoryBlockModel::fromDTO)
+    public List<NavigationBlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
+        List<BlockDTO> dtos =
+                blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+
+        return dtos.stream()
+                .map(NavigationBlockModel::fromDTO)
                 .collect(Collectors.toList());
     }
+
 }
