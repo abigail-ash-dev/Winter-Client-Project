@@ -53,7 +53,12 @@ public class BlockRepository {
                         ELSE NULL
                     END AS description,
                 pi.info_text,
-                pc.svg_data,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.svg_data
+                        WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                        WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                        ELSE NULL
+                    END AS svg_data,                
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
