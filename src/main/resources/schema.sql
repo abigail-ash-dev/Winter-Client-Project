@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS navigations (
 -- Organisations Table
 CREATE TABLE IF NOT EXISTS organisations (
     organisation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    business_id VARCHAR(50) UNIQUE COMMENT 'User-facing identifier (position-slug format)',
+    business_id VARCHAR(50) UNIQUE COMMENT 'Business ID/business block ID',
     name VARCHAR(100) NOT NULL COMMENT 'Organisation name',
     description TEXT COMMENT 'Organisation description',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
