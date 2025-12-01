@@ -110,4 +110,40 @@ public class BlockService {
         //Convert DTO to OrganisationBlockModel
         return OrganisationBlockModel.fromDTO(dto);
     }
+    public List<BlockModel> getNavigationTertiaryBlocks(Long navigationId) {
+        List<BlockDTO> tertiaryDTOs = blockRepository.findTertiaryLaneBlocksByNavigationId(navigationId);
+        List<BlockModel> blocks = new ArrayList<>();
+        for (BlockDTO dto : tertiaryDTOs) {
+            if ("00".equals(dto.getNl())) {
+                // Create NavigationBlockModel for NR=00
+                NavigationBlockModel backBlock = new NavigationBlockModel();
+                backBlock.setBlockId(dto.getBlockId());
+                backBlock.setBlockType("Navigation");
+                backBlock.setLevel("TERTIARY");
+
+                // Set name explicitly: show MainCategory if present, else SubCategory
+                String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
+                backBlock.setMainCategory(name != null ? name : "N/A");
+                backBlock.setName(name != null ? name : "Back to Secondary Street");
+
+                // targetNavigationId null → getNavigationUrl() returns "/"
+                backBlock.setTargetNavigationId(null);
+
+                backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
+                backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
+
+                blocks.add(backBlock);
+            }
+            else if ("Navigation".equals(dto.getBlockType())) {
+                blocks.add(NavigationBlockModel.fromDTO(dto));
+            }
+            else if ("Organisation".equals(dto.getBlockType())) {
+                blocks.add(OrganisationBlockModel.fromDTO(dto));
+            }
+        }
+
+        return blocks;
+    }
+
+
 }

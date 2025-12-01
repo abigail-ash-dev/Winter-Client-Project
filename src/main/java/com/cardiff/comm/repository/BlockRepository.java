@@ -29,71 +29,72 @@ public class BlockRepository {
      * Query Condition:
      * - Blocks belonging to Main Street (navigation_id = 1)
      * - Includes Label block and Navigation blocks
+     *
      * @return List of Main Street Block DTOs
      */
     public List<BlockDTO> findMainStreetBlocks() {
         String sql = """
-            SELECT
-                b.block_id,
-                b.position AS address,
-                b.NS, b.NR, b.NL,
-                b.block_type,
-                b.target_navigation_id,
-                CASE
-                        WHEN b.block_type = 'Label' THEN n_current.name
-                        ELSE n_target.name
-                    END AS main_category,
-                NULL AS sub_category,
-                'MAIN' AS level,
-                pc.main_text_title AS title,
-                CASE
-                        WHEN b.block_type = 'Label' THEN n_current.description
-                        WHEN b.block_type = 'Navigation' THEN n_target.description
-                        WHEN b.block_type = 'Organisation' THEN o.description
-                        ELSE NULL
-                    END AS description,
-                pi.info_text,
-                CASE
-                        WHEN b.block_type = 'Label' THEN n_current.svg_data
-                        WHEN b.block_type = 'Navigation' THEN n_target.svg_data
-                        WHEN b.block_type = 'Organisation' THEN pc.svg_data
-                        ELSE NULL
-                    END AS svg_data,                
-                (
-                    SELECT JSON_ARRAYAGG(
-                        JSON_OBJECT(
-                            'linkType', pl.link_type,
-                            'description', pl.link_description,
-                            'url', pl.link_url
+                SELECT
+                    b.block_id,
+                    b.position AS address,
+                    b.NS, b.NR, b.NL,
+                    b.block_type,
+                    b.target_navigation_id,
+                    CASE
+                            WHEN b.block_type = 'Label' THEN n_current.name
+                            ELSE n_target.name
+                        END AS main_category,
+                    NULL AS sub_category,
+                    'MAIN' AS level,
+                    pc.main_text_title AS title,
+                    CASE
+                            WHEN b.block_type = 'Label' THEN n_current.description
+                            WHEN b.block_type = 'Navigation' THEN n_target.description
+                            WHEN b.block_type = 'Organisation' THEN o.description
+                            ELSE NULL
+                        END AS description,
+                    pi.info_text,
+                    CASE
+                            WHEN b.block_type = 'Label' THEN n_current.svg_data
+                            WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                            WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                            ELSE NULL
+                        END AS svg_data,                
+                    (
+                        SELECT JSON_ARRAYAGG(
+                            JSON_OBJECT(
+                                'linkType', pl.link_type,
+                                'description', pl.link_description,
+                                'url', pl.link_url
+                            )
                         )
-                    )
-                    FROM panel_link pl
-                    WHERE pl.organisation_id = o.organisation_id
-                ) AS links,
-                (
-                    SELECT JSON_ARRAYAGG(
-                        JSON_OBJECT(
-                            'text', pp.promo_text,
-                            'type', pp.promo_type
+                        FROM panel_link pl
+                        WHERE pl.organisation_id = o.organisation_id
+                    ) AS links,
+                    (
+                        SELECT JSON_ARRAYAGG(
+                            JSON_OBJECT(
+                                'text', pp.promo_text,
+                                'type', pp.promo_type
+                            )
                         )
-                    )
-                    FROM panel_promos pp
-                    WHERE pp.organisation_id = o.organisation_id
-                ) AS promos
-            FROM map_blocks b
-            LEFT JOIN navigations n_current
-                ON b.current_navigation_id = n_current.navigation_id
-            LEFT JOIN navigations n_target 
-                ON b.target_navigation_id = n_target.navigation_id
-            LEFT JOIN organisations o 
-                ON b.organisation_id = o.organisation_id
-            LEFT JOIN panel_content pc 
-                ON o.organisation_id = pc.organisation_id
-            LEFT JOIN panel_info pi 
-                ON o.organisation_id = pi.organisation_id
-            WHERE b.current_navigation_id = 1
-            ORDER BY b.NS
-            """;
+                        FROM panel_promos pp
+                        WHERE pp.organisation_id = o.organisation_id
+                    ) AS promos
+                FROM map_blocks b
+                LEFT JOIN navigations n_current
+                    ON b.current_navigation_id = n_current.navigation_id
+                LEFT JOIN navigations n_target 
+                    ON b.target_navigation_id = n_target.navigation_id
+                LEFT JOIN organisations o 
+                    ON b.organisation_id = o.organisation_id
+                LEFT JOIN panel_content pc 
+                    ON o.organisation_id = pc.organisation_id
+                LEFT JOIN panel_info pi 
+                    ON o.organisation_id = pi.organisation_id
+                WHERE b.current_navigation_id = 1
+                ORDER BY b.NS
+                """;
 
         return jdbc.query(sql, new BlockRowMapper());
     }
@@ -101,92 +102,92 @@ public class BlockRepository {
 
     /**
      * Retrieves all Secondary Street blocks for a given navigation level.
-     *  Uses the navigationId (current_navigation_id) to load only the blocks
-     *      * belonging to the selected secondary category. Returns all blocks where:
-     *      * - NR is not null (secondary row)
-     *      * - NL is null (not a tertiary block)
+     * Uses the navigationId (current_navigation_id) to load only the blocks
+     * * belonging to the selected secondary category. Returns all blocks where:
+     * * - NR is not null (secondary row)
+     * * - NL is null (not a tertiary block)
      * Join navigation,organisation and panel tables
      * Build JSON arrays for links/promos
      * Convert beach row into BlockDTO
      * Applies rules for display:
-     *       NR 00 → Label
-     *       Labels show NS
-     *       Navigation blocks show category name
-     *       Organisation blocks show title
+     * NR 00 → Label
+     * Labels show NS
+     * Navigation blocks show category name
+     * Organisation blocks show title
      * Parses JSON into Java objects.
      */
     public List<BlockDTO> findSecondaryStreetBlocksByNavigationId(Long navigationId) {
         String sql = """
-        SELECT
-            b.block_id,
-            b.position AS address,
-            b.NS,
-            b.NR,
-            b.NL,
-            b.block_type,
-            b.target_navigation_id,
-            CASE
-                    WHEN n_target.name IS NOT NULL THEN n_target.name
-                    WHEN o.name IS NOT NULL THEN o.name
-                    WHEN b.block_type = 'Label' THEN n_current.name
-                    ELSE 'Unnamed Block'
-                END AS main_category,
-            NULL AS sub_category,
-            'SECONDARY' AS level,
-            pc.main_text_title AS title,
-            CASE
-                    WHEN b.block_type = 'Label' THEN n_current.description
-                    WHEN b.block_type = 'Navigation' THEN n_target.description
-                    WHEN b.block_type = 'Organisation' THEN o.description
-                    ELSE NULL
-                END AS description,
-            pi.info_text,
-            CASE
-                    WHEN b.block_type = 'Label' THEN n_current.svg_data
-                    WHEN b.block_type = 'Navigation' THEN n_target.svg_data
-                    WHEN b.block_type = 'Organisation' THEN pc.svg_data
-                    ELSE NULL
-                END AS svg_data,
-            (
-                SELECT JSON_ARRAYAGG(
-                    JSON_OBJECT(
-                        'linkType', pl.link_type,
-                        'description', pl.link_description,
-                        'url', pl.link_url
-                    )
-                )
-                FROM panel_link pl
-                WHERE pl.organisation_id = o.organisation_id
-            ) AS links,
-            (
-                SELECT JSON_ARRAYAGG(
-                    JSON_OBJECT(
-                        'text', pp.promo_text,
-                        'type', pp.promo_type
-                    )
-                )
-                FROM panel_promos pp
-                WHERE pp.organisation_id = o.organisation_id
-            ) AS promos
-        FROM map_blocks b
-        LEFT JOIN navigations n_current
-            ON b.current_navigation_id = n_current.navigation_id
-        LEFT JOIN navigations n_target
-            ON b.target_navigation_id = n_target.navigation_id
-        LEFT JOIN organisations o
-            ON b.organisation_id = o.organisation_id
-        LEFT JOIN panel_content pc
-            ON o.organisation_id = pc.organisation_id
-        LEFT JOIN panel_info pi
-            ON o.organisation_id = pi.organisation_id
-        LEFT JOIN block_labels bl
-            ON b.NS = bl.NS
-            AND b.NR = bl.NR
-            AND bl.NL IS NULL
-        WHERE b.current_navigation_id = ?
-          AND b.NL IS NULL
-        ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
-    """;
+                    SELECT
+                        b.block_id,
+                        b.position AS address,
+                        b.NS,
+                        b.NR,
+                        b.NL,
+                        b.block_type,
+                        b.target_navigation_id,
+                        CASE
+                                WHEN n_target.name IS NOT NULL THEN n_target.name
+                                WHEN o.name IS NOT NULL THEN o.name
+                                WHEN b.block_type = 'Label' THEN n_current.name
+                                ELSE 'Unnamed Block'
+                            END AS main_category,
+                        NULL AS sub_category,
+                        'SECONDARY' AS level,
+                        pc.main_text_title AS title,
+                        CASE
+                                WHEN b.block_type = 'Label' THEN n_current.description
+                                WHEN b.block_type = 'Navigation' THEN n_target.description
+                                WHEN b.block_type = 'Organisation' THEN o.description
+                                ELSE NULL
+                            END AS description,
+                        pi.info_text,
+                        CASE
+                                WHEN b.block_type = 'Label' THEN n_current.svg_data
+                                WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                                WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                                ELSE NULL
+                            END AS svg_data,
+                        (
+                            SELECT JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'linkType', pl.link_type,
+                                    'description', pl.link_description,
+                                    'url', pl.link_url
+                                )
+                            )
+                            FROM panel_link pl
+                            WHERE pl.organisation_id = o.organisation_id
+                        ) AS links,
+                        (
+                            SELECT JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'text', pp.promo_text,
+                                    'type', pp.promo_type
+                                )
+                            )
+                            FROM panel_promos pp
+                            WHERE pp.organisation_id = o.organisation_id
+                        ) AS promos
+                    FROM map_blocks b
+                    LEFT JOIN navigations n_current
+                        ON b.current_navigation_id = n_current.navigation_id
+                    LEFT JOIN navigations n_target
+                        ON b.target_navigation_id = n_target.navigation_id
+                    LEFT JOIN organisations o
+                        ON b.organisation_id = o.organisation_id
+                    LEFT JOIN panel_content pc
+                        ON o.organisation_id = pc.organisation_id
+                    LEFT JOIN panel_info pi
+                        ON o.organisation_id = pi.organisation_id
+                    LEFT JOIN block_labels bl
+                        ON b.NS = bl.NS
+                        AND b.NR = bl.NR
+                        AND bl.NL IS NULL
+                    WHERE b.current_navigation_id = ?
+                      AND b.NL IS NULL
+                    ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
+                """;
 
         //Extract NR and blockType
         return jdbc.query(sql, (rs, rowNum) -> {
@@ -237,12 +238,14 @@ public class BlockRepository {
             try {
                 String linksJson = rs.getString("links");
                 if (linksJson != null && !linksJson.equals("null")) {
-                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {
+                    }));
                 }
 
                 String promosJson = rs.getString("promos");
                 if (promosJson != null && !promosJson.equals("null")) {
-                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {
+                    }));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -264,45 +267,45 @@ public class BlockRepository {
      * Fetches one organisation block
      * Combines data from organisations, panel_content, panel_info, panel_promos, panel_link
      * Returns a BlockDTO ready for the info panel.
-     * */
+     */
     public BlockDTO findOrganisationByBlockId(Long blockId) {
         String sql = """
-        SELECT
-            b.block_id,
-            b.position AS address,
-            b.NS, b.NR, b.NL,
-            b.block_type,
-            o.description,
-            pc.main_text_title AS title,
-            pi.info_text,
-            pc.svg_data,
-            (
-                SELECT JSON_ARRAYAGG(
-                    JSON_OBJECT(
-                        'linkType', pl.link_type,
-                        'description', pl.link_description,
-                        'url', pl.link_url
-                    )
-                )
-                FROM panel_link pl
-                WHERE pl.organisation_id = o.organisation_id
-            ) AS links,
-            (
-                SELECT JSON_ARRAYAGG(
-                    JSON_OBJECT(
-                        'text', pp.promo_text,
-                        'type', pp.promo_type
-                    )
-                )
-                FROM panel_promos pp
-                WHERE pp.organisation_id = o.organisation_id
-            ) AS promos
-        FROM map_blocks b
-        LEFT JOIN organisations o ON b.organisation_id = o.organisation_id
-        LEFT JOIN panel_content pc ON o.organisation_id = pc.organisation_id
-        LEFT JOIN panel_info pi ON o.organisation_id = pi.organisation_id
-        WHERE b.block_id = ?
-    """;
+                    SELECT
+                        b.block_id,
+                        b.position AS address,
+                        b.NS, b.NR, b.NL,
+                        b.block_type,
+                        o.description,
+                        pc.main_text_title AS title,
+                        pi.info_text,
+                        pc.svg_data,
+                        (
+                            SELECT JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'linkType', pl.link_type,
+                                    'description', pl.link_description,
+                                    'url', pl.link_url
+                                )
+                            )
+                            FROM panel_link pl
+                            WHERE pl.organisation_id = o.organisation_id
+                        ) AS links,
+                        (
+                            SELECT JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'text', pp.promo_text,
+                                    'type', pp.promo_type
+                                )
+                            )
+                            FROM panel_promos pp
+                            WHERE pp.organisation_id = o.organisation_id
+                        ) AS promos
+                    FROM map_blocks b
+                    LEFT JOIN organisations o ON b.organisation_id = o.organisation_id
+                    LEFT JOIN panel_content pc ON o.organisation_id = pc.organisation_id
+                    LEFT JOIN panel_info pi ON o.organisation_id = pi.organisation_id
+                    WHERE b.block_id = ?
+                """;
 
         return jdbc.queryForObject(sql, (rs, rowNum) -> {
             BlockDTO dto = new BlockDTO();
@@ -321,12 +324,14 @@ public class BlockRepository {
             try {
                 String linksJson = rs.getString("links");
                 if (linksJson != null && !linksJson.equals("null")) {
-                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                    dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {
+                    }));
                 }
 
                 String promosJson = rs.getString("promos");
                 if (promosJson != null && !promosJson.equals("null")) {
-                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                    dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {
+                    }));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -335,6 +340,109 @@ public class BlockRepository {
             return dto;
         }, blockId);
     }
+
+    public List<BlockDTO> findTertiaryLaneBlocksByNavigationId(Long navigationId) {
+        String sql = """
+                
+                SELECT
+                            b.block_id,
+                            b.position AS address,
+                            b.NS, b.NR, b.NL, b.block_type, b.target_navigation_id,
+                            n_target.name AS main_category,
+                            NULL AS sub_category,
+                            'TERTIARY' AS level,
+                            pc.main_text_title AS title,
+                            o.description,
+                            pi.info_text,
+                            pc.svg_data,
+                            (
+                                SELECT JSON_ARRAYAGG(
+                                       JSON_OBJECT(
+                                           'linkType', pl.link_type,
+                                           'description', pl.link_description,
+                                           'url', pl.link_url
+                                       )
+                                )
+                                FROM panel_link pl 
+                                WHERE pl.organisation_id = o.organisation_id
+                            ) AS links,
+                            (
+                                SELECT JSON_ARRAYAGG(
+                                       JSON_OBJECT(
+                                           'text', pp.promo_text,
+                                           'type', pp.promo_type
+                                       )
+                                    )
+                                    FROM panel_promos pp
+                                    WHERE pp.organisation_id = o.organisation_id
+                            ) AS promos
+                        FROM map_blocks b
+                        LEFT JOIN navigations n_target
+                            ON b.target_navigation_id = n_target.navigation_id
+                        LEFT JOIN organisations o
+                            ON b.organisation_id = o.organisation_id
+                        LEFT JOIN panel_content pc
+                            ON o.organisation_id = pc.organisation_id
+                        LEFT JOIN panel_info pi
+                            ON o.organisation_id = pi.organisation_id
+                        WHERE b.current_navigation_id = ?
+                            AND b.NL IS NOT NULL
+                        ORDER BY CASE WHEN b.NL = '00' THEN 0 ELSE 1 END, b.NL;
+                """;
+        return jdbc.query(
+                sql, (rs, rowNum) -> {
+                    String nl = rs.getString("NL");
+                    String blockType = rs.getString("block_type");
+                    //Forcing the Label for NL='00'
+                    if ("00".equals(nl)) {
+                        blockType = "Label";
+                    }
+                    BlockDTO dto = BlockDTO.builder()
+                            .blockId(rs.getLong("block_id"))
+                            .address(rs.getString("address"))
+                            .ns(rs.getString("NS"))
+                            .nr(rs.getString("NR"))
+                            .nl(nl)
+                            .blockType(blockType)
+                            .mainCategory(rs.getString("main_category"))
+                            .subCategory(rs.getString("sub_category"))
+                            .level("TERTIARY")
+                            .title(rs.getString("title"))
+                            .description(rs.getString("description"))
+                            .infoText(rs.getString("info_text"))
+                            .svgData(rs.getString("svg_data"))
+                            .build();
+
+                    //setting target navigation if available
+                    long targetNavId = rs.getLong("target_navigation_id");
+                    if (!rs.wasNull()) {
+                        dto.setTargetNavigationId(targetNavId);
+                    }
+                    //Setting displayName based on block type within Tertiary
+                    if ("Label".equals(dto.getBlockType())) {
+                        dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Road");
+                    } else if ("Organisation".equals(dto.getBlockType())) {
+                        dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
+                    }
+                    // Parse JSON arrays for links and promos
+                    try {
+                        String linksJson = rs.getString("links");
+                        if (linksJson != null && !linksJson.equals("null")) {
+                            dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                        }
+
+                        String promosJson = rs.getString("promos");
+                        if (promosJson != null && !promosJson.equals("null")) {
+                            dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    return dto;
+                }, navigationId
+        );
+    }
+
     /**
      * Converts database ResultSet to BlockDTO
      * Mapping & JSON arrays parsing (links, promos)
@@ -375,7 +483,8 @@ public class BlockRepository {
                 if (linksJson != null && !linksJson.equals("null")) {
                     List<LinkDTO> links = objectMapper.readValue(
                             linksJson,
-                            new TypeReference<List<LinkDTO>>() {}
+                            new TypeReference<List<LinkDTO>>() {
+                            }
                     );
                     dto.setLinks(links);
                 }
@@ -384,7 +493,8 @@ public class BlockRepository {
                 if (promosJson != null && !promosJson.equals("null")) {
                     List<PromoDTO> promos = objectMapper.readValue(
                             promosJson,
-                            new TypeReference<List<PromoDTO>>() {}
+                            new TypeReference<List<PromoDTO>>() {
+                            }
                     );
                     dto.setPromos(promos);
                 }

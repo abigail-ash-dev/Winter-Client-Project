@@ -66,3 +66,16 @@
     background: transparent;
     cursor: pointer;
 }
+.info-panel h2{
+    text-align: center;
+    border-bottom: 5px solid black;
+    text-decoration: black;
+    padding: 10px;
+    font-weight: bold;
+}
+.info-panel p{
+    padding: 10px;
+}
+.info-panel div{
+    padding: 10px;
+}
