@@ -1042,6 +1042,138 @@ INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
 VALUES (@org_id, '"Castle Sunday": Family ticket for £30 on Sundays (2 adults + 3 children).', 'weekly'),
        (@org_id, '"Tower Tour Tuesday": Free guided tour of the Clock Tower at 2 PM.', 'daily');
 
+-- Main Street Organisation: St David's Hall
+INSERT INTO organisations (business_id, name, description)
+VALUES ('07-st-davids-hall', 'St David''s Hall', 'Wales'' national concert hall hosting classical, rock, comedy and family events.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '07', NULL, NULL, '07');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'St David''s Hall', 'Wales'' national concert hall hosting classical, rock, comedy and family events.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'The Hayes, Cardiff CF10 1AH', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES (@org_id, 'Instagram', '@stdavidshall'),
+       (@org_id, 'Facebook', 'St David''s Hall');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES (@org_id, '"Student Rush": £10 tickets released 1 hour before show with valid ID.', 'weekly'),
+       (@org_id, '"Lunchtime Concerts": Free entry to midday recitals every Wednesday.', 'daily');
+
+-- Main Street Organisation: Principality Stadium
+INSERT INTO organisations (business_id, name, description)
+VALUES ('08-principality-stadium', 'Principality Stadium', 'Iconic 74,500-seat stadium with retractable roof, home of Welsh rugby and major concerts.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '08', NULL, NULL, '08');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Principality Stadium', 'Iconic 74,500-seat stadium with retractable roof, home of Welsh rugby and major concerts.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Westgate St, Cardiff CF10 1NS', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES (@org_id, 'Instagram', '@principaborostadium'),
+       (@org_id, 'Facebook', 'Principality Stadium');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES (@org_id, '"Stadium Tour": Behind-the-scenes tours daily, £15 adults / £10 children.', 'weekly'),
+       (@org_id, '"Match Day Deal": 10% off merchandise on event days.', 'daily');
+
+-- Main Street Organisation: National Museum Cardiff
+INSERT INTO organisations (business_id, name, description)
+VALUES ('09-national-museum-cardiff', 'National Museum Cardiff', 'Free museum featuring Welsh natural history, archaeology, and world-class Impressionist art.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '09', NULL, NULL, '09');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'National Museum Cardiff', 'Free museum featuring Welsh natural history, archaeology, and world-class Impressionist art.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Cathays Park, Cardiff CF10 3NP', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES (@org_id, 'Instagram', '@museumwales'),
+       (@org_id, 'Facebook', 'National Museum Cardiff');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES (@org_id, '"Family Sundays": Free art workshops for kids every Sunday 2-4 PM.', 'weekly'),
+       (@org_id, '"Late Night Fridays": Museum open until 8 PM with live music once a month.', 'daily');
+
+-- Main Street Organisation: Cardiff Central Library
+INSERT INTO organisations (business_id, name, description)
+VALUES ('10-cardiff-central-library', 'Cardiff Central Library', 'Modern public library in The Hayes offering free WiFi, events, and local history archives.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '10', NULL, NULL, '10');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Cardiff Central Library', 'Modern public library in The Hayes offering free WiFi, events, and local history archives.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'The Hayes, Cardiff CF10 1FL', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES (@org_id, 'Instagram', '@cardaborolibraries'),
+       (@org_id, 'Facebook', 'Cardiff Libraries');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES (@org_id, '"Story Time": Free children''s reading sessions every Saturday 11 AM.', 'weekly'),
+       (@org_id, '"Digital Drop-in": Free tech help sessions weekdays 2-4 PM.', 'daily');
+
+-- Main Street Organisation: New Theatre
+INSERT INTO organisations (business_id, name, description)
+VALUES ('11-new-theatre', 'New Theatre', 'Edwardian theatre presenting West End tours, pantomime, ballet, and local productions.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '11', NULL, NULL, '11');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'New Theatre', 'Edwardian theatre presenting West End tours, pantomime, ballet, and local productions.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'Park Pl, Cardiff CF10 3LN', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES (@org_id, 'Instagram', '@newtheatrecdf'),
+       (@org_id, 'Facebook', 'New Theatre Cardiff');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES (@org_id, '"Preview Night": First night tickets at half price for selected shows.', 'weekly'),
+       (@org_id, '"Matinee Mondays": Senior discount on Monday afternoon performances.', 'daily');
+
+-- Main Street Organisation: Bute Park
+INSERT INTO organisations (business_id, name, description)
+VALUES ('12-bute-park', 'Bute Park', '56-hectare urban park along the River Taff with arboretum, trails, and outdoor events.');
+SET @org_id = LAST_INSERT_ID();
+
+INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
+VALUES ('Organisation', 1, @org_id, '12', NULL, NULL, '12');
+
+INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+VALUES (@org_id, 'temp', 'Bute Park', '56-hectare urban park along the River Taff with arboretum, trails, and outdoor events.');
+
+INSERT INTO panel_info (organisation_id, info_text, info_category)
+VALUES (@org_id, 'North Rd, Cardiff CF10 3DX', 'address');
+
+INSERT INTO panel_link (organisation_id, link_type, link_url)
+VALUES (@org_id, 'Instagram', '@butepark'),
+       (@org_id, 'Facebook', 'Bute Park');
+
+INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
+VALUES (@org_id, '"Park Run": Free 5K every Saturday 9 AM at the Taff Trail entrance.', 'weekly'),
+       (@org_id, '"Tree Trail": Free guided arboretum walks first Sunday of each month.', 'daily');
+
 -- TEMP ORGANISATION BLOCK in secondary street(Food & Drinks)
 INSERT INTO organisations (business_id, name, description)
 VALUES ('0103-cardiff-market', 'Cardiff Market', 'Historic Victorian indoor market featuring local food vendors and Welsh specialties.');
