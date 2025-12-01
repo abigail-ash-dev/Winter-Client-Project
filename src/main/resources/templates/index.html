@@ -9,7 +9,6 @@
 
 <body>
 <main class="container mt-5">
-    <!-- Temporary Header for user location -->
     <div id="street-label">
         Main Street
     </div>
@@ -44,7 +43,7 @@
                     </g>
                 </svg>
             </a>
-            <div class="block-name" th:text="${mainBlocks[0].name}">Home</div>
+            <div class="block-name" th:text="${mainBlocks[0].displayName}">Home</div>
         </div>
 
         <!-- Blocks 01-05 (Regular Category Design) -->
@@ -56,10 +55,47 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
                     <g th:utext="${block.svgData}"></g>
                 </svg>
-                <div class="block-name" th:text="${block.name}">Category</div>
+                <div class="block-name" th:text="${block.displayName}">Main</div>
+            </div>
+
+
+            <!-- Navigation Blocks -->
+            <a th:if="${block.blockType == 'Navigation'}"
+               th:href="@{/secondary(navigationId=${block.targetNavigationId})}">
+                <div class="block">
+                    <svg width="150" height="150">
+                        <rect x="20" y="20" width="110" height="110" rx="10"
+                              fill="#0066CC" stroke="#333" stroke-width="3"/>
+                        <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
+                              th:text="${block.ns}">01</text>
+                    </svg>
+                    <div class="block-name" th:text="${block.displayName}">Category</div>
+                </div>
+            </a>
+
+            <!-- Organisation Block -->
+            <div th:if="${block.blockType == 'Organisation'}"
+                 class="block organisation-block"
+                 th:attr="data-id=${block.blockId}">
+                <svg width="150" height="150">
+                    <rect x="20" y="20" width="110" height="110" rx="10" fill="#9C27B0" stroke="#333" stroke-width="3"/>
+                    <text x="75" y="115" text-anchor="middle" font-size="18" font-weight="bold" fill="white"
+                          th:text="${block.ns}">06</text>
+                </svg>
+                <div class="block-name" th:text="${block.displayName}">Organisation</div>
             </div>
         </a>
     </div>
+    <div id="info-panel" class="info-panel hidden">
+        <button id="close-panel">X</button>
+        <h2 id="panel-title"></h2>
+        <p id="panel-description"></p>
+        <p id="panel-infoText"></p>
+        <div id="panel-promos"></div>
+        <div id="panel-links"></div>
+    </div>
+
+    <script src="/js/organisationPanel.js"></script>
 </main>
 </body>
 </html>

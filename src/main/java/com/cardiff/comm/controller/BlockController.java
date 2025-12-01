@@ -1,14 +1,15 @@
 package com.cardiff.comm.controller;
 
-import com.cardiff.comm.model.CategoryBlockModel;
+import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.model.BlockModel;
+import com.cardiff.comm.model.NavigationBlockModel;
+import com.cardiff.comm.model.OrganisationBlockModel;
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
 import java.util.List;
 
 /**
@@ -30,18 +31,40 @@ public class BlockController {
     @GetMapping("/")
     public ModelAndView home() {
         ModelAndView mav = new ModelAndView("index");
-        List<CategoryBlockModel> mainBlocks = blockService.getMainBlocks();
+        List<BlockModel> mainBlocks = blockService.getMainBlocks();
         mav.addObject("mainBlocks", mainBlocks);
         return mav;
     }
 
+    /**
+     * Handles GET requests to the /secondary page.
+     * Retrieves all secondary street blocks for the given navigationId
+     * and passes them to the "secondary" view for rendering.
+     */
     @GetMapping("/secondary")
-    public ModelAndView secondary(String ns){
+    public ModelAndView secondary(@RequestParam("navigationId") Long navigationId) {
         ModelAndView mav = new ModelAndView("secondary");
-        List<CategoryBlockModel> secondaryBlocks = blockService.getSecondaryBlocks(ns);
+
+        // Fetch all secondary blocks for this navigationId
+        List<BlockModel> secondaryBlocks = blockService.getSecondaryBlocksByNavigationId(navigationId);
+
+
+
+        // Add blocks and navigationId to the view
         mav.addObject("secondaryBlocks", secondaryBlocks);
+        mav.addObject("navigationId", navigationId);
 
         return mav;
+    }
+
+    /**
+     * Returns organisation block details as JSON for the info panel.
+     * Called via AJAX when an organisation block is clicked.
+     */
+    @GetMapping("/organisation/{id}")
+    @ResponseBody
+    public OrganisationBlockModel getOrganisation(@PathVariable Long id) {
+        return blockService.getOrganisationByBlockId(id);
     }
 }
 

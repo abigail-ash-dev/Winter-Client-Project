@@ -25,6 +25,10 @@ public class BlockDTO {
     private String nr;          // Position on Secondary Road
     private String nl;          // Position on Tertiary Lane
 
+    // Block Type
+    private String blockType;   // "Label", "Navigation", "Organisation"
+    private Long targetNavigationId;  // For Navigation blocks - where they lead to
+
     // Category Information
     private String mainCategory;    // "Food & Drinks"
     private String subCategory;     // "Restaurant"
@@ -37,20 +41,30 @@ public class BlockDTO {
     private String svgData;
     private List<LinkDTO> links;    // Social Media info
     private List<PromoDTO> promos;
+    private String displayName;
 
     /**
      * Checks if this is an organisation block
      * @return true if it is an organisation block
      */
     public boolean isOrganisation() {
-        return svgData == null && svgData.isEmpty();
+        return "Organisation".equals(blockType);
     }
 
     /**
-     * Checks if this is a category block
-     * @return true if it is a category block
+     * Checks if this is a navigation block
+     * @return true if it is a navigation block
      */
-    public boolean isCategory() {
-        return svgData != null && !svgData.isEmpty();
+    public boolean isNavigation() {
+        return "Navigation".equals(blockType);
     }
+
+    /**
+     * Checks if this is a label block
+     * @return true if it is a label block
+     */
+    public boolean isLabel() {
+        return "Label".equals(blockType);
+    }
+
 }

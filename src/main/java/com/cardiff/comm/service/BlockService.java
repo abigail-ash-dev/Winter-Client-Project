@@ -1,13 +1,16 @@
 package com.cardiff.comm.service;
 
 import com.cardiff.comm.dto.BlockDTO;
-import com.cardiff.comm.model.CategoryBlockModel;
+import com.cardiff.comm.model.BlockModel;
+import com.cardiff.comm.model.NavigationBlockModel;
+import com.cardiff.comm.model.OrganisationBlockModel;
 import com.cardiff.comm.repository.BlockRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,25 +30,81 @@ public class BlockService {
 
     /**
      * Fetches and transforms all Main Street blocks
-     * @return List of Main Street Block Models
+     * Main Street can have both Navigation and Organisation blocks
      */
-    public List<CategoryBlockModel> getMainBlocks() {
-        List<BlockDTO> mainCategoryDTOs = blockRepository.findMainStreetBlocks();
+    public List<BlockModel> getMainBlocks() {
+        List<BlockDTO> mainDTOs = blockRepository.findMainStreetBlocks();
 
-        return mainCategoryDTOs.stream()
-                .map(CategoryBlockModel::fromDTO)
+        return mainDTOs.stream()
+                .map(dto -> {
+                    if ("Organisation".equals(dto.getBlockType())) {
+                        return OrganisationBlockModel.fromDTO(dto);
+                    } else {
+                        return NavigationBlockModel.fromDTO(dto);
+                    }
+                })
                 .collect(Collectors.toList());
     }
 
     /**
-     * Fetch and transform all Secondary Street Blocks
-     * @param ns the NS code of the Main Street Block
-     * @return List of Secondary Street Blocks
+     * Retrieves all Secondary Street blocks for a given navigationId
+     * - Returns both Navigation and Organisation blocks
      */
-    public List <CategoryBlockModel> getSecondaryBlocks(String ns) {
-        List<BlockDTO> secondaryDTOs = blockRepository.findSecondaryStreetBlocks(ns);
-        return secondaryDTOs.stream()
-                .map(CategoryBlockModel::fromDTO)
-                .collect(Collectors.toList());
+    public List<BlockModel> getSecondaryBlocksByNavigationId(Long navigationId) {
+        //fetch secondary blocks(DTOs) from DB and create a list of BlockModels
+        List<BlockDTO> dtos = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+        List<BlockModel> blocks = new ArrayList<>();
+
+        //For NR="00" manually build a NavigationBlockModel for it:
+        for (BlockDTO dto : dtos) {
+            if ("00".equals(dto.getNr())) {
+                // Create NavigationBlockModel for NR=00
+                NavigationBlockModel backBlock = new NavigationBlockModel();
+                backBlock.setBlockId(dto.getBlockId());
+                backBlock.setBlockType("Navigation");
+                backBlock.setLevel("SECONDARY");
+
+                // Set name explicitly: show name of street/category else display "Back to Main Street"
+                String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
+                backBlock.setName(name != null ? name : "Back to Main Street");
+
+                // targetNavigationId null → getNavigationUrl() returns "/"-back to main street
+                backBlock.setTargetNavigationId(null);
+
+                //copy promos and links
+                backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
+                backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
+
+                //add to result
+                blocks.add(backBlock);
+            }
+            //Build NavigationBlockModel using a helper method (fromDTO) and add it to the result
+            else if ("Navigation".equals(dto.getBlockType())) {
+                blocks.add(NavigationBlockModel.fromDTO(dto));
+            }
+            //Build OrganisationBlockModel using a helper method (fromDTO) and add it to the result
+            else if ("Organisation".equals(dto.getBlockType())) {
+                blocks.add(OrganisationBlockModel.fromDTO(dto));
+            }
+        }
+
+        //list of what front end uses
+        return blocks;
+    }
+
+    /**
+     * Fetch an organisation block (DTO) from the database
+     * Convert it into an OrganisationBlockModel
+     * Return it for use in the info panel when the user clicks on an organisation block.*/
+    public OrganisationBlockModel getOrganisationByBlockId(Long blockId) {
+        BlockDTO dto = blockRepository.findOrganisationByBlockId(blockId);
+
+        //If the block ID does not match any organisation,return null
+        if (dto == null) {
+            return null; // or throw custom exception
+        }
+
+        //Convert DTO to OrganisationBlockModel
+        return OrganisationBlockModel.fromDTO(dto);
     }
 }

@@ -24,6 +24,10 @@ public abstract class BlockModel {
     protected String nr;
     protected String nl;
 
+    // Block Type
+    protected String blockType;  // "Label", "Navigation", "Organisation"
+    protected Long targetNavigationId;  // For Navigation blocks
+
     // Classification
     protected String mainCategory;
     protected String subCategory;
@@ -38,8 +42,17 @@ public abstract class BlockModel {
      * Returns display name for UI (implemented by subclasses)
      */
     public abstract String getDisplayName();
-    /**
-     * Returns block type identifier
-     */
-    public abstract String getBlockType();
+
+
+    public boolean isLabel() {
+        return "Label".equalsIgnoreCase(this.blockType);
+    }
+
+    public boolean isNavigation() {
+        return "Navigation".equalsIgnoreCase(this.blockType);
+    }
+
+    public boolean isOrganisation() {
+        return "Organisation".equalsIgnoreCase(this.blockType);
+    }
 }
