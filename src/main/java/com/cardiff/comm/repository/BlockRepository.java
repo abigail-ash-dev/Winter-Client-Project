@@ -46,7 +46,12 @@ public class BlockRepository {
                 NULL AS sub_category,
                 'MAIN' AS level,
                 pc.main_text_title AS title,
-                o.description,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.description
+                        WHEN b.block_type = 'Navigation' THEN n_target.description
+                        WHEN b.block_type = 'Organisation' THEN o.description
+                        ELSE NULL
+                    END AS description,
                 pi.info_text,
                 CASE
                         WHEN b.block_type = 'Label' THEN n_current.svg_data
@@ -119,15 +124,21 @@ public class BlockRepository {
             b.NL,
             b.block_type,
             b.target_navigation_id,
-            n_target.name AS main_category,
             CASE
+                    WHEN n_target.name IS NOT NULL THEN n_target.name
+                    WHEN o.name IS NOT NULL THEN o.name
                     WHEN b.block_type = 'Label' THEN n_current.name
-                    WHEN b.block_type = 'Navigation' THEN n_target.name
-                    ELSE bl.name
-                END AS sub_category,
+                    ELSE 'Unnamed Block'
+                END AS main_category,
+            NULL AS sub_category,
             'SECONDARY' AS level,
             pc.main_text_title AS title,
-            o.description,
+            CASE
+                    WHEN b.block_type = 'Label' THEN n_current.description
+                    WHEN b.block_type = 'Navigation' THEN n_target.description
+                    WHEN b.block_type = 'Organisation' THEN o.description
+                    ELSE NULL
+                END AS description,
             pi.info_text,
             CASE
                     WHEN b.block_type = 'Label' THEN n_current.svg_data
