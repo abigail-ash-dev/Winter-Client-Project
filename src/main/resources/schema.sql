@@ -7,6 +7,8 @@ DROP TABLE IF EXISTS panel_content;
 DROP TABLE IF EXISTS map_blocks;
 DROP TABLE IF EXISTS navigations;
 DROP TABLE IF EXISTS organisations;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS organisers;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -25,7 +27,8 @@ CREATE TABLE IF NOT EXISTS organisations (
     name VARCHAR(100) NOT NULL COMMENT 'Organisation name',
     description TEXT COMMENT 'Organisation description',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (organiser_id) REFERENCES organisers(organiser_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Map Blocks Table
@@ -92,4 +95,17 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (organisation_id) REFERENCES organisations(organisation_id) ON DELETE CASCADE,
     INDEX idx_organisation (organisation_id)
+) ENGINE=InnoDB;
+
+--User Table
+CREATE TABLE IF NOT EXISTS users(
+    user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    access_code VARCHAR(20) COMMENT 'User access code'
+) ENGINE=InnoDB;
+
+-- Organiser Table
+CREATE TABLE IF NOT EXISTS organisers(
+    organiser_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    access_code VARCHAR(20) COMMENT 'Organiser access code',
+    username VARCHAR(100) COMMENT 'Organiser Username'
 ) ENGINE=InnoDB;
