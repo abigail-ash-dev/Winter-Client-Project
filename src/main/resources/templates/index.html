@@ -3,53 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <title>Main Street</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
     <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
+    <link rel="stylesheet" href="/css/PaginationStyle.css">
 </head>
 
 <body>
-<main class="container mt-5">
-    <div id="street-label">
-        Main Street
-    </div>
+<div th:replace="fragments/header :: header"></div>
 
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
+<!-- Pagination -->
+<div th:replace="~{fragments/pagination :: pagination(${mainBlocks.size() - 1})}"></div>
+
+<!-- Location Box -->
+<div class="location-container">
     <div th:replace="~{fragments/location_box :: banner(${mainBlocks})}"></div>
+</div>
 
-    <div id="main-street">
-        <!-- All blocks -->
-        <div th:each="block : ${mainBlocks}">
-            <!-- Label Block -->
-            <a th:if="${block.blockType == 'Label'}" class="first-block block">
+<!-- Blocks -->
+<main class="block-container">
+    <div class="street">
+        <!-- Label block -->
+        <div th:with="labelBlock=${mainBlocks.first}">
+            <a th:if="${labelBlock != null}" class="first-block">
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
-                    <g th:utext="${block.getSvgData()}"></g>
+                    <g th:utext="${labelBlock.getSvgData()}"></g>
                 </svg>
-                <div class="block-name" th:text="${block.name}">Main</div>
-            </a>
-
-
-            <!-- Navigation Blocks -->
-            <a th:if="${block.blockType == 'Navigation'}"
-               th:href="@{/secondary(navigationId=${block.targetNavigationId})}">
-                <div class="block">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
-                        <g th:utext="${block.getSvgData()}"></g>
-                    </svg>
-                    <div class="block-name" th:text="${block.displayName}">Category</div>
-                </div>
-            </a>
-
-            <!-- Organisation Block -->
-            <a th:if="${block.blockType == 'Organisation'}">
-                <div class="block">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
-                        <g th:utext="${block.getSvgData()}"></g>
-                    </svg>
-                    <div class="block-name" th:text="${block.displayName}">Organisation</div>
-                </div>
+                <div class="block-name" th:text="${labelBlock.displayName}">Main</div>
             </a>
         </div>
+
+        <!-- Regular Blocks (Paginated) -->
+        <!-- Navigation -->
+        <a th:each="block, iterStat : ${mainBlocks}"
+           th:if="${iterStat.index > 0 and block.blockType == 'Navigation'}"
+           th:href="@{/secondary(navigationId=${block.targetNavigationId})}"
+           class="block-link paginated-block">
+            <div class="block">
+                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                    <g th:utext="${block.svgData}"></g>
+                </svg>
+                <div class="block-name" th:text="${block.displayName}">Main</div>
+            </div>
+        </a>
+
+        <!-- Organisation -->
+        <a th:each="block, iterStat : ${mainBlocks}"
+           th:if="${iterStat.index > 0 and block.blockType == 'Organisation'}"
+           th:attr="data-id=${block.blockId}"
+           class="block-link paginated-block organisation-block">
+            <div class="block">
+                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                    <g th:utext="${block.svgData}"></g>
+                </svg>
+                <div class="block-name" th:text="${block.displayName}">Main</div>
+            </div>
+        </a>
     </div>
+
     <div id="info-panel" class="info-panel hidden">
         <button id="close-panel">X</button>
         <h2 id="panel-title"></h2>
@@ -59,7 +76,9 @@
         <div id="panel-links"></div>
     </div>
 
-    <script src="/js/organisationPanel.js"></script>
 </main>
+<script src="/js/organisationPanel.js"></script>
+<script src="/js/road-length.js"></script>
+<script src="/js/pagination.js"></script>
 </body>
 </html>

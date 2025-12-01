@@ -1,6 +1,15 @@
 .block {
     text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
     cursor: pointer;
+    width: 240px;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .block svg {
@@ -49,7 +58,7 @@
     width: 380px;
     height: 100%;
     background: #fff;
-    padding: 20px;
+    padding: 120px 20px 20px 20px;
     box-shadow: -3px 0 10px rgba(0,0,0,0.3);
     overflow-y: auto;
     z-index: 1000;

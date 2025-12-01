@@ -1,3 +1,7 @@
+.location-container {
+    margin: 30px;
+}
+
 .location-box{
     max-width: 400px;
     font-family: "Verdana", sans-serif;
