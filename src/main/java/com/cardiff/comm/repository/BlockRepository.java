@@ -39,13 +39,26 @@ public class BlockRepository {
                 b.NS, b.NR, b.NL,
                 b.block_type,
                 b.target_navigation_id,
-                n_target.name AS main_category,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.name
+                        ELSE n_target.name
+                    END AS main_category,
                 NULL AS sub_category,
                 'MAIN' AS level,
                 pc.main_text_title AS title,
-                o.description,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.description
+                        WHEN b.block_type = 'Navigation' THEN n_target.description
+                        WHEN b.block_type = 'Organisation' THEN o.description
+                        ELSE NULL
+                    END AS description,
                 pi.info_text,
-                pc.svg_data,
+                CASE
+                        WHEN b.block_type = 'Label' THEN n_current.svg_data
+                        WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                        WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                        ELSE NULL
+                    END AS svg_data,                
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
@@ -68,6 +81,8 @@ public class BlockRepository {
                     WHERE pp.organisation_id = o.organisation_id
                 ) AS promos
             FROM map_blocks b
+            LEFT JOIN navigations n_current
+                ON b.current_navigation_id = n_current.navigation_id
             LEFT JOIN navigations n_target 
                 ON b.target_navigation_id = n_target.navigation_id
             LEFT JOIN organisations o 
@@ -110,13 +125,28 @@ public class BlockRepository {
             b.NL,
             b.block_type,
             b.target_navigation_id,
-            n_target.name AS main_category,
+            CASE
+                    WHEN n_target.name IS NOT NULL THEN n_target.name
+                    WHEN o.name IS NOT NULL THEN o.name
+                    WHEN b.block_type = 'Label' THEN n_current.name
+                    ELSE 'Unnamed Block'
+                END AS main_category,
             NULL AS sub_category,
             'SECONDARY' AS level,
             pc.main_text_title AS title,
-            o.description,
+            CASE
+                    WHEN b.block_type = 'Label' THEN n_current.description
+                    WHEN b.block_type = 'Navigation' THEN n_target.description
+                    WHEN b.block_type = 'Organisation' THEN o.description
+                    ELSE NULL
+                END AS description,
             pi.info_text,
-            pc.svg_data,
+            CASE
+                    WHEN b.block_type = 'Label' THEN n_current.svg_data
+                    WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                    WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                    ELSE NULL
+                END AS svg_data,
             (
                 SELECT JSON_ARRAYAGG(
                     JSON_OBJECT(
@@ -139,6 +169,8 @@ public class BlockRepository {
                 WHERE pp.organisation_id = o.organisation_id
             ) AS promos
         FROM map_blocks b
+        LEFT JOIN navigations n_current
+            ON b.current_navigation_id = n_current.navigation_id
         LEFT JOIN navigations n_target
             ON b.target_navigation_id = n_target.navigation_id
         LEFT JOIN organisations o
@@ -147,6 +179,10 @@ public class BlockRepository {
             ON o.organisation_id = pc.organisation_id
         LEFT JOIN panel_info pi
             ON o.organisation_id = pi.organisation_id
+        LEFT JOIN block_labels bl
+            ON b.NS = bl.NS
+            AND b.NR = bl.NR
+            AND bl.NL IS NULL
         WHERE b.current_navigation_id = ?
           AND b.NL IS NULL
         ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Location Box Fragment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Modak&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
+</head>
+<body>
+
+<div th:fragment="banner(blocks)">
+
+    <main class="location-box" th:if="${blocks != null}">
+
+        <div class="location_label">
+            <svg class="location_icon" width="30" height="30" viewBox="0 0 64 64" fill="#50C878" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <mask id="pin-cutout-wide">
+                        <rect width="100%" height="100%" fill="white"/>
+                        <path d="M48 6C39.16 6 32 13.16 32 22C32 32 48 48 48 48C48 48 64 32 64 22C64 13.16 56.84 6 48 6Z" fill="#228B22" stroke="#228B22" stroke-width="5" stroke-linejoin="round"/>
+                    </mask>
+                </defs>
+
+                <path d="M22 14L2 22V58L22 50V14Z" fill="#50C878" stroke="white" stroke-width="3"/>
+                <path d="M22 14L42 22V58L22 50V14Z" fill="#50C878" mask="url(#pin-cutout-wide)" stroke="white" stroke-width="3"/>
+                <path d="M42 22L62 14V50L42 58V22Z" fill="#50C878" mask="url(#pin-cutout-wide)" stroke="white" stroke-width="3"/>
+
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M48 6C39.1634 6 32 13.1634 32 22C32 29.8458 40.9168 41.5164 46.5413 47.468C46.9248 47.8739 47.4526 48.1009 48.0104 48.1009C48.5682 48.1009 49.096 47.8739 49.4795 47.468C55.104 41.5164 64.0208 29.8458 64.0208 22C64.0208 13.1634 56.8574 6 48 6ZM48 29C51.866 29 55 25.866 55 22C55 18.134 51.866 15 48 15C44.134 15 41 18.134 41 22C41 25.866 44.134 29 48 29Z" fill="#50C878"/>
+            </svg>
+            <h3 class="current_location">Current Location</h3>
+        </div>
+
+
+        <th:block th:each="block : ${blocks}">
+
+            <th:block th:if="${block.blockType == 'Label'}">
+
+                <h1 class="location-title"
+                    th:text="${block.displayName != null ? block.displayName : block.mainCategory}">
+                    Street Name
+                </h1>
+
+                <p class="location-desc" th:text="${block.description}">
+                    Description
+                </p>
+
+            </th:block>
+
+        </th:block>
+
+    </main>
+</div>
+
+</body>
+</html>
