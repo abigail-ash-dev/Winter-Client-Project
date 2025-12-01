@@ -59,9 +59,17 @@
            th:attr="data-id=${block.blockId}"
            class="block-link paginated-block organisation-block">
             <div class="block">
-                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                <svg th:if="${block.svgData != null and block.svgData != 'temp'}"
+                     xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
                     <g th:utext="${block.svgData}"></g>
                 </svg>
+
+                <!-- TODO: NEED TO DISCUSS -->
+                <!-- TODO: temp code by Hanseul for handling cases where SVG data is missing in database -->
+                <div th:if="${block.svgData == null or block.svgData == 'temp'}">
+                    <div th:replace="~{fragments/svg-organisation :: svg-organisation(${block})}"></div>
+                </div>
+
                 <div class="block-name" th:text="${block.displayName}">Main</div>
             </div>
         </a>

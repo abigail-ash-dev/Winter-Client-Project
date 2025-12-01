@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS navigations (
 -- Organisations Table
 CREATE TABLE IF NOT EXISTS organisations (
     organisation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    business_id VARCHAR(50) UNIQUE COMMENT 'Business ID/business block ID',
     name VARCHAR(100) NOT NULL COMMENT 'Organisation name',
     description TEXT COMMENT 'Organisation description',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -70,7 +71,7 @@ CREATE TABLE IF NOT EXISTS panel_link (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (organisation_id) REFERENCES organisations(organisation_id) ON DELETE CASCADE,
     INDEX idx_organisation (organisation_id)
-    ) ENGINE=InnoDB;
+) ENGINE=InnoDB;
 
 -- Panel Info Table
 CREATE TABLE IF NOT EXISTS panel_info (
