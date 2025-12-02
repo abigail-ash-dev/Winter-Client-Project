@@ -31,24 +31,27 @@
         <div class="location-select-col">
             <label>== Main Category ==</label>
             <select id="mainCategory" name="mainCategory">
-                <option value="Main Street" data-nav-id="1">None (Stay on Main)</option>
+                <option value="Main Street" data-nav-id="1" data-position="00">None (Stay on Main)</option>
                 <option th:each="item : ${hierarchyList}"
                         th:if="${item.level == 'SECONDARY'}"
                         th:value="${item.category}"
                         th:data-nav-id="${item.navigationId}"
+                        th:data-position="${item.position}"
                         th:text="${item.category}">
                 </option>
             </select>
             <input type="hidden" id="mainNavId" name="mainNavId" value="1">
+            <input type="hidden" id="mainPosition" name="mainPosition" value="00">
         </div>
 
         <!-- Sub Category -->
         <div class="location-select-col">
             <label>== Sub Category ==</label>
             <select id="subCategory" name="subCategory" class="location_hidden" disabled>
-                <option value="" data-nav-id="">None (Stay on Secondary)</option>
+                <option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>
             </select>
             <input type="hidden" id="subNavId" name="subNavId">
+            <input type="hidden" id="subPosition" name="subPosition">
         </div>
     </div>
 
@@ -96,35 +99,38 @@
 
     const mainNavId = document.getElementById('mainNavId');
     const subNavId = document.getElementById('subNavId');
+    const mainPosition = document.getElementById('mainPosition');
+    const subPosition = document.getElementById('subPosition');
 
     mainCategory.addEventListener('change', function() {
         const selected = this.value;
         const selectedOption = this.options[this.selectedIndex];
-        mainNavId.value = selectedOption.dataset.navId || '1';
 
-        subCategory.innerHTML = '<option value="" data-nav-id="">None (Stay on Secondary)</option>';
+        mainNavId.value = selectedOption.dataset.navId || '1';
+        mainPosition.value = selectedOption.dataset.position || '00';
+
+        subCategory.innerHTML = '<option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>';
         subCategory.disabled = true;
         subCategory.classList.add('location_hidden');
+        subNavId.value = '';
+        subPosition.value = '';
 
-        if (selected) {
+        if (selected && mainNavId.value !== '1') {
             subCategory.disabled = false;
             subCategory.classList.remove('location_hidden');
 
             hierarchyList
                 .filter(item => item.level === 'TERTIARY' && item.parentCategory === selected)
                 .forEach(item => {
-                    subCategory.innerHTML += `<option value="${item.category}" data-nav-id="${item.navigationId}">${item.category}</option>`;
+                    subCategory.innerHTML += `<option value="${item.category}" data-nav-id="${item.navigationId}" data-position="${item.position}">${item.category}</option>`;
                 });
-        }
-
-        if (mainNavId.value === '1') {
-            subCategory.classList.add('location_hidden');
         }
     });
 
     subCategory.addEventListener('change', function() {
         const selectedOption = this.options[this.selectedIndex];
         subNavId.value = selectedOption.dataset.navId || '';
+        subPosition.value = selectedOption.dataset.position || '';
     });
 </script>
 </html>

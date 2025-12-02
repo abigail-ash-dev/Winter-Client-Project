@@ -103,6 +103,8 @@ public class BlockController {
             @RequestParam(required = false) String mainNavId,
             @RequestParam(required = false) String subCategory,
             @RequestParam(required = false) String subNavId,
+            @RequestParam String mainPosition,
+            @RequestParam String subPosition,
             @RequestParam String svgData,
             @RequestParam(required = false) String instagram,
             @RequestParam(required = false) String facebook,
@@ -112,7 +114,8 @@ public class BlockController {
     ) {
         ModelAndView mav = new ModelAndView("block-editor-result");
 
-        mav.addObject("businessId", "AUTO CREATE ID");
+        String position = subPosition != null && !subPosition.isEmpty() ? subPosition : mainPosition;
+        mav.addObject("businessId", position + "-" + title);
         mav.addObject("title", title);
         mav.addObject("description", description);
         mav.addObject("mainCategory", mainCategory);

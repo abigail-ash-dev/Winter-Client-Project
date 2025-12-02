@@ -450,6 +450,7 @@ public class BlockRepository {
     public List<BlockHierarchyDTO> retrieveBlockHierarchy() {
         String sql = """
             SELECT
+                b.position,
                 n.navigation_id,
                 n.name AS category,
                 n.description,
@@ -467,6 +468,7 @@ public class BlockRepository {
 
         return jdbc.query(sql, (rs, rowNum) -> {
             return BlockHierarchyDTO.builder()
+                    .position(rs.getString("position"))
                     .navigationId(rs.getString("navigation_id"))
                     .category(rs.getString("category"))
                     .description(rs.getString("description"))
