@@ -505,4 +505,89 @@ public class BlockRepository {
             return dto;
         }
     }
+
+    /**
+     * Returns the block (BlockDTO) that occupies a given main-street numeric address (NS).
+     * Correctly sets displayName for Organisation, Navigation, and Label blocks.
+     */
+    public BlockDTO getBlockByMainAddress(int address) {
+        String sql = """
+    SELECT
+        b.block_id,
+        b.position AS address,
+        b.NS, b.NR, b.NL,
+        b.block_type,
+        b.target_navigation_id,
+        o.name AS org_name,        -- organisation name
+        n_target.name AS nav_name, -- navigation block name
+        '' AS main_category,
+        '' AS sub_category,
+        'MAIN' AS level,
+        '' AS description,
+        '' AS svg_data,
+        '' AS links,
+        '' AS promos
+    FROM map_blocks b
+    LEFT JOIN organisations o       ON b.organisation_id = o.organisation_id
+    LEFT JOIN navigations n_target  ON b.target_navigation_id = n_target.navigation_id
+    WHERE b.current_navigation_id = 1
+      AND CAST(b.NS AS UNSIGNED) = ?
+    LIMIT 1
+    """;
+
+        List<BlockDTO> list = jdbc.query(sql, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setAddress(rs.getString("address"));
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));
+            dto.setNl(rs.getString("NL"));
+            String blockType = rs.getString("block_type");
+            dto.setBlockType(blockType);
+            dto.setLevel(rs.getString("level"));
+
+            // Set displayName correctly
+            if ("Organisation".equals(blockType)) {
+                dto.setDisplayName(rs.getString("org_name"));
+            } else if ("Navigation".equals(blockType)) {
+                dto.setDisplayName(rs.getString("nav_name"));
+            } else if ("Label".equals(blockType)) {
+                dto.setDisplayName(dto.getNs() != null ? dto.getNs() : "Street");
+            } else {
+                dto.setDisplayName("Block");
+            }
+
+            return dto;
+        }, address);
+
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+
+    /**
+     * Max NS for main street
+     */
+    public int getMaxMainAddress() {
+        String sql = "SELECT COALESCE(MAX(CAST(NS AS UNSIGNED)), 0) FROM map_blocks WHERE current_navigation_id = 1 AND NS IS NOT NULL";
+        Integer max = jdbc.queryForObject(sql, Integer.class);
+        return max == null ? 0 : max;
+    }
+
+    /**
+     * Update main street address for a block
+     */
+    public int updateMainAddress(long blockId, int newAddress) {
+        String padded = String.format("%02d", newAddress);
+        String sql = "UPDATE map_blocks SET NS = ?, position = ? WHERE block_id = ?";
+        return jdbc.update(sql, padded, padded, blockId);
+    }
+
+    /**
+     * Check if a main street address is already occupied
+     */
+    public boolean isAddressOccupied(int address) {
+        return getBlockByMainAddress(address) != null;
+    }
+
+
 }

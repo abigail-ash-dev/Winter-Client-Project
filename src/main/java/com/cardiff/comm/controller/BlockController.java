@@ -1,11 +1,14 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.dto.MoveRequest;
 import com.cardiff.comm.model.BlockModel;
+import com.cardiff.comm.model.MainStreetSlot;
 import com.cardiff.comm.model.OrganisationBlockModel;
 
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,6 +78,32 @@ public class BlockController {
         List<BlockModel> tertiaryBlocks = blockService.getNavigationTertiaryBlocks(navigationId);
         mav.addObject("tertiaryBlocks", tertiaryBlocks);
         return mav;
+    }
+
+    /**
+     * MainStreet page
+     */
+    @GetMapping("/mainstreet")
+    public ModelAndView mainStreet() {
+        ModelAndView mav = new ModelAndView("mainstreet-map");
+        List<MainStreetSlot> map = blockService.generateMainStreetMap();
+        mav.addObject("streetMap", map);
+        return mav;
+    }
+
+    /**
+     * Endpoint to move a block (AJAX POST)
+     */
+    @PostMapping("/move-block")
+    @ResponseBody
+    public ResponseEntity<?> moveBlock(@RequestBody MoveRequest req) {
+        try {
+            blockService.moveBlock(req.getFrom(), req.getTo());
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            log.error("Move failed", e);
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }
 

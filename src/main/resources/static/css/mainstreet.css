@@ -1,0 +1,69 @@
+/* mainstreet.css */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 24px;
+    color: #222;
+}
+
+.container { max-width: 1200px; margin: auto; }
+
+.street-wrapper { overflow-x: auto; padding: 16px 8px; border: 1px solid #e6e6e6; background: #fafafa; }
+.street-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 140px;
+    align-items: start;
+    gap: 18px;
+    padding: 12px;
+    min-height: 160px;
+}
+
+/* each address slot */
+.slot {
+    min-width: 120px;
+    border-radius: 8px;
+    padding: 8px;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* small index on top */
+.slot-index {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+/* occupied block styling */
+.block-card {
+    width: 100%;
+    border-radius: 6px;
+    padding: 10px;
+    background: linear-gradient(180deg,#fff,#f7f7ff);
+    border: 1px solid #dcdcff;
+    cursor: grab;
+    user-select: none;
+}
+
+.block-card.dragging {
+    opacity: 0.6;
+}
+
+.block-title { font-weight: 600; font-size: 13px; }
+.block-sub { font-size: 11px; color: #666; margin-top: 6px; }
+
+/* empty slot visuals */
+.empty-slot { display:flex; align-items:center; justify-content:center; height:80px; }
+.empty-indicator { opacity: 0.95; }
+.empty-indicator.disabled { opacity: 0.45; filter: grayscale(0.7); }
+
+/* states */
+.slot.occupied { border: 1px solid #cfe3ff; }
+.slot.empty { border: 1px dashed #e0e0e0; }
+
+.slot.dragging { outline: 2px dashed #3f51b5; }
+
+.slot.drop-target { box-shadow: 0 0 0 3px rgba(46,125,50,0.12); transform: scale(1.02); }

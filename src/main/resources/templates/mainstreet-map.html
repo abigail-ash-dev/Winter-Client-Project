@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Main Street Map</title>
+    <link rel="stylesheet" th:href="@{/css/mainstreet.css}">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="container">
+    <h1>Main Street — Move Blocks</h1>
+    <p>Drag a block and drop it onto any highlighted empty address. You can move into empty addresses between first and last block; you can move to only the immediate address after the last block.</p>
+
+    <div class="street-wrapper">
+        <div class="street-grid">
+            <div th:each="slot : ${streetMap}"
+                 th:attr="data-address=${slot.address}"
+                 class="slot"
+                 th:classappend="${slot.block} ? ' occupied' : ' empty'"
+                 draggable="true"
+                 ondragstart="startDrag(event)"
+                 ondragover="allowDrop(event)"
+                 ondrop="drop(event)">
+
+                <div class="slot-index" th:text="${slot.address}">01</div>
+
+                <!-- Occupied -->
+                <div th:if="${slot.block != null}" class="block-card" th:attr="data-blockid=${slot.block.blockId}">
+                    <div class="block-title" th:text="${slot.block.displayName}">Block name</div>
+                    <div class="block-sub" th:if="${slot.block.mainCategory != null}">
+                        Category: <span th:text="${slot.block.mainCategory}"></span>
+                    </div>
+                    <div class="block-sub" th:if="${slot.block.subCategory != null}">
+                        Sub: <span th:text="${slot.block.subCategory}"></span>
+                    </div>
+                </div>
+
+                <!-- Empty -->
+                <div th:if="${slot.block == null}" class="empty-slot">
+                    <svg th:if="${slot.validMove}" class="empty-indicator" width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="9" stroke="#2e7d32" stroke-width="2" fill="transparent" />
+                        <path d="M14 20 L20 14 L26 20" stroke="#2e7d32" stroke-width="2" fill="none" stroke-linecap="round" />
+                        <text x="20" y="30" font-size="7" text-anchor="middle" fill="#2e7d32">Drop</text>
+                    </svg>
+                    <svg th:if="${!slot.validMove}" class="empty-indicator disabled" width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="5" y="5" width="30" height="30" stroke="#bbb" stroke-width="1" fill="#f5f5f5"/>
+                        <line x1="8" y1="8" x2="32" y2="32" stroke="#ddd" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script th:src="@{/js/mainstreet.js}"></script>
+</body>
+</html>
