@@ -97,12 +97,12 @@ public class BlockController {
      */
     @PostMapping("/block-editor")
     public ModelAndView createBlock(
-            @RequestParam String businessId,
             @RequestParam String title,
             @RequestParam String description,
-            @RequestParam(required = false) String mainStreet,
-            @RequestParam(required = false) String secondaryStreet,
-            @RequestParam(required = false) String tertiaryStreet,
+            @RequestParam(required = false) String mainCategory,
+            @RequestParam(required = false) String mainNavId,
+            @RequestParam(required = false) String subCategory,
+            @RequestParam(required = false) String subNavId,
             @RequestParam String svgData,
             @RequestParam(required = false) String instagram,
             @RequestParam(required = false) String facebook,
@@ -112,12 +112,13 @@ public class BlockController {
     ) {
         ModelAndView mav = new ModelAndView("block-editor-result");
 
-        mav.addObject("businessId", businessId);
+        mav.addObject("businessId", "AUTO CREATE ID");
         mav.addObject("title", title);
         mav.addObject("description", description);
-        mav.addObject("mainStreet", mainStreet);
-        mav.addObject("secondaryStreet", secondaryStreet);
-        mav.addObject("tertiaryStreet", tertiaryStreet);
+        mav.addObject("mainCategory", mainCategory);
+        mav.addObject("mainNavId", mainNavId);
+        mav.addObject("subCategory", subCategory);
+        mav.addObject("subNavId", subNavId);
         mav.addObject("svgData", svgData);
         mav.addObject("instagram", instagram);
         mav.addObject("facebook", facebook);

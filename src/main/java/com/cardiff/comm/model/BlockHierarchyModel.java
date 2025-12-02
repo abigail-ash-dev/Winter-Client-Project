@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BlockHierarchyModel {
+    private String navigationId;    // Navigation location that exists on the street
     private String category;        // Navigation name displayed in dropdown
     private String description;     // Navigation description
     private String level;           // "SECONDARY" or "TERTIARY"
@@ -28,6 +29,7 @@ public class BlockHierarchyModel {
     public static BlockHierarchyModel fromDTO(BlockHierarchyDTO dto) {
         BlockHierarchyModel model = new BlockHierarchyModel();
 
+        model.setNavigationId(dto.getNavigationId());
         model.setCategory(dto.getCategory());
         model.setDescription(dto.getDescription());
         model.setLevel(dto.getLevel());

@@ -19,10 +19,9 @@
 
 <div class="result-section">
   <h3>Location</h3>
-  <p><strong>Main Street:</strong> <span th:text="${mainStreet} ?: 'None'"></span></p>
-  <p><strong>Secondary Street:</strong> <span th:text="${secondaryStreet ?: 'None'}"></span></p>
-  <p><strong>Tertiary Street:</strong> <span th:text="${tertiaryStreet ?: 'None'}"></span></p>
-</div>
+  <p><strong>Main Category:</strong> <span th:text="${mainCategory} ?: 'None'"></span></p>
+  <p><strong>Sub Category:</strong> <span th:text="${subCategory ?: 'None'}"></span></p>
+  <p><strong>Final Nav ID:</strong><span th:text="${#strings.isEmpty(subNavId) ? mainNavId : subNavId}"></span></p></div>
 
 <div class="result-section">
   <h3>SVG Icon</h3>

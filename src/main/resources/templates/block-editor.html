@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <title>Block Editor</title>
     <link rel="stylesheet" href="/css/DefaultStyle.css">
+    <style>
+        .location_hidden {
+            display: none;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
@@ -11,9 +16,6 @@
 <form action="/block-editor" method="post">
     <!-- Base Info -->
     <h3> Block Information</h3>
-
-    <label for="businessId">Business ID</label>
-    <input type="text" id="businessId" name="businessId" required placeholder="e.g. 010101-my-business">
 
     <label for="title">Title</label>
     <input type="text" id="title" name="title" required>
@@ -25,46 +27,35 @@
     <h3>Location</h3>
 
     <div class="location-select-row">
-        <!-- Main Street -->
+        <!-- Main Category -->
         <div class="location-select-col">
-            <label>== Main ==</label>
-            <select id="mainStreet" name="mainStreet">
-                <option value="None">None (Stay on Main)</option>
+            <label>== Main Category ==</label>
+            <select id="mainCategory" name="mainCategory">
+                <option value="Main Street" data-nav-id="1">None (Stay on Main)</option>
                 <option th:each="item : ${hierarchyList}"
                         th:if="${item.level == 'SECONDARY'}"
                         th:value="${item.category}"
+                        th:data-nav-id="${item.navigationId}"
                         th:text="${item.category}">
                 </option>
             </select>
+            <input type="hidden" id="mainNavId" name="mainNavId" value="1">
         </div>
 
-        <!-- Secondary Street -->
+        <!-- Sub Category -->
         <div class="location-select-col">
-            <label>== Secondary ==</label>
-            <select id="secondaryStreet" name="secondaryStreet" disabled>
-                <option value="None">None (Stay on Secondary)</option>
-                <option th:each="item : ${hierarchyList}"
-                        th:if="${item.level == 'TERTIARY'}"
-                        th:value="${item.category}"
-                        th:text="${item.category}">
-                </option>
+            <label>== Sub Category ==</label>
+            <select id="subCategory" name="subCategory" class="location_hidden" disabled>
+                <option value="" data-nav-id="">None (Stay on Secondary)</option>
             </select>
+            <input type="hidden" id="subNavId" name="subNavId">
         </div>
-
-        <!-- Tertiary Street -->
-        <div class="location-select-col">
-            <label>== Tertiary ==</label>
-            <select id="tertiaryStreet" name="tertiaryStreet" disabled>
-                <option value="None">None (Stay on Tertiary)</option>
-            </select>
-        </div>
-    </div>
     </div>
 
     <!-- SVG -->
     <h3>SVG Icon</h3>
     <label for="svgData">SVG Code</label>
-    <textarea id="svgData" name="svgData" rows="5" placeholder="Paste your SVG code here..."></textarea>
+    <textarea id="svgData" name="svgData" rows="5" placeholder=""></textarea>
 
     <!-- Links -->
     <h3>Links</h3>
@@ -100,35 +91,40 @@
 </script>
 
 <script>
-    const mainStreet = document.getElementById('mainStreet');
-    const secondaryStreet = document.getElementById('secondaryStreet');
-    const tertiaryStreet = document.getElementById('tertiaryStreet');
+    const mainCategory = document.getElementById('mainCategory');
+    const subCategory = document.getElementById('subCategory');
 
-    mainStreet.addEventListener('change', function() {
+    const mainNavId = document.getElementById('mainNavId');
+    const subNavId = document.getElementById('subNavId');
+
+    mainCategory.addEventListener('change', function() {
         const selected = this.value;
+        const selectedOption = this.options[this.selectedIndex];
+        mainNavId.value = selectedOption.dataset.navId || '1';
 
-        mainStreet.innerHTML = '<option value="None">None (Stay on Main)</option>';
-        secondaryStreet.innerHTML = '<option value="None">None (Stay on Secondary)</option>';
-        tertiaryStreet.innerHTML = '<option value="None">None (Stay on Tertiary)</option>';
-        secondaryStreet.disabled = true;
-        tertiaryStreet.disabled = true;
+        subCategory.innerHTML = '<option value="" data-nav-id="">None (Stay on Secondary)</option>';
+        subCategory.disabled = true;
+        subCategory.classList.add('location_hidden');
 
         if (selected) {
-            secondaryStreet.disabled = false;
+            subCategory.disabled = false;
+            subCategory.classList.remove('location_hidden');
 
-            // TERTIARY list that has SECONDARY parent
             hierarchyList
                 .filter(item => item.level === 'TERTIARY' && item.parentCategory === selected)
                 .forEach(item => {
-                    secondaryStreet.innerHTML += `<option value="${item.category}">${item.category}</option>`;
+                    subCategory.innerHTML += `<option value="${item.category}" data-nav-id="${item.navigationId}">${item.category}</option>`;
                 });
+        }
+
+        if (mainNavId.value === '1') {
+            subCategory.classList.add('location_hidden');
         }
     });
 
-    secondaryStreet.addEventListener('change', function() {
-        const selected = this.value;
-        tertiaryStreet.innerHTML = '<option value="">None (Stay on Tertiary)</option>';
-        tertiaryStreet.disabled = !selected;
+    subCategory.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        subNavId.value = selectedOption.dataset.navId || '';
     });
 </script>
 </html>

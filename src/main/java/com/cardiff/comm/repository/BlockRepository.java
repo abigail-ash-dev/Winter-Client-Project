@@ -467,6 +467,7 @@ public class BlockRepository {
 
         return jdbc.query(sql, (rs, rowNum) -> {
             return BlockHierarchyDTO.builder()
+                    .navigationId(rs.getString("navigation_id"))
                     .category(rs.getString("category"))
                     .description(rs.getString("description"))
                     .level(rs.getString("level"))

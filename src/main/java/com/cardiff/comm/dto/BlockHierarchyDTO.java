@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BlockHierarchyDTO {
+    private String navigationId;    // Navigation location that exists on the street
     private String category;        // "Food and Drink", "Retail", "Bar" ...
     private String description;     // "Food and Drink Category", "Under Nightlife" ...
     private String level;           // "SECONDARY", "TERTIARY"
