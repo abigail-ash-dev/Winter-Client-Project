@@ -95,3 +95,8 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     FOREIGN KEY (organisation_id) REFERENCES organisations(organisation_id) ON DELETE CASCADE,
     INDEX idx_organisation (organisation_id)
 ) ENGINE=InnoDB;
+
+--Resident LoginIn Table
+Create Table if not exists customer_login(
+    access_code varchar(30) comment 'The Access Code is CaRdiff*r0ck25$'
+) ENGINE=InnoDB;

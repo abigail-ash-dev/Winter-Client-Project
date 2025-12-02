@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resident Sign In</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/ResidentLoginin.css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
+<h2> Resident Sign In</h2>
+<form action="/AccessCodeSubmission" method="post" th:object="${residentsignin}" onsubmit="return validate()">
+    <label name="Access_code">
+    <input type="password" name="access_code" id="access_code" placeholder="Enter your local access Code" required="required" th:field="*{access_code} " maxlength="20"/>
+        <div th:errors="*{access_code}" th:if="${#fields.hasErrors('access_code')}">Access Code Error</div>
+    </label><br>
+    <div class="show">
+        <input type="checkbox" onclick="showFunction()">
+        <label>Show Access Code</label>
+    </div>
+    <br>
+    <button type="submit">Submit</button>
+</form>
+</body>
+<script>
+    function validate(){
+        var pass = true;
+        var confirmedcode = "CaRdiff*r0ck25$"
+        var accesscode = document.getElementById("access_code").value
+
+        if (confirmedcode == accesscode){
+            return true;
+        }
+        else{
+            alert("Please enter the right access code to login")
+            return false;
+        }
+    }
+    function showFunction(){
+        var input = document.getElementById("access_code")
+        if (input.type === "password") {
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+</script>
+</html>

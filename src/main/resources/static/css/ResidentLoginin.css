@@ -1,0 +1,46 @@
+h2{
+    text-align: center;
+    font-family: "Copperplate Gothic Bold";
+    padding-top: 120px;
+    padding-bottom: 50px;
+    font-size: 50px;
+}
+form{
+    display: block;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    padding: 25px;
+    width: 100%;
+}
+input{
+    width: 25%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 2px solid black;
+    border-radius: 8px;
+    text-align: center;
+}
+.show{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font-family: "Copperplate Gothic Bold";
+}
+button{
+    background-color: purple;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 18px;
+    font-family: "Courier New", Courier, monospace;
+    color: white;
+    padding: 20px;
+    margin-left: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+button:hover{
+    box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
+}

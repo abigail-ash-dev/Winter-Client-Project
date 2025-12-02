@@ -30,7 +30,7 @@ public class BlockController {
      * GET /
      * @return ModelAndView containing main blocks and view name
      */
-    @GetMapping("/")
+    @GetMapping("/main")
     public ModelAndView home() {
         ModelAndView mav = new ModelAndView("index");
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
