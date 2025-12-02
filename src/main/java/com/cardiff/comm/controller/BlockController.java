@@ -1,5 +1,6 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.exception.BlockCreationException;
 import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.List;
 
 /**
@@ -93,43 +96,35 @@ public class BlockController {
     /**
      * Handles block creation form submission
      * Receives organisation details and displays confirmation page from user
-     * TODO: Add database insert logic
      */
     @PostMapping("/block-editor")
     public ModelAndView createBlock(
             @RequestParam String title,
             @RequestParam String description,
-            @RequestParam(required = false) String mainCategory,
             @RequestParam(required = false) String mainNavId,
-            @RequestParam(required = false) String subCategory,
             @RequestParam(required = false) String subNavId,
-            @RequestParam String mainPosition,
-            @RequestParam String subPosition,
             @RequestParam String svgData,
             @RequestParam(required = false) String instagram,
             @RequestParam(required = false) String facebook,
             @RequestParam String address,
             @RequestParam(required = false) String weeklyPromo,
-            @RequestParam(required = false) String dailyPromo
+            @RequestParam(required = false) String dailyPromo,
+            RedirectAttributes redirectAttributes
     ) {
-        ModelAndView mav = new ModelAndView("block-editor-result");
+        String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
 
-        String position = subPosition != null && !subPosition.isEmpty() ? subPosition : mainPosition;
-        mav.addObject("businessId", position + "-" + title);
-        mav.addObject("title", title);
-        mav.addObject("description", description);
-        mav.addObject("mainCategory", mainCategory);
-        mav.addObject("mainNavId", mainNavId);
-        mav.addObject("subCategory", subCategory);
-        mav.addObject("subNavId", subNavId);
-        mav.addObject("svgData", svgData);
-        mav.addObject("instagram", instagram);
-        mav.addObject("facebook", facebook);
-        mav.addObject("address", address);
-        mav.addObject("weeklyPromo", weeklyPromo);
-        mav.addObject("dailyPromo", dailyPromo);
+        try {
+            blockService.createOrganisationBlock(title, description, finalNavId, svgData, instagram, facebook, address, weeklyPromo, dailyPromo);
+            redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
+        } catch (BlockCreationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            return new ModelAndView("redirect:/block-editor");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            return new ModelAndView("redirect:/block-editor");
+        }
 
-        return mav;
+        return new ModelAndView("redirect:/");
     }
 }
 

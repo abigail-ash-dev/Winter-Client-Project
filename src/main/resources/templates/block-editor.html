@@ -41,7 +41,6 @@
                 </option>
             </select>
             <input type="hidden" id="mainNavId" name="mainNavId" value="1">
-            <input type="hidden" id="mainPosition" name="mainPosition" value="00">
         </div>
 
         <!-- Sub Category -->
@@ -51,7 +50,6 @@
                 <option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>
             </select>
             <input type="hidden" id="subNavId" name="subNavId">
-            <input type="hidden" id="subPosition" name="subPosition">
         </div>
     </div>
 
@@ -99,21 +97,16 @@
 
     const mainNavId = document.getElementById('mainNavId');
     const subNavId = document.getElementById('subNavId');
-    const mainPosition = document.getElementById('mainPosition');
-    const subPosition = document.getElementById('subPosition');
-
     mainCategory.addEventListener('change', function() {
         const selected = this.value;
         const selectedOption = this.options[this.selectedIndex];
 
         mainNavId.value = selectedOption.dataset.navId || '1';
-        mainPosition.value = selectedOption.dataset.position || '00';
 
         subCategory.innerHTML = '<option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>';
         subCategory.disabled = true;
         subCategory.classList.add('location_hidden');
         subNavId.value = '';
-        subPosition.value = '';
 
         if (selected && mainNavId.value !== '1') {
             subCategory.disabled = false;
@@ -130,7 +123,6 @@
     subCategory.addEventListener('change', function() {
         const selectedOption = this.options[this.selectedIndex];
         subNavId.value = selectedOption.dataset.navId || '';
-        subPosition.value = selectedOption.dataset.position || '';
     });
 </script>
 </html>
