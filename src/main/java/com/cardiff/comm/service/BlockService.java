@@ -1,6 +1,8 @@
 package com.cardiff.comm.service;
 
 import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.dto.BlockHierarchyDTO;
+import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.NavigationBlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
@@ -145,5 +147,15 @@ public class BlockService {
         return blocks;
     }
 
+    /**
+     * Fetches block hierarchy data for location selection dropdowns
+     * Returns SECONDARY and TERTIARY level navigations with their parent relationships
+     */
+    public List<BlockHierarchyModel> getBlockHierarchyList() {
+        List<BlockHierarchyDTO> mainDTOs = blockRepository.retrieveBlockHierarchy();
+        return mainDTOs.stream()
+                .map(BlockHierarchyModel::fromDTO)
+                .collect(Collectors.toList());
+    }
 
 }

@@ -1,6 +1,7 @@
 package com.cardiff.comm.repository;
 
 import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.dto.BlockHierarchyDTO;
 import com.cardiff.comm.dto.LinkDTO;
 import com.cardiff.comm.dto.PromoDTO;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -441,6 +442,37 @@ public class BlockRepository {
                     return dto;
                 }, navigationId
         );
+    }
+
+    /**
+     * Retrieves navigation hierarchy
+     */
+    public List<BlockHierarchyDTO> retrieveBlockHierarchy() {
+        String sql = """
+            SELECT
+                n.navigation_id,
+                n.name AS category,
+                n.description,
+                CASE
+                    WHEN n.description LIKE '%category%' THEN 'SECONDARY'
+                    WHEN n.description LIKE '%under%' THEN 'TERTIARY'
+                END AS level,
+                parent.name AS parent
+            FROM navigations n
+            LEFT JOIN map_blocks b ON b.target_navigation_id = n.navigation_id
+            LEFT JOIN navigations parent ON b.current_navigation_id = parent.navigation_id
+            WHERE n.description LIKE '%category%'
+               OR n.description LIKE '%under%'
+    """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            return BlockHierarchyDTO.builder()
+                    .category(rs.getString("category"))
+                    .description(rs.getString("description"))
+                    .level(rs.getString("level"))
+                    .parentCategory(rs.getString("parent"))
+                    .build();
+        });
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
 
@@ -74,6 +75,56 @@ public class BlockController {
         ModelAndView mav = new ModelAndView("tertiary");
         List<BlockModel> tertiaryBlocks = blockService.getNavigationTertiaryBlocks(navigationId);
         mav.addObject("tertiaryBlocks", tertiaryBlocks);
+        return mav;
+    }
+
+    /**
+     * Editing Organisation Block page - Add and Modify organisation blocks
+     * GET /block-editor
+     */
+    @GetMapping("/block-editor")
+    public ModelAndView blockEditor() {
+        ModelAndView mav = new ModelAndView("block-editor");
+        List<BlockHierarchyModel> hierarchyList = blockService.getBlockHierarchyList();
+        mav.addObject("hierarchyList", hierarchyList);
+        return mav;
+    }
+
+    /**
+     * Handles block creation form submission
+     * Receives organisation details and displays confirmation page from user
+     * TODO: Add database insert logic
+     */
+    @PostMapping("/block-editor")
+    public ModelAndView createBlock(
+            @RequestParam String businessId,
+            @RequestParam String title,
+            @RequestParam String description,
+            @RequestParam(required = false) String mainStreet,
+            @RequestParam(required = false) String secondaryStreet,
+            @RequestParam(required = false) String tertiaryStreet,
+            @RequestParam String svgData,
+            @RequestParam(required = false) String instagram,
+            @RequestParam(required = false) String facebook,
+            @RequestParam String address,
+            @RequestParam(required = false) String weeklyPromo,
+            @RequestParam(required = false) String dailyPromo
+    ) {
+        ModelAndView mav = new ModelAndView("block-editor-result");
+
+        mav.addObject("businessId", businessId);
+        mav.addObject("title", title);
+        mav.addObject("description", description);
+        mav.addObject("mainStreet", mainStreet);
+        mav.addObject("secondaryStreet", secondaryStreet);
+        mav.addObject("tertiaryStreet", tertiaryStreet);
+        mav.addObject("svgData", svgData);
+        mav.addObject("instagram", instagram);
+        mav.addObject("facebook", facebook);
+        mav.addObject("address", address);
+        mav.addObject("weeklyPromo", weeklyPromo);
+        mav.addObject("dailyPromo", dailyPromo);
+
         return mav;
     }
 }
