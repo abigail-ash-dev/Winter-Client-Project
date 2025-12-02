@@ -5,6 +5,7 @@ import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
 
+import com.cardiff.comm.service.BlockManagementService;
 import com.cardiff.comm.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BlockController {
     private final BlockService blockService;
+    private final BlockManagementService blockManagementService;
 
     /**
      * Index page - Displays Main Street
@@ -53,8 +55,6 @@ public class BlockController {
 
         // Fetch all secondary blocks for this navigationId
         List<BlockModel> secondaryBlocks = blockService.getSecondaryBlocksByNavigationId(navigationId);
-
-
 
         // Add blocks and navigationId to the view
         mav.addObject("secondaryBlocks", secondaryBlocks);
@@ -88,7 +88,7 @@ public class BlockController {
     @GetMapping("/block-editor")
     public ModelAndView blockEditor() {
         ModelAndView mav = new ModelAndView("block-editor");
-        List<BlockHierarchyModel> hierarchyList = blockService.getBlockHierarchyList();
+        List<BlockHierarchyModel> hierarchyList = blockManagementService.getBlockHierarchyList();
         mav.addObject("hierarchyList", hierarchyList);
         return mav;
     }
@@ -114,7 +114,7 @@ public class BlockController {
         String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
 
         try {
-            blockService.createOrganisationBlock(title, description, finalNavId, svgData, instagram, facebook, address, weeklyPromo, dailyPromo);
+            blockManagementService.createOrganisationBlock(title, description, finalNavId, svgData, instagram, facebook, address, weeklyPromo, dailyPromo);
             redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
