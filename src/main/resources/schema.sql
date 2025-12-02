@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS panel_content;
 DROP TABLE IF EXISTS map_blocks;
 DROP TABLE IF EXISTS navigations;
 DROP TABLE IF EXISTS organisations;
+DROP TABLE IF EXISTS customer_login;
 
 SET FOREIGN_KEY_CHECKS = 1;
 

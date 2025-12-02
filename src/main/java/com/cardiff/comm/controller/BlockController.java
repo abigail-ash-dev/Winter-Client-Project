@@ -26,13 +26,13 @@ public class BlockController {
     private final BlockService blockService;
 
     /**
-     * Index page - Displays Main Street
-     * GET /
+     * Main page - Displays Main Street
+     * GET /main
      * @return ModelAndView containing main blocks and view name
      */
     @GetMapping("/main")
     public ModelAndView home() {
-        ModelAndView mav = new ModelAndView("index");
+        ModelAndView mav = new ModelAndView("mainStreet");
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
         mav.addObject("mainBlocks", mainBlocks);
         return mav;

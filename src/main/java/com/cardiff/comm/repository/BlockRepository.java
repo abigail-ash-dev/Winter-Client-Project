@@ -348,8 +348,8 @@ public class BlockRepository {
                             b.block_id,
                             b.position AS address,
                             b.NS, b.NR, b.NL, b.block_type, b.target_navigation_id,
-                            n_target.name AS main_category,
-                            NULL AS sub_category,
+                            NULL AS main_category,
+                            n_target.name AS sub_category,
                             'TERTIARY' AS level,
                             pc.main_text_title AS title,
                             o.description,
@@ -420,7 +420,9 @@ public class BlockRepository {
                     }
                     //Setting displayName based on block type within Tertiary
                     if ("Label".equals(dto.getBlockType())) {
-                        dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Road");
+                        dto.setDisplayName(dto.getDisplayName() != null ? dto.getTitle() : "Lane");
+                    }else if ("Navigation".equals(dto.getBlockType())) {
+                        dto.setDisplayName(dto.getSubCategory() != null ? dto.getSubCategory() : "Back to Secondary");
                     } else if ("Organisation".equals(dto.getBlockType())) {
                         dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
                     }

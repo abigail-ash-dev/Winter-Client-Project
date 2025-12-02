@@ -5,10 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** Resident Sign-In Object
+ *  Stores the Access-codes required to enter the Logical Map
+ */
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ResidentSignIn {
+public class SignInDTO {
     @NotBlank(message = "Access Code is required")
     public String access_code;
 }
