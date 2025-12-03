@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class BlockService {
+public class                                                BlockService {
     private final BlockRepository blockRepository;
 
     /**
@@ -121,9 +121,8 @@ public class BlockService {
                 backBlock.setBlockType("Navigation");
                 backBlock.setLevel("TERTIARY");
 
-                // Set name explicitly: show MainCategory if present, else SubCategory
-                String name = dto.getMainCategory() != null ? dto.getMainCategory() : dto.getSubCategory();
-                backBlock.setMainCategory(name != null ? name : "N/A");
+                // Set name explicitly: show subCategory
+                String name = dto.getSubCategory() != null ? dto.getSubCategory() : dto.getMainCategory();
                 backBlock.setName(name != null ? name : "Back to Secondary Street");
 
                 // targetNavigationId null → getNavigationUrl() returns "/"

@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS panel_content;
 DROP TABLE IF EXISTS map_blocks;
 DROP TABLE IF EXISTS navigations;
 DROP TABLE IF EXISTS organisations;
+DROP TABLE IF EXISTS customer_login;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -94,4 +95,9 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (organisation_id) REFERENCES organisations(organisation_id) ON DELETE CASCADE,
     INDEX idx_organisation (organisation_id)
+) ENGINE=InnoDB;
+
+--Resident LoginIn Table
+Create Table if not exists customer_login(
+    access_code varchar(30) comment 'The Access Code is CaRdiff*r0ck25$'
 ) ENGINE=InnoDB;

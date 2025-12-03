@@ -38,7 +38,7 @@
             <th:block th:if="${block.blockType == 'Label'}">
 
                 <h1 class="location-title"
-                    th:text="${block.displayName != null ? block.displayName : block.mainCategory}">
+                    th:text="${block.displayName != null ? block.displayName : block.mainCategory || block.subCategory }">
                     Street Name
                 </h1>
 

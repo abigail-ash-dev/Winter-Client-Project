@@ -19,6 +19,7 @@ import java.util.List;
 public class NavigationBlockModel extends BlockModel {
     // Category info
     private String name;
+    private String displayName;
     private String description;
     private int childCount;
 
