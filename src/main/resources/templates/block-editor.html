@@ -4,24 +4,25 @@
     <meta charset="UTF-8">
     <title>Block Editor</title>
     <link rel="stylesheet" href="/css/DefaultStyle.css">
-    <style>
-        .location_hidden {
-            display: none;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/BlockEditorStyle.css">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
 
-<form action="/block-editor" method="post">
+<form class="editor-container" action="/block-editor" method="post">
+    <div class="editor-back-wrapper">
+        <h2 id="editor-title">Manage an Organisation Block</h2>
+        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+    </div>
+
     <!-- Base Info -->
-    <h3> Block Information</h3>
+    <h3>Block Information</h3>
 
-    <label for="title">Title</label>
-    <input type="text" id="title" name="title" required>
+    <label class="editor-label" for="title">Title <span class="require">*</span></label>
+    <input class="editor-input" type="text" id="title" name="title" required placeholder="Organisation Block Name">
 
-    <label for="description">Description</label>
-    <textarea id="description" name="description" rows="3"></textarea>
+    <label class="editor-label" for="description">Description <span class="require">*</span></label>
+    <textarea class="editor-input" id="description" name="description" rows="3" required placeholder="Brief description of the organisation"></textarea>
 
     <!-- Location -->
     <h3>Location</h3>
@@ -29,8 +30,8 @@
     <div class="location-select-row">
         <!-- Main Category -->
         <div class="location-select-col">
-            <label>== Main Category ==</label>
-            <select id="mainCategory" name="mainCategory">
+            <label class="editor-label">Main Category</label>
+            <select class="editor-input" id="mainCategory" name="mainCategory">
                 <option value="Main Street" data-nav-id="1" data-position="00">None (Stay on Main)</option>
                 <option th:each="item : ${hierarchyList}"
                         th:if="${item.level == 'SECONDARY'}"
@@ -40,27 +41,26 @@
                         th:text="${item.category}">
                 </option>
             </select>
-            <input type="hidden" id="mainNavId" name="mainNavId" value="1">
+            <input class="editor-input" type="hidden" id="mainNavId" name="mainNavId" value="1">
         </div>
 
         <!-- Sub Category -->
         <div class="location-select-col">
-            <label>== Sub Category ==</label>
-            <select id="subCategory" name="subCategory" class="location_hidden" disabled>
+            <label class="editor-label">Sub Category</label>
+            <select id="subCategory" name="subCategory" class="editor-input location_hidden" disabled>
                 <option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>
             </select>
-            <input type="hidden" id="subNavId" name="subNavId">
+            <input class="editor-input" type="hidden" id="subNavId" name="subNavId">
         </div>
     </div>
 
     <!-- SVG -->
-    <!-- SVG -->
     <h3>SVG Icon</h3>
     <div class="svg-selector">
-        <label>Choose a style:</label>
+        <label class="editor-label">Choose a style:</label>
         <div class="svg-options">
-            <label class="svg-option">
-                <input type="radio" name="svgChoice" value="original" checked>
+            <label class="editor-label svg-option">
+                <input class="editor-input" type="radio" name="svgChoice" value="original" checked>
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -80,8 +80,8 @@
                 <span>Original</span>
             </label>
 
-            <label class="svg-option">
-                <input type="radio" name="svgChoice" value="chimney">
+            <label class="editor-label svg-option">
+                <input class="editor-input" type="radio" name="svgChoice" value="chimney">
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -100,8 +100,8 @@
                 <span>Chimney</span>
             </label>
 
-            <label class="svg-option">
-                <input type="radio" name="svgChoice" value="arch">
+            <label class="editor-label svg-option">
+                <input class="editor-input" type="radio" name="svgChoice" value="arch">
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -124,8 +124,8 @@
                 <span>Arch</span>
             </label>
 
-            <label class="svg-option">
-                <input type="radio" name="svgChoice" value="awning">
+            <label class="editor-label svg-option">
+                <input class="editor-input" type="radio" name="svgChoice" value="awning">
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -153,33 +153,33 @@
         </div>
     </div>
 
-    <input type="hidden" id="svgData" name="svgData">
+    <input class="editor-input" type="hidden" id="svgData" name="svgData">
     <!-- Links -->
     <h3>Links</h3>
 
-    <label for="instagram">Instagram</label>
-    <input type="text" id="instagram" name="instagram" placeholder="@username">
+    <label class="editor-label" for="instagram">Instagram</label>
+    <input class="editor-input" type="text" id="instagram" name="instagram" placeholder="@username">
 
-    <label for="facebook">Facebook</label>
-    <input type="text" id="facebook" name="facebook" placeholder="Page name">
+    <label class="editor-label" for="facebook">Facebook</label>
+    <input class="editor-input" type="text" id="facebook" name="facebook" placeholder="Page name">
 
     <!-- Address -->
     <h3>Address Info</h3>
 
-    <label for="address">Address</label>
-    <input type="text" id="address" name="address" required placeholder="e.g. 10 Church St, CF10 1BG">
+    <label class="editor-label" for="address">Address <span class="require">*</span></label>
+    <input class="editor-input" type="text" id="address" name="address" required placeholder="e.g. 10 Church St, CF10 1BG">
 
     <!-- Promos -->
     <h3>Promotions</h3>
 
-    <label for="weeklyPromo">Weekly Promo</label>
-    <input type="text" id="weeklyPromo" name="weeklyPromo">
+    <label class="editor-label" for="weeklyPromo">Weekly Promo</label>
+    <input class="editor-input" type="text" id="weeklyPromo" name="weeklyPromo" placeholder="Week Promo text">
 
-    <label for="dailyPromo">Daily Promo</label>
-    <input type="text" id="dailyPromo" name="dailyPromo">
+    <label class="editor-label" for="dailyPromo">Daily Promo</label>
+    <input class="editor-input" type="text" id="dailyPromo" name="dailyPromo" placeholder="Daily Promo text">
 
     <!-- Submit Btn -->
-    <button type="submit">Create Block</button>
+    <button id="editor-submit-btn" type="submit">Create Block</button>
 
 </form>
 <script th:inline="javascript">

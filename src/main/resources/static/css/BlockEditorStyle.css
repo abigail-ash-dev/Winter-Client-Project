@@ -1,0 +1,184 @@
+:root {
+    --purple: #784ba2;
+}
+
+.location_hidden {
+    display: none;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f4f5f7;
+    margin: 0;
+    padding: 0;
+    color: #222;
+}
+
+.editor-container {
+    max-width: 720px;
+    margin: 32px auto 48px;
+    padding: 24px 28px;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #e0e4ea;
+    box-sizing: border-box;
+}
+
+.editor-back-wrapper {
+    max-width: 720px;
+    margin: 24px auto 0;
+    padding: 0 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#editor-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+    padding: 4px 0 6px;
+    letter-spacing: 0.01em;
+}
+
+.editor-back-btn {
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.15s ease;
+}
+
+.require {
+    color: red;
+}
+
+.editor-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #444;
+}
+
+.editor-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    font-size: 0.95rem;
+    background: #fafbfc;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    outline: none;
+}
+
+.editor-input:focus {
+    border-color: var(--purple);
+    background-color: #ffffff;
+}
+
+#description {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.location-select-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.location-select-col {
+    flex: 1 1 220px;
+}
+
+/* SVG selecting section */
+.svg-selector {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.svg-selector > label {
+    margin-bottom: 8px;
+}
+
+.svg-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.svg-option {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 0.85rem;
+    user-select: none;
+}
+
+.svg-option input[type="radio"] {
+    display: none;
+}
+
+.svg-option svg {
+    display: block;
+}
+
+.svg-option span {
+    margin-top: 6px;
+}
+
+.svg-option:hover {
+    border-color: #b0bec5;
+    background: #f7f9fb;
+}
+
+.svg-option input[type="radio"]:checked + svg {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.svg-option input[type="radio"]:checked ~ span {
+    color: var(--purple);
+    font-weight: 600;
+}
+
+/* button */
+#editor-submit-btn {
+    margin-top: 20px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--purple);
+    background: var(--purple);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+#editor-submit-btn:active {
+    transform: translateY(1px);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ea7b3;
+}
+
+.location_hidden {
+    display: none;
+}
