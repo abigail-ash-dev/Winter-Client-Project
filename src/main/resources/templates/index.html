@@ -70,7 +70,7 @@
 
                 <!-- TODO: NEED TO DISCUSS -->
                 <!-- TODO: temp code by Hanseul for handling cases where SVG data is missing in database -->
-                <div th:if="${block.svgData == null or block.svgData == 'temp'}">
+                <div th:if="${block.svgData == null or block.svgData == 'temp' or block.svgData == ''}">
                     <div th:replace="~{fragments/svg-organisation :: svg-organisation(${block})}"></div>
                 </div>
 
