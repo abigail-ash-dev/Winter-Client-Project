@@ -12,6 +12,7 @@
 
 <body>
 <div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/notification :: notification-box"></div>
 
 <!-- Decorations -->
 <div class="sky-decoration-container">
@@ -88,5 +89,6 @@
 <script src="/js/organisationPanel.js"></script>
 <script src="/js/road-length.js"></script>
 <script src="/js/pagination.js"></script>
+<script th:src="@{/js/mainstreet.js}"></script>
 </body>
 </html>

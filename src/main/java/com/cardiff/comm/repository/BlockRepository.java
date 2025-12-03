@@ -564,11 +564,6 @@ public class BlockRepository {
         return list.isEmpty() ? null : list.get(0);
     }
 
-
-
-
-
-
     /**
      * Max NS for main street
      */
@@ -594,5 +589,32 @@ public class BlockRepository {
         return getBlockByMainAddress(address) != null;
     }
 
+
+    /**Get Block NR address*/
+    public BlockDTO getBlockBySecondaryAddress(int address) {
+        String sql = """
+        SELECT * FROM block_view
+        WHERE NR = ?
+    """;
+
+        List<BlockDTO> result = jdbc.query(sql, new Object[]{address}, new BlockRowMapper());
+        return result.isEmpty() ? null : result.get(0);
+    }
+
+    /***Update NR position*/
+    public int updateSecondaryAddress(Long blockId, int newAddress) {
+        String sql = "UPDATE blocks SET NR = ? WHERE block_id = ?";
+        return jdbc.update(sql, newAddress, blockId);
+    }
+
+    /**GET MAX nr FOR THIS NAVIGATION LANE*/
+    public int getMaxSecondaryAddress(Long navigationId) {
+        String sql = """
+        SELECT COALESCE(MAX(NR), 0)
+        FROM blocks
+        WHERE target_navigation_id = ?
+    """;
+        return jdbc.queryForObject(sql, Integer.class, navigationId);
+    }
 
 }

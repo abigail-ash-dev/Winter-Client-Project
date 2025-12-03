@@ -138,8 +138,6 @@ public class BlockService {
         return map;
     }
 
-
-
     @Transactional
     public void moveBlock(int fromAddress, int toAddress) {
         if (fromAddress == toAddress)
@@ -163,4 +161,64 @@ public class BlockService {
         if (rows != 1)
             throw new IllegalStateException("Failed to update block address");
     }
+
+    /**====================MOVE SECONDARY STREET BLOCKS======*/
+    public List<MainStreetSlot> generateSecondaryStreetMap(Long navigationId) {
+        List<BlockDTO> secondaryBlocks = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+
+        int maxAddress = secondaryBlocks.stream()
+                .map(b -> {
+                    try { return Integer.parseInt(b.getNr()); }
+                    catch (Exception e) { return 0; }
+                })
+                .max(Integer::compare)
+                .orElse(0);
+
+        List<MainStreetSlot> map = new ArrayList<>();
+
+        for (int i = 1; i <= 99; i++) {
+            final int address = i;
+            MainStreetSlot slot = new MainStreetSlot();
+            slot.setAddress(address);
+
+            BlockDTO occupant = secondaryBlocks.stream()
+                    .filter(b -> {
+                        try { return Integer.parseInt(b.getNr()) == address; }
+                        catch (Exception e) { return false; }
+                    })
+                    .findFirst()
+                    .orElse(null);
+
+            slot.setBlock(occupant);
+            boolean isEmpty = (occupant == null);
+            slot.setValidMove(isEmpty && (address <= maxAddress + 1));
+            map.add(slot);
+        }
+
+        return map;
+    }
+
+    //deal with secondary street
+    @Transactional
+    public void moveSecondaryBlock(int from, int to, Long navigationId, String blockName) {
+        List<BlockDTO> blocks = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+
+        BlockDTO fromBlock = blocks.stream()
+                .filter(b -> Integer.parseInt(b.getNr()) == from)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("From block not found"));
+
+        BlockDTO toBlock = blocks.stream()
+                .filter(b -> Integer.parseInt(b.getNr()) == to)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("To block not found"));
+
+        if (!"Label".equals(toBlock.getBlockType()) && toBlock.getBlockType() != null) {
+            throw new IllegalStateException("Destination block is not empty");
+        }
+
+        blockRepository.updateSecondaryAddress(fromBlock.getBlockId(), to);
+    }
+
+
 }
