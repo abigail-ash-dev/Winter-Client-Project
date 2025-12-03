@@ -30,7 +30,7 @@ function allowDrop(event) {
     }
 }
 
-function drop(event) {
+async function drop(event) {
     event.preventDefault();
     const slot = event.target.closest('.slot');
     if (!slot) return;
@@ -54,23 +54,26 @@ function drop(event) {
 
     const body = { from: draggedAddress, to: targetAddress };
 
-    fetch('/move-block', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-    }).then(async res => {
-        if (res.ok) {
-            location.reload();
+    try {
+        const response = await fetch('/move-block', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        const message = await response.text();
+
+        if (!response.ok) {
+            alert("Move failed: " + message);
         } else {
-            const text = await res.text();
-            alert('Move failed: ' + text);
-            cleanupDrag();
+            addNotification(message); // ✅ store & display
+            location.reload();
         }
-    }).catch(err => {
-        console.error('Move request error', err);
-        alert('Move failed (network).');
+    } catch (err) {
+        alert("Move failed (network): " + err.message);
+    } finally {
         cleanupDrag();
-    });
+    }
 }
 
 function cleanupDrag() {
@@ -79,7 +82,7 @@ function cleanupDrag() {
     draggedAddress = null;
 }
 
-document.addEventListener('dragleave', function(ev) {
+document.addEventListener('dragleave', function (ev) {
     const slot = ev.target.closest('.slot');
     if (slot) slot.classList.remove('drop-target');
 });
@@ -87,34 +90,90 @@ document.addEventListener('dragleave', function(ev) {
 document.addEventListener('mouseup', cleanupDrag);
 
 /* ------------------- DROPDOWN FORM MOVE ------------------- */
-function moveBlock() {
+async function moveBlock() {
     const blockSelect = document.getElementById("select-block");
     const addressSelect = document.getElementById("select-address");
 
     const blockId = blockSelect.value;
     const targetAddress = addressSelect.value;
 
+    // Get the block display name from the selected option
+    const blockName = blockSelect.options[blockSelect.selectedIndex].text;
+
     if (!blockId || !targetAddress) {
-        alert("Please select both a block and a destination address.");
+        addNotification("Please select both a block and a destination address.");
         return;
     }
 
-    fetch('/move-block', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            from: parseInt(blockId),
-            to: parseInt(targetAddress)
-        })
-    })
-        .then(async res => {
-            if (!res.ok) {
-                const text = await res.text();
-                throw new Error(text || "Move failed");
-            }
-            location.reload(); // refresh map to reflect changes
-        })
-        .catch(err => {
-            alert("Error: " + err.message);
+    try {
+        const response = await fetch('/move-block', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                from: parseInt(blockId),
+                to: parseInt(targetAddress),
+                blockName: blockName // <-- send name
+            })
         });
+
+        const message = await response.text();
+
+        if (!response.ok) {
+            alert("Move failed: " + message);
+        } else {
+            addNotification(message);
+            location.reload();
+        }
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
 }
+
+/* ------------------- DISPLAY NOTIFICATION BOX ------------------- */
+function showNotification(message) {
+    const container = document.querySelector("#notification-container .notification-list");
+    if (!container) return;
+
+    const li = document.createElement("li");
+    li.className = "notification-box";
+    li.innerText = message;
+
+    // Initial state for animation
+    li.style.opacity = 0;
+    li.style.transform = "translateY(-10px)";
+
+    container.insertBefore(li, container.firstChild);
+
+
+    // Animate in
+    requestAnimationFrame(() => {
+        li.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+        li.style.opacity = 1;
+        li.style.transform = "translateY(0)";
+    });
+
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        li.classList.add("hide");
+        setTimeout(() => li.remove(), 300);
+    }, 5000);
+}
+
+
+
+/* ------------------- ADD NOTIFICATION (persist in sessionStorage) ------------------- */
+function addNotification(message) {
+    let notifications = JSON.parse(sessionStorage.getItem('notifications') || '[]');
+    notifications.push(message);
+    sessionStorage.setItem('notifications', JSON.stringify(notifications));
+    showNotification(message); // immediately display new message
+}
+
+/* ------------------- SHOW ALL NOTIFICATIONS ON PAGE LOAD ------------------- */
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById("notification-container");
+    if (!container) return;
+
+    const notifications = JSON.parse(sessionStorage.getItem('notifications') || '[]');
+    notifications.forEach(msg => showNotification(msg));
+});

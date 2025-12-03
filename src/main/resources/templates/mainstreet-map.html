@@ -4,9 +4,11 @@
     <meta charset="utf-8"/>
     <title>Main Street Map</title>
     <link rel="stylesheet" th:href="@{/css/mainstreet.css}">
+    <link rel="stylesheet" th:href="@{/css/notification.css}">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/notification :: notification-box"></div>
 
 <main class="container">
     <h1>Main Street — Move Blocks</h1>
@@ -16,6 +18,7 @@
     <div class="move-block-form">
         <label for="select-block">Select block to move:</label>
         <select id="select-block">
+            <option value="" disabled selected>Select a block</option>
             <option th:each="slot : ${streetMap}"
                     th:if="${slot.block != null}"
                     th:value="${slot.block.ns}"
@@ -26,6 +29,7 @@
 
         <label for="select-address">Select destination address:</label>
         <select id="select-address">
+            <option value="" disabled selected>Select a destination</option>
             <option th:each="slot : ${streetMap}"
                     th:if="${slot.validMove}"
                     th:value="${slot.address}"

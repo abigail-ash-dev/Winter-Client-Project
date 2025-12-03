@@ -97,17 +97,21 @@ public class BlockController {
      */
     @PostMapping("/move-block")
     @ResponseBody
-    public ResponseEntity<?> moveBlock(@RequestBody MoveRequest req) {
+    public ResponseEntity<String> moveBlock(@RequestBody MoveRequest req) {
         try {
             blockService.moveBlock(req.getFrom(), req.getTo());
-            return ResponseEntity.ok().build();
+
+            // Use block display name instead of generic "Block"
+            String message = req.getBlockName() + " has been moved from address " + req.getFrom() + " to address " + req.getTo();
+
+            return ResponseEntity.ok(message);
+
         } catch (IllegalArgumentException | IllegalStateException e) {
-            log.warn("Move failed: {}", e.getMessage());
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            log.error("Unexpected error during block move", e);
             return ResponseEntity.internalServerError().body("Unexpected error");
         }
     }
+
 }
 
