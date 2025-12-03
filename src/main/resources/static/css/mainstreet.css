@@ -40,20 +40,26 @@ body {
 /* occupied block styling */
 .block-card {
     width: 100%;
+    height: 100px; /* fixed height for all blocks */
     border-radius: 6px;
     padding: 10px;
     background: linear-gradient(180deg,#fff,#f7f7ff);
     border: 1px solid #dcdcff;
     cursor: grab;
     user-select: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* center content vertically */
+    box-sizing: border-box; /* include padding in height */
 }
 
 .block-card.dragging {
     opacity: 0.6;
 }
 
-.block-title { font-weight: 600; font-size: 13px; }
-.block-sub { font-size: 11px; color: #666; margin-top: 6px; }
+/* adjust text to fit inside fixed height */
+.block-title { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block-sub { font-size: 11px; color: #666; margin-top: 6px; text-align: center; }
 
 /* empty slot visuals */
 .empty-slot { display:flex; align-items:center; justify-content:center; height:80px; }
@@ -67,3 +73,18 @@ body {
 .slot.dragging { outline: 2px dashed #3f51b5; }
 
 .slot.drop-target { box-shadow: 0 0 0 3px rgba(46,125,50,0.12); transform: scale(1.02); }
+
+/* Wrap SVG and label */
+.empty-indicator-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Label below the circle */
+.drop-label {
+    font-size: 7px;
+    color: #2e7d32;
+    margin-top: 2px; /* spacing below circle */
+    text-align: center;
+}

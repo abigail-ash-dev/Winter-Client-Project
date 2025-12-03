@@ -52,7 +52,15 @@ async function drop(event) {
         return;
     }
 
-    const body = { from: draggedAddress, to: targetAddress };
+    // GET BLOCK NAME from dragged element
+    let draggedBlockEl = draggedSlotEl.querySelector('.block-card');
+    let blockName = draggedBlockEl ? draggedBlockEl.querySelector('.block-title').innerText : "Unknown Block";
+
+    const body = {
+        from: draggedAddress,
+        to: targetAddress,
+        blockName: blockName // <-- send block name
+    };
 
     try {
         const response = await fetch('/move-block', {
@@ -66,7 +74,7 @@ async function drop(event) {
         if (!response.ok) {
             alert("Move failed: " + message);
         } else {
-            addNotification(message); // ✅ store & display
+            addNotification(message); // ✅ now shows block name
             location.reload();
         }
     } catch (err) {
@@ -75,6 +83,7 @@ async function drop(event) {
         cleanupDrag();
     }
 }
+
 
 function cleanupDrag() {
     if (draggedSlotEl) draggedSlotEl.classList.remove('dragging');
@@ -153,10 +162,11 @@ function showNotification(message) {
     });
 
     // Auto-hide after 5 seconds
+    /**
     setTimeout(() => {
         li.classList.add("hide");
         setTimeout(() => li.remove(), 300);
-    }, 5000);
+    }, 5000);*/
 }
 
 
