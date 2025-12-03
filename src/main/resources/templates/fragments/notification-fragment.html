@@ -1,0 +1,29 @@
+<!-- notification-fragment.html -->
+<div id="notification-container" style="
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: none;
+    background-color: #4CAF50;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+"></div>
+
+<script>
+    function showNotification(message, duration = 3000) {
+        const container = document.getElementById('notification-container');
+        if (!container) return;
+
+        container.textContent = message;
+        container.style.display = 'block';
+
+        setTimeout(() => {
+            container.style.display = 'none';
+        }, duration);
+    }
+</script>

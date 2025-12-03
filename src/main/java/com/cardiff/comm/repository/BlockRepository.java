@@ -520,7 +520,7 @@ public class BlockRepository {
         b.target_navigation_id,
         o.name AS org_name,        -- organisation name
         n_target.name AS nav_name, -- navigation block name
-        '' AS main_category,
+        n_target.name AS main_category, -- use for display
         '' AS sub_category,
         'MAIN' AS level,
         '' AS description,
@@ -546,11 +546,12 @@ public class BlockRepository {
             dto.setBlockType(blockType);
             dto.setLevel(rs.getString("level"));
 
-            // Set displayName correctly
+            // Set displayName correctly for Main Street
             if ("Organisation".equals(blockType)) {
                 dto.setDisplayName(rs.getString("org_name"));
             } else if ("Navigation".equals(blockType)) {
-                dto.setDisplayName(rs.getString("nav_name"));
+                String navName = rs.getString("main_category"); // use main_category from query
+                dto.setDisplayName(navName != null && !navName.isBlank() ? navName : "Navigation");
             } else if ("Label".equals(blockType)) {
                 dto.setDisplayName(dto.getNs() != null ? dto.getNs() : "Street");
             } else {
@@ -562,6 +563,10 @@ public class BlockRepository {
 
         return list.isEmpty() ? null : list.get(0);
     }
+
+
+
+
 
 
     /**

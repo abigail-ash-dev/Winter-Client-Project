@@ -93,19 +93,26 @@ public class BlockService {
         List<BlockDTO> mainBlocks = blockRepository.findMainStreetBlocks();
         int maxAddress = blockRepository.getMaxMainAddress();
 
-        // Ensure Organisation blocks have displayName set
+        // Ensure Organisation and Navigation blocks have displayName set
         for (BlockDTO b : mainBlocks) {
-            if ("Organisation".equals(b.getBlockType()) && (b.getDisplayName() == null || b.getDisplayName().isBlank())) {
-                // Use title or name from DTO, fallback to "Organisation"
-                String name = b.getTitle(); // make sure BlockDTO.title is populated in repository query
+            if ("Organisation".equals(b.getBlockType())) {
+                // Use title or fallback to "Organisation"
+                String name = b.getTitle();
                 b.setDisplayName(name != null && !name.isBlank() ? name : "Organisation");
+            } else if ("Navigation".equals(b.getBlockType())) {
+                // Use mainCategory or fallback to "Navigation"
+                String name = b.getMainCategory();
+                b.setDisplayName(name != null && !name.isBlank() ? name : "Navigation");
+            } else if ("Label".equals(b.getBlockType())) {
+                // For labels, use NS or fallback
+                b.setDisplayName(b.getNs() != null ? b.getNs() : "Street");
             }
         }
 
         List<MainStreetSlot> map = new ArrayList<>();
 
         for (int i = 1; i <= 99; i++) {
-            final int address = i; // fix for lambda
+            final int address = i;
             MainStreetSlot slot = new MainStreetSlot();
             slot.setAddress(address);
 
@@ -122,10 +129,7 @@ public class BlockService {
             slot.setBlock(occupant);
 
             boolean isEmpty = (occupant == null);
-            boolean validMove = false;
-            if (isEmpty) {
-                validMove = (address <= maxAddress) || (address == (maxAddress + 1));
-            }
+            boolean validMove = isEmpty && (address <= maxAddress || address == maxAddress + 1);
 
             slot.setValidMove(validMove);
             map.add(slot);
@@ -133,6 +137,7 @@ public class BlockService {
 
         return map;
     }
+
 
 
     @Transactional

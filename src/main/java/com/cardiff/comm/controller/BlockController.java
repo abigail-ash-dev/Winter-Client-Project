@@ -92,7 +92,8 @@ public class BlockController {
     }
 
     /**
-     * Endpoint to move a block (AJAX POST)
+     * Endpoint to move a block via AJAX
+     * Works for both drag/drop and dropdown form
      */
     @PostMapping("/move-block")
     @ResponseBody
@@ -100,9 +101,12 @@ public class BlockController {
         try {
             blockService.moveBlock(req.getFrom(), req.getTo());
             return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            log.error("Move failed", e);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("Move failed: {}", e.getMessage());
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error during block move", e);
+            return ResponseEntity.internalServerError().body("Unexpected error");
         }
     }
 }

@@ -1,0 +1,21 @@
+/* notification.css */
+
+.notification-popup {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #4caf50; /* green success color */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 9999;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.notification-popup.hide {
+    opacity: 0;
+    transform: translateY(-20px);
+}
