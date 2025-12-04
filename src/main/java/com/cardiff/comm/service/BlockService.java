@@ -200,50 +200,31 @@ public class BlockService {
 
     //deal with secondary street
     @Transactional
-    public void moveSecondaryBlock(int from, int to, Long navigationId, String blockName) {
-        try {
-            System.out.println("DEBUG: moveSecondaryBlock called with from=" + from + ", to=" + to + ", navigationId=" + navigationId + ", blockName=" + blockName);
+    public void moveSecondaryBlock(int fromAddress, int toAddress, Long navigationId, String blockName) {
+        if (fromAddress == toAddress)
+            throw new IllegalArgumentException("Source and target addresses are the same");
 
-            int maxAddress = blockRepository.getMaxSecondaryAddress(navigationId);
-            System.out.println("DEBUG: Max secondary address for navigationId " + navigationId + " = " + maxAddress);
+        BlockDTO source = blockRepository.getBlockBySecondaryAddress(fromAddress, navigationId);
+        if (source == null)
+            throw new IllegalStateException("No block found at address: " + fromAddress);
 
-            if (to > maxAddress + 1) {
-                System.out.println("DEBUG: Target address " + to + " exceeds max allowed " + (maxAddress + 1));
-                throw new IllegalStateException("Cannot move to address beyond allowed range");
-            }
+        if ("Label".equals(source.getBlockType()))
+            throw new IllegalStateException("Cannot move label blocks");
 
-            BlockDTO fromBlock = blockRepository.getBlockBySecondaryAddress(from, navigationId);
-            if (fromBlock == null) {
-                System.out.println("DEBUG: From block not found at address " + from + " for navigationId " + navigationId);
-                throw new IllegalArgumentException("From block not found");
-            }
+        if (blockRepository.isSecondaryAddressOccupied(toAddress, navigationId))
+            throw new IllegalStateException("Target address is occupied: " + toAddress);
 
-            if ("Label".equals(fromBlock.getBlockType())) {
-                System.out.println("DEBUG: Cannot move Label block");
-                throw new IllegalStateException("Cannot move label blocks");
-            }
+        int maxAddress = blockRepository.getMaxSecondaryAddress(navigationId);
+        int allowedAfter = maxAddress + 1;
 
-            BlockDTO toBlock = blockRepository.getBlockBySecondaryAddress(to, navigationId);
-            if (toBlock != null && !"Label".equals(toBlock.getBlockType())) {
-                System.out.println("DEBUG: Destination block is not empty");
-                throw new IllegalStateException("Destination block is not empty");
-            }
+        if (!(toAddress <= maxAddress || toAddress == allowedAfter))
+            throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
 
-            int updated = blockRepository.updateSecondaryAddress(fromBlock.getBlockId(), to);
-            System.out.println("DEBUG: Rows updated: " + updated);
-
-            // Confirm DB
-            BlockDTO updatedBlock = blockRepository.getBlockBySecondaryAddress(to, navigationId);
-            System.out.println("DEBUG: Updated block at address " + to + ": " + (updatedBlock != null ? updatedBlock.getNr() : "null"));
-
-        } catch (Exception e) {
-            System.out.println("DEBUG: Exception caught: " + e.getMessage());
-            e.printStackTrace();
-        }
+        int rows = blockRepository.updateSecondaryAddress(source.getBlockId(), toAddress);
+        if (rows != 1)
+            throw new IllegalStateException("Failed to update block address");
+        System.out.println("DEBUG: " + blockName + " moved from " + fromAddress + " to " + toAddress);
     }
-
-
-
 
 
 }

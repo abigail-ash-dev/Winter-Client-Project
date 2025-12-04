@@ -595,7 +595,18 @@ public class BlockRepository {
         String padded = String.format("%02d", address);
         String sql = "SELECT * FROM map_blocks WHERE NR = ? AND current_navigation_id = ?";
 
-        List<BlockDTO> result = jdbc.query(sql, new Object[]{padded, navigationId}, new BlockRowMapper());
+        List<BlockDTO> result = jdbc.query(sql, new Object[]{padded, navigationId}, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setAddress(rs.getString("position"));  // <-- FIXED
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));
+            dto.setNl(rs.getString("NL"));
+            dto.setBlockType(rs.getString("block_type"));
+            dto.setLevel("SECONDARY");
+            return dto;
+        });
+
         return result.isEmpty() ? null : result.get(0);
     }
 
@@ -607,6 +618,12 @@ public class BlockRepository {
     }
 
 
+    /**
+     * Check if a secondary address (NR) is already used for a navigation lane
+     */
+    public boolean isSecondaryAddressOccupied(int address, Long navigationId) {
+        return getBlockBySecondaryAddress(address, navigationId) != null;
+    }
 
 
     /** Get max NR for a navigation lane */

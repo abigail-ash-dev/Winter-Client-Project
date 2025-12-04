@@ -134,26 +134,28 @@ public class BlockController {
 
 
 
-    /** Dealing with moving secondary blocks*/
+    /** Dealing with moving secondary blocks */
     @PostMapping("/move-secondary-block")
     @ResponseBody
     public ResponseEntity<String> moveSecondaryBlock(@RequestBody MoveRequest req) {
-        System.out.println("DEBUG: moveSecondaryBlock called with navigationId = " + req.getNavigationId());
+        System.out.println("DEBUG: moveSecondaryBlock called with navigationId = " + req.getNavigationId()
+                + ", from=" + req.getFrom() + ", to=" + req.getTo() + ", blockName=" + req.getBlockName());
         try {
-            // Pass navigationId from request
-            System.out.println("DEBUG: moveSecondaryBlock called with navigationId = " + req.getNavigationId());
+            // Call service
             blockService.moveSecondaryBlock(req.getFrom(), req.getTo(), req.getNavigationId(), req.getBlockName());
-
 
             String message = req.getBlockName() + " moved from " + req.getFrom() + " to " + req.getTo();
             return ResponseEntity.ok(message);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
+            e.printStackTrace();  // Log stack trace for debugging
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Unexpected error");
+            e.printStackTrace();  // Log full exception for debugging
+            return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
         }
     }
+
 
 
 

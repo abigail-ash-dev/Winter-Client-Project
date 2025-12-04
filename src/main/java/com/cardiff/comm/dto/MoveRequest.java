@@ -14,6 +14,7 @@ public class MoveRequest {
     private String blockName;
     private Long navigationId;
 
+
     public int getFrom() { return from; }
     public void setFrom(int from) { this.from = from; }
 
