@@ -590,31 +590,34 @@ public class BlockRepository {
     }
 
 
-    /**Get Block NR address*/
-    public BlockDTO getBlockBySecondaryAddress(int address) {
-        String sql = """
-        SELECT * FROM block_view
-        WHERE NR = ?
-    """;
+    /** Get a secondary block by NR and navigationId */
+    public BlockDTO getBlockBySecondaryAddress(int address, Long navigationId) {
+        String padded = String.format("%02d", address);
+        String sql = "SELECT * FROM map_blocks WHERE NR = ? AND current_navigation_id = ?";
 
-        List<BlockDTO> result = jdbc.query(sql, new Object[]{address}, new BlockRowMapper());
+        List<BlockDTO> result = jdbc.query(sql, new Object[]{padded, navigationId}, new BlockRowMapper());
         return result.isEmpty() ? null : result.get(0);
     }
 
-    /***Update NR position*/
+    /*** Update NR position in map_blocks */
     public int updateSecondaryAddress(Long blockId, int newAddress) {
-        String sql = "UPDATE blocks SET NR = ? WHERE block_id = ?";
-        return jdbc.update(sql, newAddress, blockId);
+        String padded = String.format("%02d", newAddress);
+        String sql = "UPDATE map_blocks SET NR = ? WHERE block_id = ?";
+        return jdbc.update(sql, padded, blockId);
     }
 
-    /**GET MAX nr FOR THIS NAVIGATION LANE*/
+
+
+
+    /** Get max NR for a navigation lane */
     public int getMaxSecondaryAddress(Long navigationId) {
         String sql = """
-        SELECT COALESCE(MAX(NR), 0)
-        FROM blocks
-        WHERE target_navigation_id = ?
-    """;
-        return jdbc.queryForObject(sql, Integer.class, navigationId);
+            SELECT COALESCE(MAX(CAST(NR AS UNSIGNED)), 0)
+            FROM map_blocks
+            WHERE current_navigation_id = ? AND NR IS NOT NULL
+        """;
+        Integer max = jdbc.queryForObject(sql, Integer.class, navigationId);
+        return max == null ? 0 : max;
     }
 
 }

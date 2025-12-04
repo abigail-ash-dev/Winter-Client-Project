@@ -1257,3 +1257,4 @@ VALUES (@org_id, 'Instagram', '@pettigrewtearooms'),
 INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
 VALUES (@org_id, '"Tea Time Tuesday": Traditional afternoon tea for 2 at £25.', 'weekly'),
        (@org_id, '"Vintage Vibes": Free scone with any pot of tea 2-4 PM.', 'daily');
+

@@ -138,9 +138,12 @@ public class BlockController {
     @PostMapping("/move-secondary-block")
     @ResponseBody
     public ResponseEntity<String> moveSecondaryBlock(@RequestBody MoveRequest req) {
+        System.out.println("DEBUG: moveSecondaryBlock called with navigationId = " + req.getNavigationId());
         try {
             // Pass navigationId from request
+            System.out.println("DEBUG: moveSecondaryBlock called with navigationId = " + req.getNavigationId());
             blockService.moveSecondaryBlock(req.getFrom(), req.getTo(), req.getNavigationId(), req.getBlockName());
+
 
             String message = req.getBlockName() + " moved from " + req.getFrom() + " to " + req.getTo();
             return ResponseEntity.ok(message);

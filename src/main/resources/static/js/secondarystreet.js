@@ -41,10 +41,16 @@ async function dropSecondary(event) {
 
     let blockName = draggedSlot.querySelector('.block-title').innerText;
 
+    // 🔥 IMPORTANT: GET navigationId
+    const navigationId = parseInt(
+        document.querySelector("main").dataset.navigationid
+    );
+
     const body = {
         from: draggedAddress,
         to: targetAddress,
-        blockName: blockName
+        blockName: blockName,
+        navigationId: navigationId     // 🔥 SEND IT
     };
 
     try {
@@ -67,6 +73,7 @@ async function dropSecondary(event) {
 
     cleanup();
 }
+
 
 /* ---------------- CLEANUP ---------------- */
 function cleanup() {

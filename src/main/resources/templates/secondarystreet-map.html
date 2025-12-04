@@ -12,7 +12,7 @@
 <div th:replace="fragments/header :: header"></div>
 <div th:replace="fragments/notification :: notification-box"></div>
 
-<main class="container">
+<main class="container" th:attr="data-navigationid=${navigationId}">
 
     <h1>Secondary Street — Move Blocks</h1>
     <p>Drag a block or select from the dropdown to move it to an available address.</p>
@@ -102,6 +102,7 @@
 
 </main>
 
+<script th:src="@{/js/notification.js}"></script>
 <script th:src="@{/js/secondarystreet.js}"></script>
 </body>
 </html>
