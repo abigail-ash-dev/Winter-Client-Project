@@ -1,12 +1,34 @@
 -- 1. Initiate
-DELETE FROM panel_promos WHERE 1 = 1;
-DELETE FROM panel_info WHERE 1 = 1;
-DELETE FROM panel_link WHERE 1 = 1;
-DELETE FROM panel_content WHERE 1 = 1;
-DELETE FROM map_blocks WHERE 1 = 1;
-DELETE FROM organisations WHERE 1 = 1;
-DELETE FROM navigations WHERE 1 = 1;
-DELETE FROM customer_login WHERE 1=1;
+DELETE
+FROM panel_promos
+WHERE 1 = 1;
+DELETE
+FROM panel_info
+WHERE 1 = 1;
+DELETE
+FROM panel_link
+WHERE 1 = 1;
+DELETE
+FROM panel_content
+WHERE 1 = 1;
+DELETE
+FROM map_blocks
+WHERE 1 = 1;
+DELETE
+FROM organisations
+WHERE 1 = 1;
+DELETE
+FROM navigations
+WHERE 1 = 1;
+DELETE
+FROM users
+WHERE 1 = 1;
+DELETE
+FROM organisers
+WHERE 1 = 1;
+DELETE
+FROM customer_login
+WHERE 1=1;
 
 ALTER TABLE navigations AUTO_INCREMENT = 1;
 ALTER TABLE organisations AUTO_INCREMENT = 1;
@@ -16,6 +38,8 @@ ALTER TABLE panel_link AUTO_INCREMENT = 1;
 ALTER TABLE panel_info AUTO_INCREMENT = 1;
 ALTER TABLE panel_promos AUTO_INCREMENT = 1;
 ALTER TABLE customer_login AUTO_INCREMENT = 1;
+ALTER TABLE users AUTO_INCREMENT = 1;
+ALTER TABLE organisers AUTO_INCREMENT = 1;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
