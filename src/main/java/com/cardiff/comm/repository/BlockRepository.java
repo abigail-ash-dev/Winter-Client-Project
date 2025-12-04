@@ -506,6 +506,7 @@ public class BlockRepository {
         }
     }
 
+    /**============MOVING MAIN STREET BLOCKS====================*/
     /**
      * Returns the block (BlockDTO) that occupies a given main-street numeric address (NS).
      * Correctly sets displayName for Organisation, Navigation, and Label blocks.
@@ -589,7 +590,7 @@ public class BlockRepository {
         return getBlockByMainAddress(address) != null;
     }
 
-
+/**============MOVING SECONDARY STREET BLOCKS====================*/
     /** Get a secondary block by NR and navigationId */
     public BlockDTO getBlockBySecondaryAddress(int address, Long navigationId) {
         String padded = String.format("%02d", address);
@@ -625,7 +626,6 @@ public class BlockRepository {
         return getBlockBySecondaryAddress(address, navigationId) != null;
     }
 
-
     /** Get max NR for a navigation lane */
     public int getMaxSecondaryAddress(Long navigationId) {
         String sql = """
@@ -636,5 +636,45 @@ public class BlockRepository {
         Integer max = jdbc.queryForObject(sql, Integer.class, navigationId);
         return max == null ? 0 : max;
     }
+
+    /**============MOVING TERTIARY STREET BLOCKS====================*/
+    /** Get block using tertiary address (NL) */
+    /** Get a tertiary block by NL and navigationId */
+    public BlockDTO getBlockByTertiaryAddress(int address, Long navigationId) {
+        String padded = String.format("%02d", address);
+        String sql = "SELECT * FROM map_blocks WHERE NL = ? AND current_navigation_id = ?";
+
+        List<BlockDTO> result = jdbc.query(sql, new Object[]{padded, navigationId}, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setAddress(rs.getString("position"));   // same as secondary
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));
+            dto.setNl(rs.getString("NL"));              // <-- TERTIARY FIELD
+            dto.setBlockType(rs.getString("block_type"));
+            dto.setLevel("TERTIARY");
+            return dto;
+        });
+
+        return result.isEmpty() ? null : result.get(0);
+    }
+
+
+    /** Check if tertiary address is already taken */
+    public boolean isTertiaryAddressOccupied(int address, Long navigationId) {
+        return getBlockByTertiaryAddress(address, navigationId) != null;
+    }
+
+    /** Update tertiary street address (NL) for a block */
+    public int updateTertiaryAddress(Long blockId, int newAddress) {
+        String sql = "UPDATE map_blocks SET NL = ?, updated_at = NOW() WHERE block_id = ?";
+        return jdbc.update(sql, newAddress, blockId);
+    }
+
+    public int getMaxTertiaryAddress(Long navigationId) {
+        String sql = "SELECT COALESCE(MAX(NL), 0) FROM map_blocks WHERE current_navigation_id = ?";
+        return jdbc.queryForObject(sql, Integer.class, navigationId);
+    }
+
 
 }

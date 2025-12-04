@@ -191,3 +191,107 @@ body {
     margin-top: 2px;
     text-align: center;
 }
+
+/* ---------------- Tertiary Street Styles ---------------- */
+.tertiary-street-wrapper {
+    overflow-x: auto;
+    padding: 12px 8px;
+    border: 1px solid #e6e6e6;
+    background: #fcfcfc; /* lighter background */
+}
+
+.tertiary-street-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 120px; /* slightly narrower columns */
+    align-items: start;
+    gap: 14px; /* tighter spacing */
+    padding: 10px;
+    min-height: 120px; /* slightly shorter slots */
+}
+
+/* each slot */
+.tertiary-slot {
+    min-width: 100px;
+    border-radius: 6px;
+    padding: 6px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* top index */
+.tertiary-slot-index {
+    font-size: 10px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+/* occupied block styling */
+.tertiary-block-card {
+    width: 100%;
+    height: 80px;
+    border-radius: 5px;
+    padding: 8px;
+    background: linear-gradient(180deg, #fff,#f6f6ff);
+    border: 1px solid #dcdcff;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tertiary-block-card.dragging {
+    opacity: 0.6;
+}
+
+/* empty slot visuals */
+.tertiary-empty-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+}
+
+.tertiary-empty-indicator {
+    opacity: 0.9;
+}
+
+.tertiary-empty-indicator.disabled {
+    opacity: 0.4;
+    filter: grayscale(0.7);
+}
+
+/* occupied vs empty slots */
+.tertiary-slot.occupied { border: 1px solid #cfe3ff; }
+.tertiary-slot.empty { border: 1px dashed #e0e0e0; }
+
+/* drag/drop states */
+.tertiary-slot.dragging { outline: 2px dashed #7b1fa2; } /* purple highlight */
+.tertiary-slot.drop-target { box-shadow: 0 0 0 3px rgba(123,31,162,0.15); transform: scale(1.02); }
+
+/* Wrap SVG and label */
+.tertiary-empty-indicator-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Label under the circle */
+.tertiary-drop-label {
+    font-size: 7px;
+    color: #7b1fa2; /* match highlight */
+    margin-top: 2px;
+    text-align: center;
+}

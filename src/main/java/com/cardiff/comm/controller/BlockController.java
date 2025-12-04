@@ -114,7 +114,7 @@ public class BlockController {
     }
 
     /**
-     * SecondaryStreet page
+     * SECONDARY STREET PAGE DEALING FOR MOVING BLOCKS
      */
     @GetMapping("/secondarystreet")
     public ModelAndView secondaryStreet(@RequestParam(value = "navigationId", required = false) Long navigationId) {
@@ -131,8 +131,6 @@ public class BlockController {
 
         return mav;
     }
-
-
 
     /** Dealing with moving secondary blocks */
     @PostMapping("/move-secondary-block")
@@ -156,8 +154,60 @@ public class BlockController {
         }
     }
 
+    /**
+     * TERTIARY STREET PAGE FOR MOVING BLOCKS
+     */
+    @GetMapping("/tertiarystreet")
+    public ModelAndView tertiaryStreet(@RequestParam(value = "navigationId", required = false) Long navigationId) {
+        ModelAndView mav = new ModelAndView("tertiarystreet-map");
 
+        // Use provided navigationId or fallback to default
+        Long navId = (navigationId != null) ? navigationId : 1L;
 
+        // Use service method to generate MainStreetSlot objects with BlockDTO inside
+        List<MainStreetSlot> streetMap = blockService.generateTertiaryStreetMap(navId);
+
+        mav.addObject("tertiaryBlocks", streetMap);
+        mav.addObject("navigationId", navId);
+
+        return mav;
+    }
+
+    /**
+     * Dealing with moving tertiary blocks
+     */
+    @PostMapping("/move-tertiary-block")
+    @ResponseBody
+    public ResponseEntity<String> moveTertiaryBlock(@RequestBody MoveRequest req) {
+        System.out.println("DEBUG: moveTertiaryBlock called with navigationId = "
+                + req.getNavigationId()
+                + ", from=" + req.getFrom()
+                + ", to=" + req.getTo()
+                + ", blockName=" + req.getBlockName());
+
+        try {
+            // Call service
+            blockService.moveTertiaryBlock(
+                    req.getFrom(),
+                    req.getTo(),
+                    req.getNavigationId(),
+                    req.getBlockName()
+            );
+
+            String message = req.getBlockName()
+                    + " moved from " + req.getFrom()
+                    + " to " + req.getTo();
+
+            return ResponseEntity.ok(message);
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            e.printStackTrace();  // Log stack trace for debugging
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();  // Log full exception for debugging
+            return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
+        }
+    }
 
 }
 

@@ -162,7 +162,7 @@ public class BlockService {
             throw new IllegalStateException("Failed to update block address");
     }
 
-    /**====================MOVE SECONDARY STREET BLOCKS======*/
+    /**==================== SECONDARY STREET BLOCKS======*/
     public List<MainStreetSlot> generateSecondaryStreetMap(Long navigationId) {
         List<BlockDTO> secondaryBlocks = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
 
@@ -226,5 +226,84 @@ public class BlockService {
         System.out.println("DEBUG: " + blockName + " moved from " + fromAddress + " to " + toAddress);
     }
 
+
+
+    /**====================== TERTIARY STREET BLOCKS ============*/
+    public List<MainStreetSlot> generateTertiaryStreetMap(Long navigationId) {
+        // Fetch all tertiary blocks for the given navigation
+        List<BlockDTO> tertiaryBlocks = blockRepository.findTertiaryLaneBlocksByNavigationId(navigationId);
+
+        // Determine the maximum tertiary address (NL)
+        int maxAddress = tertiaryBlocks.stream()
+                .map(b -> {
+                    try { return Integer.parseInt(b.getNl()); }
+                    catch (Exception e) { return 0; }
+                })
+                .max(Integer::compare)
+                .orElse(0);
+
+        List<MainStreetSlot> map = new ArrayList<>();
+
+        // Generate map slots for addresses 1 to 99
+        for (int i = 1; i <= 99; i++) {
+            final int address = i;
+            MainStreetSlot slot = new MainStreetSlot();
+            slot.setAddress(address);
+
+            // Find block occupying this tertiary address
+            BlockDTO occupant = tertiaryBlocks.stream()
+                    .filter(b -> {
+                        try { return Integer.parseInt(b.getNl()) == address; }
+                        catch (Exception e) { return false; }
+                    })
+                    .findFirst()
+                    .orElse(null);
+
+            slot.setBlock(occupant);
+
+            // Determine if this address can be a valid move
+            boolean isEmpty = (occupant == null);
+            slot.setValidMove(isEmpty && (address <= maxAddress + 1));
+
+            map.add(slot);
+        }
+
+        return map;
+    }
+
+    @Transactional
+    public void moveTertiaryBlock(int fromAddress, int toAddress, Long navigationId, String blockName) {
+
+        if (fromAddress == toAddress)
+            throw new IllegalArgumentException("Source and target addresses are the same");
+
+        // Get the source block by NL and navigationId
+        BlockDTO source = blockRepository.getBlockByTertiaryAddress(fromAddress, navigationId);
+        if (source == null)
+            throw new IllegalStateException("No block found at tertiary address: " + fromAddress);
+
+        // Prevent moving label blocks
+        if ("Label".equals(source.getBlockType()))
+            throw new IllegalStateException("Cannot move label blocks");
+
+        // Check if destination is occupied
+        if (blockRepository.isTertiaryAddressOccupied(toAddress, navigationId))
+            throw new IllegalStateException("Target tertiary address is occupied: " + toAddress);
+
+        // Determine maximum current tertiary address
+        int maxAddress = blockRepository.getMaxTertiaryAddress(navigationId);
+        int allowedAfter = maxAddress + 1;
+
+        // Validate move
+        if (!(toAddress <= maxAddress || toAddress == allowedAfter))
+            throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
+
+        // Update the block address
+        int rows = blockRepository.updateTertiaryAddress(source.getBlockId(), toAddress);
+        if (rows != 1)
+            throw new IllegalStateException("Failed to update tertiary block address");
+
+        System.out.println("DEBUG: " + blockName + " moved from " + fromAddress + " to " + toAddress);
+    }
 
 }
