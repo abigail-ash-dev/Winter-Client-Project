@@ -1,5 +1,6 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.dto.BlockDTO;
 import com.cardiff.comm.dto.MoveRequest;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.MainStreetSlot;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Controller for handling block-related web requests
@@ -86,27 +88,23 @@ public class BlockController {
     }
 
 
+
     @GetMapping("/mainstreet")
     public ModelAndView mainStreet() {
         ModelAndView mav = new ModelAndView("mainstreet-map");
 
         List<MainStreetSlot> streetMap = blockService.generateMainStreetMap();
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
-        //DEBUGGING CROSS STREET MOVEEMENT IN MAIN STREET
-        for (BlockModel block : mainBlocks) {
-            if (block instanceof NavigationBlockModel navBlock) {
-                System.out.println("NavBlock name: " + navBlock.getName());
-            } else if (block instanceof OrganisationBlockModel orgBlock) {
-                System.out.println("OrgBlock title: " + orgBlock.getTitle());
-            }
-        }
 
-
+        // Fetch all secondary streets (navigation blocks)
+        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null).stream()
+                .filter(b -> b instanceof NavigationBlockModel)
+                .map(b -> (NavigationBlockModel) b)
+                .collect(Collectors.toList());
 
         mav.addObject("streetMap", streetMap);
-        mav.addObject("mainBlocks", mainBlocks);  // <--- use "blocks" to match fragment parameter
-        mav.addObject("navigationId", null);  // MainStreet has no navigationId
-        mav.addObject("fromStreet", "MAIN");  // Pass the current street name
+        mav.addObject("mainBlocks", mainBlocks);
+        mav.addObject("secondaryStreets", secondaryStreets);
 
         return mav;
     }
@@ -121,10 +119,12 @@ public class BlockController {
     @ResponseBody
     public ResponseEntity<String> moveBlock(@RequestBody MoveRequest req) {
         try {
-            blockService.moveBlock(req.getFrom(), req.getTo());
+            // Call service with blockName for proper logging/debugging
+            blockService.moveBlock(req.getFrom(), req.getTo(), req.getBlockName());
 
-            // Use block display name instead of generic "Block"
-            String message = req.getBlockName() + " has been moved from address " + req.getFrom() + " to address " + req.getTo();
+            // Response message with block display name
+            String message = req.getBlockName() + " has been moved from address "
+                    + req.getFrom() + " to address " + req.getTo();
 
             return ResponseEntity.ok(message);
 
@@ -134,6 +134,7 @@ public class BlockController {
             return ResponseEntity.internalServerError().body("Unexpected error");
         }
     }
+
 
     /**
      * SECONDARY STREET PAGE DEALING FOR MOVING BLOCKS
@@ -158,8 +159,6 @@ public class BlockController {
     @PostMapping("/move-secondary-block")
     @ResponseBody
     public ResponseEntity<String> moveSecondaryBlock(@RequestBody MoveRequest req) {
-        System.out.println("DEBUG: moveSecondaryBlock called with navigationId = " + req.getNavigationId()
-                + ", from=" + req.getFrom() + ", to=" + req.getTo() + ", blockName=" + req.getBlockName());
         try {
             // Call service
             blockService.moveSecondaryBlock(req.getFrom(), req.getTo(), req.getNavigationId(), req.getBlockName());
@@ -297,6 +296,12 @@ public class BlockController {
         }
 
         return result;
+    }
+
+    @GetMapping("/secondary-streets")
+    @ResponseBody
+    public List<BlockDTO> secondaryStreets() {
+        return blockService.getAllSecondaryStreets();
     }
 
 

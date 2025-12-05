@@ -250,14 +250,6 @@ public class BlockRepository {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-
-            // DEBUG: show block info
-            System.out.printf("DEBUG: blockType=%s | name=%s | NR=%s%n",
-                    dto.getBlockType(),
-                    dto.getDisplayName(),
-                    dto.getNr() != null ? dto.getNr() : "N/A"
-            );
-
             return dto;
         }, navigationId);
     }
@@ -611,13 +603,13 @@ public class BlockRepository {
         return result.isEmpty() ? null : result.get(0);
     }
 
-    /*** Update NR position in map_blocks */
+    /*** Update NR position in map_blocks
     public int updateSecondaryAddress(Long blockId, int newAddress) {
         String padded = String.format("%02d", newAddress);
         String sql = "UPDATE map_blocks SET NR = ? WHERE block_id = ?";
         return jdbc.update(sql, padded, blockId);
     }
-
+     */
 
     /**
      * Check if a secondary address (NR) is already used for a navigation lane
@@ -675,6 +667,44 @@ public class BlockRepository {
         String sql = "SELECT COALESCE(MAX(NL), 0) FROM map_blocks WHERE current_navigation_id = ?";
         return jdbc.queryForObject(sql, Integer.class, navigationId);
     }
+    /** Get all secondary streets (no navigation filter) */
+    public List<BlockDTO> findAllSecondaryStreets() {
+        String sql = """
+        SELECT
+            b.block_id,
+            b.NS,
+            b.NR,
+            b.NL,
+            b.block_type,
+            n_target.name AS street_name
+        FROM map_blocks b
+        LEFT JOIN navigations n_target
+            ON b.target_navigation_id = n_target.navigation_id
+        WHERE b.NR IS NULL    -- secondary street, not a block
+          AND b.NL IS NULL    -- ensure not tertiary
+          AND b.block_type = 'Navigation'
+        ORDER BY b.NS
+    """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));  // should be null for secondary streets
+            dto.setNl(rs.getString("NL"));  // should be null
+            dto.setBlockType(rs.getString("block_type"));
+            dto.setLevel("SECONDARY");
+            dto.setDisplayName(rs.getString("street_name"));
+
+            return dto;
+        });
+    }
+
+    public int updateFullNavigation(long blockId, String ns, String nr, String nl, int position) {
+        String sql = "UPDATE map_blocks SET NS = ?, NR = ?, NL = ?, position = ?, updated_at = NOW() WHERE block_id = ?";
+        return jdbc.update(sql, ns, nr, nl, position, blockId);
+    }
+
 
 
 }

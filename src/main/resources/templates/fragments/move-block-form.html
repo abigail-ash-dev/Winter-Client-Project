@@ -1,8 +1,16 @@
 <div th:fragment="move-block-form(mainBlocks, navigationId, fromStreet)">
     <div class="move-block-form">
-        <input type="hidden" id="navigationId" th:value="${navigationId} ?: ''" />
+
+
         <input type="hidden" id="fromStreet" th:value="${fromStreet}" />
         <input type="hidden" id="fromAddress" value="" />
+        <input type="hidden" id="navigationId" value="" />
+
+
+        <input type="hidden" id="nav-main" th:value="${mainStreetId}">
+        <input type="hidden" id="nav-secondary" th:value="${secondaryStreetId}">
+        <input type="hidden" id="nav-tertiary" th:value="${tertiaryStreetId}">
+
 
         <label for="select-block">Select Block:</label>
         <select id="select-block" onchange="setFromAddress()">
@@ -17,11 +25,20 @@
         </select>
 
         <label for="select-street">Move to street:</label>
-        <select id="select-street" onchange="loadAvailableAddresses()">
+        <!-- Step 1: Street type -->
+        <select id="select-street" onchange="onStreetTypeChange()">
             <option value="">--Select Street--</option>
             <option value="MAIN">Main Street</option>
             <option value="SECONDARY">Secondary Street</option>
             <option value="TERTIARY">Tertiary Street</option>
+        </select>
+
+        <!-- Step 2: Secondary street dropdown, hidden initially -->
+        <select id="select-secondary-street" style="display:none;" onchange="loadAvailableAddresses()">
+            <option value="">--Select Secondary Street--</option>
+            <th:block th:each="nav : ${secondaryStreets}">
+                <option th:value="${nav.blockId}" th:text="${nav.name}"></option>
+            </th:block>
         </select>
 
         <label for="select-address">Available slot:</label>
