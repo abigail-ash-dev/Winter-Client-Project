@@ -143,7 +143,7 @@ public class BlockService {
         if (fromAddress == toAddress)
             throw new IllegalArgumentException("Source and target addresses are the same");
 
-        // --- FIND SOURCE BLOCK JUST LIKE SECONDARY ---
+        // --- FIND SOURCE BLOCK ---
         BlockDTO source = blockRepository.getBlockByMainAddress(fromAddress);
         if (source == null)
             throw new IllegalStateException("No block found at address: " + fromAddress);
@@ -159,11 +159,11 @@ public class BlockService {
         if (!(toAddress <= maxAddress || toAddress == allowedAfter))
             throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
 
-        // Prepare values for updateFullNavigation
+        // --- PREPARE VALUES FOR UPDATE ---
         String ns = String.format("%02d", toAddress); // NS = main address formatted
         String nr = null;                              // NR not used for Main
         String nl = null;                              // NL not used for Main
-        int position = toAddress;                      // Position = actual address number
+        String position = ns;                          // Position = NS (as string)
 
         // --- DEBUG BEFORE UPDATE ---
         System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
@@ -194,9 +194,10 @@ public class BlockService {
         System.out.println("Updated NS: " + ns);
         System.out.println("Updated NR: " + nr);
         System.out.println("Updated NL: " + nl);
-        System.out.println("Updated Position: " + position + " (ADDRESS = " + position + ")");
+        System.out.println("Updated Position: " + position + " (NS = " + ns + ")");
         System.out.println("================================");
     }
+
 
 
     /**==================== SECONDARY STREET BLOCKS======*/
@@ -260,10 +261,10 @@ public class BlockService {
             throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
 
         // Prepare values for updateFullNavigation
-        String ns = String.format("%02d", navigationId); // Secondary street id
+        String ns = source.getNs();  // Secondary street id
         String nr = String.format("%02d", toAddress);    // New secondary number
-        String nl = null;                                // Reset tertiary (NL) to 00
-        int position = Integer.parseInt(ns + nr);                         // Position = new address
+        String nl = null;                                // Reset tertiary (NL) to null
+        String position = ns + nr;                       // Position = new address
 
         // --- DEBUG BEFORE UPDATE ---
         System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
@@ -295,6 +296,7 @@ public class BlockService {
         System.out.println("Updated NR: " + nr);
         System.out.println("Updated NL: " + nl);
         System.out.println("Updated Position: " + position + " (NS+NR = " + ns + nr + ")");
+
 
         System.out.println("================================");
     }
@@ -368,10 +370,10 @@ public class BlockService {
             throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
 
         // Prepare navigation values
-        String ns = String.format("%02d", navigationId);                     // Same as secondary
-        String nr = String.format("%02d", Integer.parseInt(source.getNr())); // Ensure 2-digit NR
-        String nl = String.format("%02d", toAddress);                        // New tertiary
-        int position = Integer.parseInt(ns + nr + nl);                       // Combined position
+        String ns = source.getNs();                               // Keep NS the same
+        String nr = source.getNr();                               // Keep NR the same
+        String nl = String.format("%02d", toAddress);            // Update NL only
+        String position = ns + nr + nl;                          // Position = NS + NR + NL
 
         // --- DEBUG BEFORE UPDATE ---
         System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
@@ -383,6 +385,7 @@ public class BlockService {
         System.out.println("Previous Position: " + source.getAddress());
         System.out.println("===============================");
 
+        // Perform update
         int rows = blockRepository.updateFullNavigation(
                 source.getBlockId(),
                 ns,
@@ -404,6 +407,8 @@ public class BlockService {
         System.out.println("Updated Position: " + position + " (NS+NR+NL = " + ns + nr + nl + ")");
         System.out.println("================================");
     }
+
+
 
 
 

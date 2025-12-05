@@ -700,7 +700,7 @@ public class BlockRepository {
         });
     }
 
-    public int updateFullNavigation(long blockId, String ns, String nr, String nl, int position) {
+    public int updateFullNavigation(long blockId, String ns, String nr, String nl, String position) {
         String sql = "UPDATE map_blocks SET NS = ?, NR = ?, NL = ?, position = ?, updated_at = NOW() WHERE block_id = ?";
         return jdbc.update(sql, ns, nr, nl, position, blockId);
     }
