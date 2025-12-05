@@ -3,6 +3,7 @@ package com.cardiff.comm.controller;
 import com.cardiff.comm.dto.MoveRequest;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.MainStreetSlot;
+import com.cardiff.comm.model.NavigationBlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
 
 import com.cardiff.comm.service.BlockService;
@@ -15,7 +16,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controller for handling block-related web requests
@@ -80,16 +85,33 @@ public class BlockController {
         return mav;
     }
 
-    /**
-     * MainStreet page
-     */
+
     @GetMapping("/mainstreet")
     public ModelAndView mainStreet() {
         ModelAndView mav = new ModelAndView("mainstreet-map");
-        List<MainStreetSlot> map = blockService.generateMainStreetMap();
-        mav.addObject("streetMap", map);
+
+        List<MainStreetSlot> streetMap = blockService.generateMainStreetMap();
+        List<BlockModel> mainBlocks = blockService.getMainBlocks();
+        //DEBUGGING CROSS STREET MOVEEMENT IN MAIN STREET
+        for (BlockModel block : mainBlocks) {
+            if (block instanceof NavigationBlockModel navBlock) {
+                System.out.println("NavBlock name: " + navBlock.getName());
+            } else if (block instanceof OrganisationBlockModel orgBlock) {
+                System.out.println("OrgBlock title: " + orgBlock.getTitle());
+            }
+        }
+
+
+
+        mav.addObject("streetMap", streetMap);
+        mav.addObject("mainBlocks", mainBlocks);  // <--- use "blocks" to match fragment parameter
+        mav.addObject("navigationId", null);  // MainStreet has no navigationId
+        mav.addObject("fromStreet", "MAIN");  // Pass the current street name
+
         return mav;
     }
+
+
 
     /**
      * Endpoint to move a block via AJAX
@@ -208,6 +230,75 @@ public class BlockController {
             return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
         }
     }
+
+    @PostMapping("/move-block-cross-street")
+    public ResponseEntity<String> moveBlockCrossStreet(@RequestBody Map<String, Object> body) {
+        try {
+            Long blockId = Long.valueOf(body.get("blockId").toString());
+            String fromStreet = body.get("fromStreet").toString();
+            int fromAddress = Integer.parseInt(body.get("fromAddress").toString());
+            String toStreet = body.get("toStreet").toString();
+            int toAddress = Integer.parseInt(body.get("toAddress").toString());
+            Long navigationId = body.get("navigationId") != null
+                    ? Long.valueOf(body.get("navigationId").toString())
+                    : null;
+            String blockName = body.get("blockName").toString();
+
+            blockService.moveBlockToStreet(blockId, fromStreet, fromAddress, toStreet, toAddress, navigationId, blockName);
+
+            return ResponseEntity.ok("Block " + blockName + " moved to " + toStreet + " address " + toAddress);
+        } catch (Exception e) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/available-slots")
+    @ResponseBody
+    public List<Map<String, Object>> getAvailableSlots(@RequestParam String street,
+                                                       @RequestParam(required = false) Long navigationId) {
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        switch (street.toUpperCase()) {
+            case "MAIN":
+                blockService.generateMainStreetMap().forEach(slot -> {
+                    if (slot.isValidMove()) {
+                        Map<String, Object> s = new HashMap<>();
+                        s.put("address", slot.getAddress());
+                        result.add(s);
+                    }
+                });
+                break;
+
+            case "SECONDARY":
+                if (navigationId == null) throw new IllegalArgumentException("navigationId is required for Secondary Street");
+                blockService.generateSecondaryStreetMap(navigationId).forEach(slot -> {
+                    if (slot.isValidMove()) {
+                        Map<String, Object> s = new HashMap<>();
+                        s.put("address", slot.getAddress());
+                        result.add(s);
+                    }
+                });
+                break;
+
+            case "TERTIARY":
+                if (navigationId == null) throw new IllegalArgumentException("navigationId is required for Tertiary Street");
+                blockService.generateTertiaryStreetMap(navigationId).forEach(slot -> {
+                    if (slot.isValidMove()) {
+                        Map<String, Object> s = new HashMap<>();
+                        s.put("address", slot.getAddress());
+                        result.add(s);
+                    }
+                });
+                break;
+
+            default:
+                throw new IllegalArgumentException("Unknown street: " + street);
+        }
+
+        return result;
+    }
+
 
 }
 

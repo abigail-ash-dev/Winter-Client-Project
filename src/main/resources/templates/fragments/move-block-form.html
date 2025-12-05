@@ -1,0 +1,34 @@
+<div th:fragment="move-block-form(mainBlocks, navigationId, fromStreet)">
+    <div class="move-block-form">
+        <input type="hidden" id="navigationId" th:value="${navigationId} ?: ''" />
+        <input type="hidden" id="fromStreet" th:value="${fromStreet}" />
+        <input type="hidden" id="fromAddress" value="" />
+
+        <label for="select-block">Select Block:</label>
+        <select id="select-block" onchange="setFromAddress()">
+            <option value="">--Select Block--</option>
+
+            <option th:each="block, iterStat : ${mainBlocks}"
+                    th:if="${!iterStat.first}"
+                    th:value="${block.blockId != null ? block.blockId : block.title}"
+                    th:text="${block.displayName != null ? block.displayName : (block.name != null ? block.name : block.title)}">
+            </option>
+
+        </select>
+
+        <label for="select-street">Move to street:</label>
+        <select id="select-street" onchange="loadAvailableAddresses()">
+            <option value="">--Select Street--</option>
+            <option value="MAIN">Main Street</option>
+            <option value="SECONDARY">Secondary Street</option>
+            <option value="TERTIARY">Tertiary Street</option>
+        </select>
+
+        <label for="select-address">Available slot:</label>
+        <select id="select-address">
+            <option value="">--Select Address--</option>
+        </select>
+
+        <button type="button" onclick="moveBlockToStreet()">Move Block</button>
+    </div>
+</div>

@@ -15,6 +15,9 @@
     <p>Drag a block or select from the dropdown to move it to an available address.</p>
 
     <!-- Dropdown form -->
+    <div th:replace="~{fragments/move-block-form :: move-block-form(mainBlocks=${mainBlocks}, navigationId=${navigationId}, fromStreet='MAIN')}"></div>
+
+    <!--
     <div class="move-block-form">
         <label for="select-block">Select block to move:</label>
         <select id="select-block">
@@ -40,7 +43,7 @@
 
         <button type="button" onclick="moveBlock()">Move</button>
     </div>
-
+     -->
     <!-- Street grid -->
     <div class="street-wrapper">
         <div class="street-grid">
@@ -87,5 +90,6 @@
 
 <script th:src="@{/js/notification.js}"></script>
 <script th:src="@{/js/mainstreet.js}"></script>
+<script th:src="@{/js/moveBlockForm.js}"></script>
 </body>
 </html>

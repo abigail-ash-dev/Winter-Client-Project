@@ -306,4 +306,34 @@ public class BlockService {
         System.out.println("DEBUG: " + blockName + " moved from " + fromAddress + " to " + toAddress);
     }
 
+    /**===========MOVE BLOCKS ACROSS STREET =======*/
+    @Transactional
+    public void moveBlockToStreet(Long blockId, String fromStreet, int fromAddress,
+                                  String toStreet, int toAddress, Long navigationId, String blockName) {
+
+        switch (toStreet.toUpperCase()) {
+            case "MAIN":
+                // For Main Street, no navigationId is needed
+                moveBlock(fromAddress, toAddress);
+                break;
+
+            case "SECONDARY":
+                if (navigationId == null)
+                    throw new IllegalArgumentException("navigationId is required for Secondary Street");
+                moveSecondaryBlock(fromAddress, toAddress, navigationId, blockName);
+                break;
+
+            case "TERTIARY":
+                if (navigationId == null)
+                    throw new IllegalArgumentException("navigationId is required for Tertiary Street");
+                moveTertiaryBlock(fromAddress, toAddress, navigationId, blockName);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Unknown target street: " + toStreet);
+        }
+    }
+
+
+
 }
