@@ -1,16 +1,15 @@
 package com.cardiff.comm.controller;
 
 import com.cardiff.comm.dto.SignInDTO;
+import com.cardiff.comm.model.UserModel;
 import com.cardiff.comm.repository.LoginRepository;
 import com.cardiff.comm.service.BlockService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.ui.Model;
 
@@ -43,24 +42,36 @@ public class LoginController {
      */
 
     @PostMapping("/AccessCodeSubmission")
-    public ModelAndView AccessCodeSubmission(@Valid @ModelAttribute ("residentsignin") SignInDTO residentsignin, BindingResult bindingResult, Model model) {
-        String Accesscode = residentsignin.access_code;
+    public ModelAndView AccessCodeSubmission(
+            @Valid @ModelAttribute("residentsignin") SignInDTO residentsignin,
+            BindingResult bindingResult,
+            Model model,
+            HttpSession session
+    ) {
+
         if (bindingResult.hasErrors()) {
             ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
             System.out.println(" Validation Errors Occurred");
             return mav;
         }
-        if (!loginRepository.checkAccessCode(Accesscode)) {
-            ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
+
+        String accessCode = residentsignin.access_code;
+        UserModel user = loginRepository.findByAccessCode(accessCode);
+
+        if (user == null) {
             System.out.println("Invalid Access Code");
+            ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
             mav.addObject("residentsignin", new SignInDTO());
+            mav.addObject("error", "Invalid access code");
             return mav;
         }
-        else {
-            return new ModelAndView("redirect:/main");
-        }
 
+        session.setAttribute("userId", user.getUserId());
+        session.setAttribute("accessCode", user.getAccessCode());
+        session.setAttribute("role", user.getRole());
+
+        System.out.println("User logged in with role = " + user.getRole());
+
+        return new ModelAndView("redirect:/main");
     }
-
-
 }

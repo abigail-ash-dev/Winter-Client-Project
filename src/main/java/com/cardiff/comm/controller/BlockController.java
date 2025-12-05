@@ -4,6 +4,7 @@ import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
 
 import com.cardiff.comm.service.BlockService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -28,13 +29,16 @@ public class BlockController {
     /**
      * Main page - Displays Main Street
      * GET /main
+     * @param session HttpSession for role attribution
      * @return ModelAndView containing main blocks and view name
      */
     @GetMapping("/main")
-    public ModelAndView home() {
+    public ModelAndView home(HttpSession session) {
         ModelAndView mav = new ModelAndView("mainStreet");
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
         mav.addObject("mainBlocks", mainBlocks);
+        String role = (String) session.getAttribute("role");
+        mav.addObject("role", role);
         return mav;
     }
 

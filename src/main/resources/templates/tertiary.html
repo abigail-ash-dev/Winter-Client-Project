@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/BlockStyle.css">
     <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
     <link rel="stylesheet" href="/css/PaginationStyle.css">
+    <link th:if="${role == 'USER'}" th:replace="fragments/header-user :: head">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>

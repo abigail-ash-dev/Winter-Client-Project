@@ -16,10 +16,11 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- User Table
 CREATE TABLE IF NOT EXISTS users(
     user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    access_code VARCHAR(20) COMMENT 'User access code'
+    access_code VARCHAR(20) UNIQUE NOT NULL COMMENT 'User access code',
+    role VARCHAR(20) -- Added role for security reasons
 ) ENGINE=InnoDB;
 
--- Organiser Table
+-- Organiser Table (might not be needed)
 CREATE TABLE IF NOT EXISTS organisers(
     organiser_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     access_code VARCHAR(20) COMMENT 'Organiser access code',
