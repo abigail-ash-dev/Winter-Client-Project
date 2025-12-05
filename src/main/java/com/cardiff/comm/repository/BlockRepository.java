@@ -348,13 +348,28 @@ public class BlockRepository {
                             b.block_id,
                             b.position AS address,
                             b.NS, b.NR, b.NL, b.block_type, b.target_navigation_id,
-                            NULL AS main_category,
+                            CASE
+                                WHEN n_target.name IS NOT NULL THEN n_target.name
+                                WHEN o.name IS NOT NULL THEN o.name
+                                WHEN b.block_type = 'Label' THEN n_current.name
+                                ELSE 'Unnamed Block'
+                            END AS main_category,
                             n_target.name AS sub_category,
                             'TERTIARY' AS level,
                             pc.main_text_title AS title,
-                            o.description,
+                            CASE
+                                WHEN b.block_type = 'Label' THEN n_current.description
+                                WHEN b.block_type = 'Navigation' THEN n_target.description
+                                WHEN b.block_type = 'Organisation' THEN o.description
+                                ELSE NULL
+                            END AS description,
                             pi.info_text,
-                            pc.svg_data,
+                            CASE
+                                WHEN b.block_type = 'Label' THEN n_current.svg_data
+                                WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                                WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                                ELSE NULL
+                            END AS svg_data,
                             (
                                 SELECT JSON_ARRAYAGG(
                                        JSON_OBJECT(
@@ -377,6 +392,8 @@ public class BlockRepository {
                                     WHERE pp.organisation_id = o.organisation_id
                             ) AS promos
                         FROM map_blocks b
+                        LEFT JOIN navigations n_current
+                            ON b.current_navigation_id = n_current.navigation_id
                         LEFT JOIN navigations n_target
                             ON b.target_navigation_id = n_target.navigation_id
                         LEFT JOIN organisations o
@@ -420,7 +437,7 @@ public class BlockRepository {
                     }
                     //Setting displayName based on block type within Tertiary
                     if ("Label".equals(dto.getBlockType())) {
-                        dto.setDisplayName(dto.getDisplayName() != null ? dto.getTitle() : "Lane");
+                        dto.setDisplayName(dto.getMainCategory());
                     }else if ("Navigation".equals(dto.getBlockType())) {
                         dto.setDisplayName(dto.getSubCategory() != null ? dto.getSubCategory() : "Back to Secondary");
                     } else if ("Organisation".equals(dto.getBlockType())) {

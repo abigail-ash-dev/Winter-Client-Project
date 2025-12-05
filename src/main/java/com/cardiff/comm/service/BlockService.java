@@ -118,7 +118,7 @@ public class                                                BlockService {
                 // Create NavigationBlockModel for NR=00
                 NavigationBlockModel backBlock = new NavigationBlockModel();
                 backBlock.setBlockId(dto.getBlockId());
-                backBlock.setBlockType("Navigation");
+                backBlock.setBlockType("Label");
                 backBlock.setLevel("TERTIARY");
 
                 // Set name explicitly: show subCategory
@@ -127,6 +127,7 @@ public class                                                BlockService {
 
                 // targetNavigationId null → getNavigationUrl() returns "/"
                 backBlock.setTargetNavigationId(null);
+                backBlock.setDescription(dto.getDescription());
 
                 backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
                 backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());
