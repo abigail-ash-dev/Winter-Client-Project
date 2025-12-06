@@ -26,6 +26,7 @@ WHERE 1 = 1;
 DELETE
 FROM organisers
 WHERE 1 = 1;
+DELETE
 FROM customer_login 
 WHERE 1=1;
 
