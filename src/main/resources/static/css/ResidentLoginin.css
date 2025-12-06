@@ -44,3 +44,27 @@
 #login_submit_button:hover{
     box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
 }
+.Login_inButtons {
+    font-size:20px;
+    font-family:"Comic Sans MS";
+    width:150px;
+    height:200px;
+    border-width:20px;
+    color:#ffffff;
+    border-color:#d83526;
+    font-weight:bold;
+    border-top-left-radius:20px;
+    border-top-right-radius:20px;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+    background:linear-gradient(#fe1a00, #ce0100);
+    align-items: end;
+    padding: 20px;
+    position: relative;
+    top: 30px;
+}
+
+.Login_inButtons:hover {
+    background: linear-gradient(#ce0100, #fe1a00);
+    box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
+}

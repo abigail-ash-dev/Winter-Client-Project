@@ -24,6 +24,4 @@ public class LoginRepository {
             return false;
         }
     }
-
-
 }

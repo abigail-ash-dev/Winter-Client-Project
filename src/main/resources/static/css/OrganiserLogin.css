@@ -1,0 +1,72 @@
+#organiserLogInHeader{
+    text-align: center;
+    font-family: "Copperplate Gothic Bold";
+    padding-top: 120px;
+    padding-bottom: 50px;
+    font-size: 50px;
+}
+#organiserLoginForm{
+    display: block;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    padding: 25px;
+    width: 100%;
+    border-radius: 10px;
+    background: green;
+}
+#organiser_access_code{
+    width: 25%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 2px solid black;
+    border-radius: 8px;
+    text-align: center;
+}
+.show_organiser_code{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font-family: "Copperplate Gothic Bold";
+}
+#login_submit_button{
+    background-color: purple;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 18px;
+    font-family: "Courier New", Courier, monospace;
+    color: white;
+    padding: 20px;
+    margin-left: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+#login_submit_button:hover{
+    box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
+}
+.Login_inButtons {
+    font-size:20px;
+    font-family:"Comic Sans MS";
+    width:150px;
+    height:200px;
+    border-width:20px;
+    color:#ffffff;
+    border-color:#d83526;
+    font-weight:bold;
+    border-top-left-radius:20px;
+    border-top-right-radius:20px;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+    background:linear-gradient(#fe1a00, #ce0100);
+    align-items: end;
+    padding: 20px;
+    position: relative;
+    top: 30px;
+}
+
+.Login_inButtons:hover {
+    background: linear-gradient(#ce0100, #fe1a00);
+    box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
+}

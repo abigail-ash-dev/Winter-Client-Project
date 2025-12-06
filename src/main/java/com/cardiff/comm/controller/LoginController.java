@@ -3,10 +3,10 @@ package com.cardiff.comm.controller;
 import com.cardiff.comm.dto.SignInDTO;
 import com.cardiff.comm.repository.LoginRepository;
 import com.cardiff.comm.service.BlockService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +29,7 @@ public class LoginController {
 
     @GetMapping("/")
     public ModelAndView residentLogin(){
-        ModelAndView mav = new ModelAndView("residentsignin");
+        ModelAndView mav = new ModelAndView("userLogin");
         mav.addObject("residentsignin", new SignInDTO());
         return mav;
     }
@@ -43,15 +43,15 @@ public class LoginController {
      */
 
     @PostMapping("/AccessCodeSubmission")
-    public ModelAndView AccessCodeSubmission(@Valid @ModelAttribute ("residentsignin") SignInDTO residentsignin, BindingResult bindingResult, Model model) {
+    public ModelAndView AccessCodeSubmission(@Validated(SignInDTO.ResidentValidation.class) @ModelAttribute ("residentsignin") SignInDTO residentsignin, BindingResult bindingResult, Model model) {
         String Accesscode = residentsignin.access_code;
         if (bindingResult.hasErrors()) {
-            ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
+            ModelAndView mav = new ModelAndView("userLogin", model.asMap());
             System.out.println(" Validation Errors Occurred");
             return mav;
         }
         if (!loginRepository.checkAccessCode(Accesscode)) {
-            ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
+            ModelAndView mav = new ModelAndView("userLogin", model.asMap());
             System.out.println("Invalid Access Code");
             mav.addObject("residentsignin", new SignInDTO());
             return mav;
@@ -60,6 +60,12 @@ public class LoginController {
             return new ModelAndView("redirect:/main");
         }
 
+    }
+    @GetMapping("/organiser_login")
+    public ModelAndView organiserLogin(){
+        ModelAndView mav = new ModelAndView("organiserLogin");
+        mav.addObject("organiserlogin", new SignInDTO());
+        return mav;
     }
 
 
