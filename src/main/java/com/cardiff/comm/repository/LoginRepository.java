@@ -12,6 +12,14 @@ public class LoginRepository {
     @Autowired
     private JdbcTemplate jdbc;
 
+    /**
+     * method getRoleByAccessCode
+     *
+     * Uses the access code to determine the role of the current user.
+     *
+     * @param accessCode Code used by users to enter the webpage
+     * @return The role of the user
+     */
     public String getRoleByAccessCode(String accessCode) {
         String sql = "SELECT role FROM users WHERE access_code = ?";
         try {
@@ -37,6 +45,14 @@ public class LoginRepository {
     }
 
 
+    /**
+     * method findByAccessCode
+     *
+     * Uses the access code to find all the attributes of a user
+     *
+     * @param accessCode Code used by users to enter the webpage
+     * @return The user information
+     */
     public UserModel findByAccessCode(String accessCode) {
         String sql = """
         SELECT user_id, access_code, role 

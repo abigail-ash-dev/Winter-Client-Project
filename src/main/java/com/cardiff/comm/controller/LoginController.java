@@ -38,6 +38,7 @@ public class LoginController {
      * @param residentsignin Form data bound to the residentSignIn Object (in DTO's)
      * @param bindingResult Contain the validation results of the form
      * @param model Passing the model to view the residentsSignIn page (if there is a problem)
+     * @param session Used to set the User Role during the session
      * @return redirects the user to the Main Street or back to the  Resident Sign-In page (with errors associated)
      */
 
