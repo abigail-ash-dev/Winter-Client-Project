@@ -21,14 +21,14 @@ DELETE
 FROM navigations
 WHERE 1 = 1;
 DELETE
-FROM customer_login
-WHERE 1=1;
-DELETE
 FROM users
 WHERE 1 = 1;
 DELETE
 FROM organisers
 WHERE 1 = 1;
+DELETE
+FROM customer_login
+WHERE 1=1;
 
 ALTER TABLE navigations AUTO_INCREMENT = 1;
 ALTER TABLE organisations AUTO_INCREMENT = 1;
@@ -37,9 +37,9 @@ ALTER TABLE panel_content AUTO_INCREMENT = 1;
 ALTER TABLE panel_link AUTO_INCREMENT = 1;
 ALTER TABLE panel_info AUTO_INCREMENT = 1;
 ALTER TABLE panel_promos AUTO_INCREMENT = 1;
-ALTER TABLE customer_login AUTO_INCREMENT = 1;
 ALTER TABLE users AUTO_INCREMENT = 1;
 ALTER TABLE organisers AUTO_INCREMENT = 1;
+ALTER TABLE customer_login AUTO_INCREMENT = 1;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -1286,7 +1286,8 @@ VALUES (@org_id, '"Tea Time Tuesday": Traditional afternoon tea for 2 at £25.',
 
 insert into customer_login (access_code) values ('CaRdiff*r0ck25$') ;
 
-INSERT INTO users (access_code, role) VALUES
-        ('CaRdiff*r0ck25$', 'USER'),
-        ('Org12345', 'ORGANISER'),
-        ('Admin12345', 'ADMIN');
+INSERT INTO users (username, access_code, role)
+VALUES
+    (null,'CaRdiff*r0ck25$', 'RESIDENT'),
+    ("Org1",'Org12345', 'ORGANISER'),
+    ("Admin1",'Admin12345', 'ADMIN');
