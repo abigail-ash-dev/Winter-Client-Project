@@ -827,3 +827,9 @@ INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
 VALUES
     (@org_id, '"Tea Time Tuesday": Traditional afternoon tea for 2 at £25.', 'weekly'),
     (@org_id, '"Vintage Vibes": Free scone with any pot of tea 2-4 PM.', 'daily');
+
+INSERT INTO users (username, access_code, role)
+VALUES
+    (null,'CaRdiff*r0ck25$', 'USER'),
+    ("Org1",'Org12345', 'ORGANISER'),
+    ("Admin1",'Admin12345', 'ADMIN');
