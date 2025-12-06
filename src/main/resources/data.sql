@@ -1288,6 +1288,6 @@ insert into customer_login (access_code) values ('CaRdiff*r0ck25$') ;
 
 INSERT INTO users (username, access_code, role)
 VALUES
-    (null,'CaRdiff*r0ck25$', 'USER'),
+    (null,'CaRdiff*r0ck25$', 'RESIDENT'),
     ("Org1",'Org12345', 'ORGANISER'),
     ("Admin1",'Admin12345', 'ADMIN');
