@@ -74,7 +74,7 @@
     </style>
 
     <!--  If the session role is "Resident" show the header  -->
-    <header class="site-header" th:if="${session.role == 'USER'}">
+    <header class="site-header" th:if="${session.role == 'RESIDENT'}">
 
         <!--  Logo  -->
         <a th:href="@{/main}" class="header_logo">
