@@ -1,3 +1,10 @@
+/**
+ * Login Repository Testing
+ * This class tests the LoginRepository using JUnit 5 and Mockito.
+ * It verifies the repository's interaction with the database by mocking the JdbcTemplate,
+ * ensuring that data retrieval (roles, user details) and exception handling
+ * (e.g., when a user is not found) work as expected without requiring a real database connection.
+ */
 package com.cardiff.comm;
 
 import com.cardiff.comm.model.UserModel;
