@@ -341,6 +341,59 @@ public class BlockRepository {
         }, blockId);
     }
 
+    /**
+     * Find All Organisation
+     *
+     * Finds all organisations in the database and returns selected information in ascending order based on the Block ID.
+     * The data selected are: ID, Name, Description, Address, Street Name, Position(NS, NR,NL).
+     * Combines data from: panel_info, map_blocks and navigations.
+     *
+     * @return Selected Organisation Information sorted in ascending order based on the block ID
+     */
+    public List<BlockDTO> findAllOrganisations(){
+        String sql = """
+           SELECT 
+               o.organisation_id,
+               o.name,
+               o.description,
+               pi.info_text AS address,
+               n.name AS street_name,
+               b.position AS full_code
+           FROM organisations o
+           LEFT JOIN panel_info pi
+                ON o.organisation_id = pi.organisation_id
+           LEFT JOIN map_blocks b
+                ON o.organisation_id = b.organisation_id
+           LEFT JOIN navigations n
+                ON b.current_navigation_id = n.navigation_id
+           ORDER BY o.organisation_id ASC
+        """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            return BlockDTO.builder()
+                    .blockId(rs.getLong("organisation_id"))
+                    .title(rs.getString("name"))
+                    .description(rs.getString("description"))
+                    .infoText(rs.getString("address"))
+                    .mainCategory(rs.getString("street_name"))
+                    .address(rs.getString("full_code"))
+                    .build();
+        });
+    }
+
+    /**
+     * Delete Organisation By ID
+     *
+     * Gets an ID as argument and uses it to find the organisation to be deleted. Then deletes it from the database and updates the database.
+     * In our case, the delete is not permanent since the session gets refreshed. When it is not refreshed the delete is permanent
+     *
+     * @param organisationId Organisation ID of the Organisation that will be deleted
+     */
+    public void deleteOrganisationById(Long organisationId) {
+        String sql = "DELETE FROM organisations WHERE organisation_id = ?";
+        jdbc.update(sql, organisationId);
+    }
+
     public List<BlockDTO> findTertiaryLaneBlocksByNavigationId(Long navigationId) {
         String sql = """
                 
