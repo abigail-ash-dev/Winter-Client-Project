@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS navigations;
 DROP TABLE IF EXISTS organisations;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS organisers;
+DROP TABLE IF EXISTS customer_login;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -32,6 +33,7 @@ CREATE TABLE IF NOT EXISTS navigations (
     navigation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL COMMENT 'Street name (e.g., Food & Drinks, Wellness)',
     description TEXT COMMENT 'Street description',
+    svg_data TEXT COMMENT 'SVG data',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB;
@@ -39,6 +41,7 @@ CREATE TABLE IF NOT EXISTS navigations (
 -- Organisations Table
 CREATE TABLE IF NOT EXISTS organisations (
     organisation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    business_id VARCHAR(50) UNIQUE COMMENT 'Business ID/business block ID',
     name VARCHAR(100) NOT NULL COMMENT 'Organisation name',
     description TEXT COMMENT 'Organisation description',
     organisation_organiser_id BIGINT,
@@ -88,7 +91,7 @@ CREATE TABLE IF NOT EXISTS panel_link (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (organisation_id) REFERENCES organisations(organisation_id) ON DELETE CASCADE,
     INDEX idx_organisation (organisation_id)
-    ) ENGINE=InnoDB;
+) ENGINE=InnoDB;
 
 -- Panel Info Table
 CREATE TABLE IF NOT EXISTS panel_info (
@@ -111,4 +114,9 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (organisation_id) REFERENCES organisations(organisation_id) ON DELETE CASCADE,
     INDEX idx_organisation (organisation_id)
+) ENGINE=InnoDB;
+
+--Resident LoginIn Table
+Create Table if not exists customer_login(
+    access_code varchar(30) comment 'The Access Code is CaRdiff*r0ck25$'
 ) ENGINE=InnoDB;

@@ -1,6 +1,15 @@
 .block {
     text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
     cursor: pointer;
+    width: 240px;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .block svg {
@@ -19,4 +28,63 @@
 
 .first-block {
     cursor: default;
+}
+/*.special-block svg circle {*/
+/*    fill: #4CAF50;        !* green background *!*/
+/*    stroke: #2e7d32;      !* dark green border *!*/
+/*    stroke-width: 4;*/
+/*}*/
+
+/*.special-block svg path {*/
+/*    fill: white;          !* the white symbol inside the circle *!*/
+/*}*/
+
+/*.special-block svg text {*/
+/*    fill: white;*/
+/*    font-size: 16px;*/
+/*    font-weight: bold;*/
+/*}*/
+
+.special-block .block-name {
+    margin-top: 10px;
+    font-weight: bold;
+    text-align: center;
+    color: #2e7d32;       /* dark green text */
+}
+.info-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 380px;
+    height: 100%;
+    background: #fff;
+    padding: 120px 20px 20px 20px;
+    box-shadow: -3px 0 10px rgba(0,0,0,0.3);
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
+
+#close-panel {
+    float: right;
+    font-size: 18px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+.info-panel h2{
+    text-align: center;
+    border-bottom: 5px solid black;
+    text-decoration: black;
+    padding: 10px;
+    font-weight: bold;
+}
+.info-panel p{
+    padding: 10px;
+}
+.info-panel div{
+    padding: 10px;
 }
