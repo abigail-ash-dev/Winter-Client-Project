@@ -19,7 +19,7 @@
 <a href="/admin_login" class="Login_inButtons">Local Admin Login</a>
 <!-- Resident Sign Up Form -->
 <h2 id="residentLogInHeader"> Resident Sign In</h2>
-<form action="/AccessCodeSubmission" method="post" th:object="${residentsignin}" onsubmit="return validate()" id="residentSignInForm">
+<form action="/UserAccessCodeSubmission" method="post" th:object="${residentsignin}" id="residentSignInForm" onsubmit="return validate()">
     <label name="Access_code">
     <input type="password"  id="resident_access_code" placeholder="Enter your Local Access Code" required="required" th:field="*{access_code} " maxlength="20"/>
         <div th:errors="*{access_code}" th:if="${#fields.hasErrors('access_code')}">Access Code Error</div>
@@ -34,11 +34,12 @@
 </form>
 </body>
 <script>
-    // Client-side validations for the  Organiser Access Code
+    // Client-side validations for the Access Code
     function validate(){
         var pass = true;
         var confirmedcode = "CaRdiff*r0ck25$"
         var accesscode = document.getElementById("resident_access_code").value
+
         if (confirmedcode == accesscode){
             return true;
         }

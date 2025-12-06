@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users(
     user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) COMMENT 'Organiser Username',
     access_code VARCHAR(20) COMMENT 'User access code',
-    role VARCHAR(20)
+    role VARCHAR(20) -- Added role for security reasons
 ) ENGINE=InnoDB;
 
 -- Organiser Table
@@ -120,11 +120,3 @@ CREATE TABLE IF NOT EXISTS panel_promos (
 Create Table if not exists customer_login(
     access_code varchar(20) comment 'The Access Code is CaRdiff*r0ck25$'
 ) ENGINE=InnoDB;
-
--- User Table
-CREATE TABLE IF NOT EXISTS users(
-    user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    access_code VARCHAR(20) UNIQUE NOT NULL COMMENT 'User access code',
-    username VARCHAR(100) COMMENT 'Users Username',
-    role VARCHAR(20) -- Added role for security reasons
-    ) ENGINE=InnoDB;

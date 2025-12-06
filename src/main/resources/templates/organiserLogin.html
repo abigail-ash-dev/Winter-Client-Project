@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Resident Sign In</title>
+    <title>Organiser Login</title>
     <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
-    <link rel="stylesheet" href="/css/organiserLogin.css">
+    <link rel="stylesheet" href="/css/OrganiserLogin.css">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
@@ -19,9 +19,13 @@
 <a href="/admin_login" class="Login_inButtons">Local Admin Login</a>
 <!-- Organiser Login Form -->
 <h2 id="organiserLogInHeader"> Organiser Login</h2>
-<form action="/OrganiserCodeSubmission" method="post" th:object="${organiserlogin}" onsubmit="return validate()" id="organiserLoginForm">
+<form action="/OrganiserCodeSubmission" method="post" th:object="${organiserlogin}" id="organiserLoginForm">
+    <label name="OrganiserUserName">
+        <input type="text"  class="organiser_input-fields" placeholder="Enter your Organiser Username" required="required" th:field="*{organiser_username} " maxlength="100"/>
+        <div th:errors="*{organiser_username}" th:if="${#fields.hasErrors('organiser_username')}">Username Error</div>
+    </label><br>
     <label name="Access_code">
-        <input type="password"  id="organiser_access_code" placeholder="Enter your Organiser Access Code" required="required" th:field="*{organiser_access_code} " maxlength="20"/>
+        <input type="password"  class="organiser_input-fields" placeholder="Enter your Organiser Access Code" required="required" th:field="*{organiser_access_code} " maxlength="20"/>
         <div th:errors="*{organiser_access_code}" th:if="${#fields.hasErrors('organiser_access_code')}">Access Code Error</div>
     </label><br>
     <!-- Button for showing the Access Code -->
@@ -30,13 +34,11 @@
         <label>Show Access Code</label>
     </div>
     <br>
-    <button type="submit" id="login_submit_button">Submit</button>
+    <button type="submit" id="login_submit_button">Log in</button>
 </form>
 </body>
 <script>
-    // Client-side validations for the Access Code
-    function validate(){
-        var pass = true;
+
     //Function to show the Access Code to the user by changing it from a password to a text type when clicking
     // the check-box (and vice-vera)
     function showFunction(){

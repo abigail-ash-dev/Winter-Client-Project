@@ -12,13 +12,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SignInDTO {
-
-    public interface ResidentValidation{}
-    public interface OrganisationValidation{}
-
-    @NotBlank(message = "Access Code is required", groups = ResidentValidation.class)
+public class UserSignInDTO {
+    @NotBlank(message = "Access Code is required")
     public String access_code;
-    @NotBlank(message = "Organiser Code is required")
-    public String organiser_access_code;
+
 }
