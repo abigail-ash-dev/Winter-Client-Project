@@ -13,17 +13,27 @@ public class LoginRepository {
     /* Validates the enter Access code (by the user) exists in the customer_login table
         Returns True if I found an entry and otherwise false if not
      */
-    public Boolean checkAccessCode(String enteredAccessCode){
+    public Boolean checkUserAccessCode(String enteredAccessCode, String role){
         String sql = """
-                Select COUNT(*) access_code From customer_login where access_code = ?;
+                Select COUNT(*) From users where access_code = ? and role = ?;
         """;
-        try {
-            Integer Check = jdbc.queryForObject(sql, Integer.class, enteredAccessCode);
-            return Check != null && Check > 0;
+        {
+            Integer Check = jdbc.queryForObject(sql, Integer.class, enteredAccessCode, role);
+            return Check > 0;
+        }
+    }
+
+    public Boolean checkOrgAcessCode(String enteredUsername,String enteredAccessCode, String role){
+        String sql = """
+                Select COUNT(*) From users where username =? and access_code = ? and role = ?;
+        """;
+        try{
+            Integer Check = jdbc.queryForObject(sql, Integer.class,enteredUsername, enteredAccessCode, role);
+            return Check !=null && Check>0;
+
         } catch (EmptyResultDataAccessException e) {
             return false;
         }
     }
-
 
 }
