@@ -137,7 +137,7 @@ public class BlockController {
 
 
     /**
-     * SECONDARY STREET PAGE DEALING FOR MOVING BLOCKS
+     * SECONDARY STREET PAGE DEALING WITH MOVING BLOCKS
      */
     @GetMapping("/secondarystreet")
     public ModelAndView secondaryStreet(@RequestParam(value = "navigationId", required = false) Long navigationId) {
@@ -146,14 +146,23 @@ public class BlockController {
         // Use provided navigationId or fallback to default
         Long navId = (navigationId != null) ? navigationId : 1L;
 
-        // Use service method to generate MainStreetSlot objects with BlockDTO inside
-        List<MainStreetSlot> streetMap = blockService.generateSecondaryStreetMap(navId);
+        // Generate secondary street slots with block info
+        List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(navId);
 
-        mav.addObject("secondaryBlocks", streetMap);
+        // Fetch all secondary streets (for the dropdown in the fragment)
+        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null).stream()
+                .filter(b -> b instanceof NavigationBlockModel)
+                .map(b -> (NavigationBlockModel) b)
+                .collect(Collectors.toList());
+
+        // Add attributes for Thymeleaf fragment
+        mav.addObject("secondaryBlocks", secondaryBlocks);
+        mav.addObject("secondaryStreets", secondaryStreets);
         mav.addObject("navigationId", navId);
 
         return mav;
     }
+
 
     /** Dealing with moving secondary blocks */
     @PostMapping("/move-secondary-block")
@@ -302,6 +311,29 @@ public class BlockController {
     @ResponseBody
     public List<BlockDTO> secondaryStreets() {
         return blockService.getAllSecondaryStreets();
+    }
+
+    /**=======================MAIN MOVEBLOCK======================*****/
+    @GetMapping("/move-blocks")
+    public ModelAndView moveBlocksPage() {
+        ModelAndView mav = new ModelAndView("moveBlocks");
+
+        // Add objects for Thymeleaf to use
+        List<BlockModel> mainBlocks = blockService.getMainBlocks();
+        List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(1L);
+        List<MainStreetSlot> tertiaryBlocks = blockService.generateTertiaryStreetMap(1L);
+        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null)
+                .stream()
+                .filter(b -> b instanceof NavigationBlockModel)
+                .map(b -> (NavigationBlockModel) b)
+                .collect(Collectors.toList());
+
+        mav.addObject("mainBlocks", mainBlocks);
+        mav.addObject("secondaryBlocks", secondaryBlocks);
+        mav.addObject("tertiaryBlocks", tertiaryBlocks);
+        mav.addObject("secondaryStreets", secondaryStreets);
+
+        return mav;
     }
 
 

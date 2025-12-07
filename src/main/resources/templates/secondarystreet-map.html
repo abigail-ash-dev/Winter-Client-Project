@@ -17,36 +17,38 @@
     <h1>Secondary Street — Move Blocks</h1>
     <p>Drag a block or select from the dropdown to move it to an available address.</p>
 
-    <!-- Dropdown move -->
-    <!--<div th:replace="fragments/move-block-form :: move-block-form(
-    ${secondaryBlocks}, ${navigationId}, 'SECONDARY')"></div>-->
-
-
-        <div class="move-block-form">
-            <label>Select block:</label>
-            <select id="select-block">
-                <option value="" disabled selected>Select a block</option>
-                !-- iterate over secondaryBlocks --
-            <option th:each="slot : ${secondaryBlocks}"
-                    th:if="${slot.block != null}"
-                    th:value="${slot.block.nr}"
-                    th:text="${slot.block.displayName}">
-            </option>
-        </select>
-
-        <label>Select destination address:</label>
-        <select id="select-address">
-            <option value="" disabled selected>Select a destination</option>
-            <option th:each="slot : ${secondaryBlocks}"
-                    th:if="${slot.validMove}"
-                    th:value="${slot.address}"
-                    th:text="${slot.address}">
-            </option>
-        </select>
-
-        <button type="button" onclick="moveSecondaryBlock()">Move</button>
+    <!-- Dropdown move
+    <div th:replace="fragments/move-block-form :: move-block-form(
+    ${secondaryBlocks}, ${navigationId}, 'SECONDARY')">
     </div>
+-->
 
+    <!--
+            <div class="move-block-form">
+                <label>Select block:</label>
+                <select id="select-block">
+                    <option value="" disabled selected>Select a block</option>
+                    !-- iterate over secondaryBlocks --
+                <option th:each="slot : ${secondaryBlocks}"
+                        th:if="${slot.block != null}"
+                        th:value="${slot.block.nr}"
+                        th:text="${slot.block.displayName}">
+                </option>
+            </select>
+
+            <label>Select destination address:</label>
+            <select id="select-address">
+                <option value="" disabled selected>Select a destination</option>
+                <option th:each="slot : ${secondaryBlocks}"
+                        th:if="${slot.validMove}"
+                        th:value="${slot.address}"
+                        th:text="${slot.address}">
+                </option>
+            </select>
+
+            <button type="button" onclick="moveSecondaryBlock()">Move</button>
+        </div>
+    -->
     <!-- Street Grid -->
     <div class="street-wrapper">
         <div class="street-grid">
