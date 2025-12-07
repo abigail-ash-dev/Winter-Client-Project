@@ -31,7 +31,7 @@ public class LoginController {
 
     @GetMapping("/")
     public ModelAndView residentLogin(){
-        ModelAndView mav = new ModelAndView("userLogin");
+        ModelAndView mav = new ModelAndView("residentsignin");
         mav.addObject("residentsignin", new UserSignInDTO());
         return mav;
     }
@@ -49,13 +49,13 @@ public class LoginController {
         String Accesscode = residentsignin.access_code;
         String Role  = "USER";
         if (bindingResult.hasErrors()) {
-            ModelAndView mav = new ModelAndView("userLogin", model.asMap());
+            ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
             System.out.println(" Validation Errors Occurred");
             return mav;
         }
         if (!loginRepository.checkUserAccessCode(Accesscode, Role)) {
             bindingResult.rejectValue("access_code", "", "Invalid Access Code");
-            ModelAndView mav = new ModelAndView("userLogin", model.asMap());
+            ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
             System.out.println("Invalid Access Code");
             return mav;
         }
@@ -129,13 +129,13 @@ public class LoginController {
         String Role = "ADMIN";
 
         if (bindingResult.hasErrors()) {
-            ModelAndView mav = new ModelAndView("organiserLogin", model.asMap());
+            ModelAndView mav = new ModelAndView("adminLogin", model.asMap());
             System.out.println("Validation Errors Occurred");
             return mav;
         }
         if (!loginRepository.checkOrgAcessCode(Username, Accesscode, Role)) {
             bindingResult.rejectValue("organiser_access_code", "", "Invalid Username or Access Code");
-            ModelAndView mav = new ModelAndView("organiserLogin", model.asMap());
+            ModelAndView mav = new ModelAndView("adminLogin", model.asMap());
             System.out.println("Invalid Username or Access Code");
             return mav;
         } else {
