@@ -2,14 +2,12 @@ function setFromAddress() {
     const blockSelect = document.getElementById("select-block");
     const fromAddressInput = document.getElementById("fromAddress");
 
-    // Assuming blockId corresponds to main/secondary/tertiary address
-    // Here we just set it to 1 for testing or fetch dynamically
-    if (blockSelect.value) {
-        fromAddressInput.value = "1"; // Replace with actual address if available
-    } else {
-        fromAddressInput.value = "";
-    }
+    const selectedBlock = blockSelect.options[blockSelect.selectedIndex];
+    const addr = selectedBlock.getAttribute("data-address");
+
+    fromAddressInput.value = addr ? addr : "";
 }
+
 
 function loadSecondaryStreets() {
     const secondaryDropdown = document.getElementById("select-secondary-street");
