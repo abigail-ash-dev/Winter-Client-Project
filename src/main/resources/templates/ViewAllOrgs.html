@@ -99,7 +99,8 @@
         .btn-view {
             display: inline-block;
             padding: 8px 16px;
-            margin-bottom: 5px;
+            margin-right: 5px;
+            margin-bottom: 0;
             background-color: #4CAF50;
             color: white;
             text-decoration: none;
@@ -109,7 +110,6 @@
             transition: background-color 0.3s, transform 0.2s;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-
         .btn-view:hover {
             background-color: #45a049;
             transform: translateY(-1px);
@@ -136,6 +136,8 @@
 
         th:last-child, td:last-child {
             text-align: center;
+            white-space: nowrap;
+            width: 1%;
         }
 
         .modal-overlay {
@@ -180,7 +182,7 @@
         }
 
         .btn-cancel {
-            padding: 10px 20px;
+            padding: 8px 16px;
             background-color: #f1f1f1;
             color: #333;
             border: 1px solid #ccc;
@@ -196,11 +198,57 @@
             from { opacity: 0; transform: translateY(-15px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background-color: #f1f1f1;
+            border-color: #ccc;
+        }
+
+        .page-btn.active {
+            background-color: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+        }
+
+        .page-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            background-color: #fafafa;
+        }
     </style>
 </head>
 <body>
 
-<!--Fix: Must be changed once admin header is available-->
 <div th:replace="fragments/header :: header"></div>
 
 <main class="org-table">
@@ -218,10 +266,10 @@
                 <th>Address</th>
                 <th></th>
             </tr>
-        </thead>
-        <tbody>
+            </thead>
+            <tbody>
 
-        <tr th:each="org : ${organisations}">
+            <tr th:each="org : ${organisations}">
                 <td th:text="${org.blockId}">1</td>
                 <td th:text="${org.title}">Name</td>
                 <td th:text="${org.mainCategory}">Main</td>
@@ -229,7 +277,7 @@
                 <td th:text="${org.description}">Description</td>
                 <td th:text="${org.infoText}">Address</td>
                 <td>
-                    <a class="btn-view" th:href="@{/block_editor}">View / Edit</a>  <!-- Expecting Unique Page URL -->
+                    <a class="btn-view" th:href="@{/block_editor}">View / Edit</a>
 
                     <button class="btn-delete"
                             type="button"
@@ -240,6 +288,12 @@
             </tr>
             </tbody>
         </table>
+    </div>
+
+    <div class="pagination-wrapper">
+        <div class="pagination-info" id="pageInfo">Showing 1 to 20 of 35 entries</div>
+        <div class="pagination-controls" id="paginationControls">
+        </div>
     </div>
 
     <div id="deleteModal" class="modal-overlay">
@@ -262,6 +316,10 @@
 </main>
 
 <script>
+    const rowsPerPage = 20;
+    let currentPage = 1;
+    let allRows = [];
+
     const modal = document.getElementById('deleteModal');
     const inputField = document.getElementById('modalBlockId');
 
@@ -280,26 +338,75 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         const table = document.getElementById('orgTable');
+        const tBody = table.tBodies[0];
+        allRows = Array.from(tBody.querySelectorAll('tr'));
+
         const headers = table.querySelectorAll('th.sortable');
         let asc = true;
 
         headers.forEach((header, index) => {
             header.addEventListener('click', () => {
-                sortColumn(table, index, asc);
+                sortColumn(index, asc);
                 asc = !asc;
-
                 headers.forEach(h => h.innerHTML = h.innerHTML.replace(' ▲', '').replace(' ▼', ''));
                 header.innerHTML += asc ? ' ▲' : ' ▼';
             });
         });
+
+        updateTableDisplay();
     });
 
-    function sortColumn(table, column, asc = true) {
-        const dirModifier = asc ? 1 : -1;
-        const tBody = table.tBodies[0];
-        const rows = Array.from(tBody.querySelectorAll('tr'));
+    function updateTableDisplay() {
+        const tBody = document.getElementById('orgTable').tBodies[0];
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
 
-        const sortedRows = rows.sort((a, b) => {
+        tBody.innerHTML = "";
+
+        const paginatedItems = allRows.slice(start, end);
+        paginatedItems.forEach(row => tBody.appendChild(row));
+
+        renderPaginationControls();
+    }
+
+    function renderPaginationControls() {
+        const controls = document.getElementById('paginationControls');
+        const info = document.getElementById('pageInfo');
+        const totalPages = Math.ceil(allRows.length / rowsPerPage);
+
+        const start = (currentPage - 1) * rowsPerPage + 1;
+        const end = Math.min(start + rowsPerPage - 1, allRows.length);
+        info.innerText = `Showing ${start} to ${end} of ${allRows.length} entries`;
+
+        controls.innerHTML = "";
+
+        const prevBtn = document.createElement('button');
+        prevBtn.innerText = "Previous";
+        prevBtn.className = "page-btn";
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = () => { if(currentPage > 1) { currentPage--; updateTableDisplay(); }};
+        controls.appendChild(prevBtn);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.innerText = i;
+            btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+            btn.onclick = () => { currentPage = i; updateTableDisplay(); };
+            controls.appendChild(btn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.innerText = "Next";
+        nextBtn.className = "page-btn";
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = () => { if(currentPage < totalPages) { currentPage++; updateTableDisplay(); }};
+        controls.appendChild(nextBtn);
+    }
+
+    function sortColumn(column, asc = true) {
+        const dirModifier = asc ? 1 : -1;
+
+        allRows.sort((a, b) => {
             const aColText = a.querySelector(`td:nth-child(${column + 1})`).textContent.trim();
             const bColText = b.querySelector(`td:nth-child(${column + 1})`).textContent.trim();
 
@@ -309,10 +416,8 @@
             return aColText.localeCompare(bColText) * dirModifier;
         });
 
-        while (tBody.firstChild) {
-            tBody.removeChild(tBody.firstChild);
-        }
-        tBody.append(...sortedRows);
+        currentPage = 1;
+        updateTableDisplay();
     }
 </script>
 
