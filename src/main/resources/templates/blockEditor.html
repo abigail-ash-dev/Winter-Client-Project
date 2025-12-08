@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Block Editor</title>
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
+    <link rel="stylesheet" href="/css/BlockEditorStyle.css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<form id="blockEditorForm" class="editor-container" method="post">
+    <div class="editor-back-wrapper">
+        <h1 class="editor-title">Manage a Block</h1>
+        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+    </div>
+
+    <!-- Blcok Type -->
+    <h2>Block Type</h2>
+    <div class="type-selector">
+        <label class="editor-label type-option">
+            <input class="editor-input" type="radio" name="typeChoice" value="Navigation" checked>
+            <span>Navigation</span>
+        </label>
+
+        <label class="editor-label type-option">
+            <input class="editor-input" type="radio" name="typeChoice" value="Organisation">
+            <span>Organisation</span>
+        </label>
+    </div>
+
+    <!-- Location -->
+    <h2>Location</h2>
+    <div class="location-select-row">
+        <!-- Main Category -->
+        <div class="location-select-col">
+            <label class="editor-label">Main Category</label>
+            <select class="editor-input" id="mainCategory" name="mainCategory">
+                <option value="Main Street" data-nav-id="1" data-position="00">None (Stay on Main Street)</option>
+                <option th:each="item : ${hierarchyList}"
+                        th:if="${item.level == 'SECONDARY'}"
+                        th:value="${item.category}"
+                        th:data-nav-id="${item.navigationId}"
+                        th:data-position="${item.position}"
+                        th:text="${item.category}">
+                </option>
+            </select>
+            <input class="editor-input" type="hidden" id="mainNavId" name="mainNavId" value="1">
+        </div>
+
+        <!-- Sub Category -->
+        <div id="subLocationSection" class="location-select-col hidden">
+            <label class="editor-label">Sub Category</label>
+            <select id="subCategory" name="subCategory" class="editor-input">
+                <option value="" data-nav-id="" data-position="">None (Stay on Main Category)</option>
+            </select>
+            <input class="editor-input" type="hidden" id="subNavId" name="subNavId">
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation-section">
+        <h2 class="editor-title">Navigation Block</h2>
+        <div class="divider"></div>
+        <div th:replace="fragments/manage-navigation :: manage-navigation('nav')"></div>
+
+        <h2 class="editor-title">First Organisation Block</h2>
+        <div class="divider"></div>
+        <div th:replace="fragments/manage-organisation :: manage-organisation('firstOrg')"></div>
+
+        <h2 class="editor-title">Second Organisation Block</h2>
+        <div class="divider"></div>
+        <div th:replace="fragments/manage-organisation :: manage-organisation('secondOrg')"></div>
+    </div>
+
+    <!-- Organisation -->
+    <div class="organisation-section hidden">
+        <div th:replace="fragments/manage-organisation :: manage-organisation('org')"></div>
+    </div>
+    <!-- Submit Btn -->
+    <button id="editor-submit-btn" type="submit">Create Block</button>
+
+</form>
+<script th:inline="javascript">
+    window.hierarchyList = /*[[${hierarchyList}]]*/ [];
+</script>
+<script src="/js/blockEditor.js"></script>
+</body>
+</html>

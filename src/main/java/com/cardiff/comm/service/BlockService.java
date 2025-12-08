@@ -144,6 +144,4 @@ public class BlockService {
 
         return blocks;
     }
-
-
 }

@@ -5,6 +5,7 @@
     <title>Main Street</title>
     <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
     <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
     <link rel="stylesheet" href="/css/PaginationStyle.css">
@@ -29,6 +30,9 @@
 <div class="location-container">
     <div th:replace="~{fragments/location_box :: banner(${mainBlocks})}"></div>
 </div>
+
+<!-- TODO: TEMP btn to navigate a creating block page -->
+<button onclick="window.location.href='/block-editor'">Add Block</button>
 
 <!-- Blocks -->
 <main class="block-container">
@@ -70,7 +74,7 @@
 
                 <!-- TODO: NEED TO DISCUSS -->
                 <!-- TODO: temp code by Hanseul for handling cases where SVG data is missing in database -->
-                <div th:if="${block.svgData == null or block.svgData == 'temp'}">
+                <div th:if="${block.svgData == null or block.svgData == 'temp' or block.svgData == ''}">
                     <div th:replace="~{fragments/svg-organisation :: svg-organisation(${block})}"></div>
                 </div>
 
