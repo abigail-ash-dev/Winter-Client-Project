@@ -163,6 +163,16 @@ public class BlockController {
         return mav;
     }
 
+    /**
+     * Returns all blocks that belong to a specific secondary street (navigationId)
+     * Used for the dropdown that lists blocks inside a selected secondary street
+     */
+    @GetMapping("/secondary-blocks")
+    @ResponseBody
+    public List<BlockModel> getSecondaryBlocks(@RequestParam Long navigationId) {
+        return blockService.getSecondaryBlocksByNavigationId(navigationId);
+    }
+
 
     /** Dealing with moving secondary blocks */
     @PostMapping("/move-secondary-block")
@@ -313,20 +323,41 @@ public class BlockController {
         return blockService.getAllSecondaryStreets();
     }
 
+
     /**=======================MAIN MOVEBLOCK======================*****/
     @GetMapping("/move-blocks")
     public ModelAndView moveBlocksPage() {
+
+       // System.out.println("===== DEBUG: Loading moveBlocks page =====");
+
         ModelAndView mav = new ModelAndView("moveBlocks");
 
-        // Add objects for Thymeleaf to use
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
+       // System.out.println("MAIN BLOCKS: " + mainBlocks.size());
+        //mainBlocks.forEach(b -> System.out.println(" - " + b.getBlockId() + " | " + b.getDisplayName()));
+
         List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(1L);
+        //System.out.println("SECONDARY STREET BLOCKS: " + secondaryBlocks.size());
+       // secondaryBlocks.forEach(b ->
+               // System.out.println(" - Address: " + b.getAddress() + " | Block: " + (b.getBlock() != null ? b.getBlock().getDisplayName() : "EMPTY"))
+       // );
+
         List<MainStreetSlot> tertiaryBlocks = blockService.generateTertiaryStreetMap(1L);
+      //  System.out.println("TERTIARY STREET BLOCKS: " + tertiaryBlocks.size());
+       // tertiaryBlocks.forEach(b ->
+          //      System.out.println(" - Address: " + b.getAddress() + " | Block: " + (b.getBlock() != null ? b.getBlock().getDisplayName() : "EMPTY"))
+      //  );
+
         List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null)
                 .stream()
                 .filter(b -> b instanceof NavigationBlockModel)
                 .map(b -> (NavigationBlockModel) b)
                 .collect(Collectors.toList());
+
+        //System.out.println("SECONDARY STREET LIST:");
+       // secondaryStreets.forEach(s ->
+              //  System.out.println(" - " + s.getBlockId() + " | " + s.getDisplayName())
+      //  );
 
         mav.addObject("mainBlocks", mainBlocks);
         mav.addObject("secondaryBlocks", secondaryBlocks);
@@ -335,7 +366,5 @@ public class BlockController {
 
         return mav;
     }
-
-
 }
 

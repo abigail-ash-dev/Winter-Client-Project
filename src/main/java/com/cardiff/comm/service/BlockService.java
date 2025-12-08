@@ -203,6 +203,10 @@ public class BlockService {
     /**==================== SECONDARY STREET BLOCKS======*/
     public List<MainStreetSlot> generateSecondaryStreetMap(Long navigationId) {
         List<BlockDTO> secondaryBlocks = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
+       // secondaryBlocks.forEach(b -> {
+        //    System.out.println("BlockID: " + b.getBlockId() + ", Type: " + b.getBlockType() + ", Nr: " + b.getNr() + ", Name: " + b.getDisplayName());
+      //  });
+
 
         int maxAddress = secondaryBlocks.stream()
                 .map(b -> {

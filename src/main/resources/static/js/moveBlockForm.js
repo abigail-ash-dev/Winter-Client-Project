@@ -100,6 +100,29 @@ function loadFromSecondaryStreetDropdown() {
         });
 }
 
+function onSecondaryStreetChange() {
+    const secDropdown = document.getElementById("select-from-secondary-street");
+    const selectedNavId = secDropdown.value;
+    const blockSelect = document.getElementById("select-block");
+
+    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
+    document.getElementById("fromAddress").value = "";
+
+    if (!selectedNavId) return;
+
+    fetch(`/secondary-blocks?navigationId=${selectedNavId}`)
+        .then(res => res.json())
+        .then(blocks => {
+            blocks.forEach(b => {
+                const o = document.createElement("option");
+                o.value = b.blockId;
+                o.textContent = b.displayName;
+                o.setAttribute("data-address", b.address);
+                blockSelect.appendChild(o);
+            });
+        })
+        .catch(err => console.error(err));
+}
 
 
 /* ---------------------------------------

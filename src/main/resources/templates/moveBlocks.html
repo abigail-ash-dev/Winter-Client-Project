@@ -32,8 +32,12 @@
         </select>
 
         <!-- Secondary Street Dropdown for FROM STREET -->
-        <select id="select-from-secondary-street" style="display:none;" onchange="loadBlocksFromSecondaryStreet()">
+        <select id="select-from-secondary-street" style="display:none;" onchange="onSecondaryStreetChange()">
             <option value="">--Select Secondary Street--</option>
+            <!-- Populate options from your Thymeleaf variable: secondaryStreets -->
+            <th:block th:each="s : ${secondaryStreets}">
+                <option th:value="${s.blockId}" th:text="${s.displayName}"></option>
+            </th:block>
         </select>
 
         <!-- Tertiary from-street dropdown -->
