@@ -1,0 +1,30 @@
+<!-- fragments/secondarystreet-map.html -->
+<div th:fragment="secondary-map">
+    <h1>Secondary Street — Move Blocks</h1>
+    <p>Drag a block or select from the dropdown to move it to an available address.</p>
+
+    <div class="street-wrapper">
+        <div class="street-grid">
+
+            <div th:each="slot : ${secondaryBlocks}"
+                 th:attr="data-address=${slot.address}"
+                 class="slot"
+                 th:classappend="${slot.block} ? ' occupied' : ' empty'">
+
+                <div class="slot-index" th:text="${slot.address}"></div>
+
+                <div th:if="${slot.block != null}" class="block-card"
+                     draggable="true"
+                     th:attr="data-blockid=${slot.block.blockId}"
+                     ondragstart="startSecondaryDrag(event)">
+                    <div class="block-title" th:text="${slot.block.displayName}"></div>
+                </div>
+
+                <div th:if="${slot.block == null}" class="empty-slot"
+                     ondragover="allowSecondaryDrop(event)"
+                     ondrop="dropSecondary(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -135,27 +135,27 @@ public class BlockController {
         }
     }
 
+    /** ===================== SECONDARY STREET ===================== */
 
     /**
-     * SECONDARY STREET PAGE DEALING WITH MOVING BLOCKS
+     * Secondary street page - move blocks
      */
     @GetMapping("/secondarystreet")
     public ModelAndView secondaryStreet(@RequestParam(value = "navigationId", required = false) Long navigationId) {
         ModelAndView mav = new ModelAndView("secondarystreet-map");
 
-        // Use provided navigationId or fallback to default
         Long navId = (navigationId != null) ? navigationId : 1L;
 
-        // Generate secondary street slots with block info
+        // Generate slots for the selected secondary street
         List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(navId);
 
-        // Fetch all secondary streets (for the dropdown in the fragment)
-        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null).stream()
+        // Fetch all secondary streets for dropdown
+        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null)
+                .stream()
                 .filter(b -> b instanceof NavigationBlockModel)
                 .map(b -> (NavigationBlockModel) b)
                 .collect(Collectors.toList());
 
-        // Add attributes for Thymeleaf fragment
         mav.addObject("secondaryBlocks", secondaryBlocks);
         mav.addObject("secondaryStreets", secondaryStreets);
         mav.addObject("navigationId", navId);
@@ -164,13 +164,32 @@ public class BlockController {
     }
 
     /**
-     * Returns all blocks that belong to a specific secondary street (navigationId)
-     * Used for the dropdown that lists blocks inside a selected secondary street
+     * Returns all secondary blocks for a navigationId (JSON)
+     * Used by the secondary street grid
      */
     @GetMapping("/secondary-blocks")
     @ResponseBody
-    public List<BlockModel> getSecondaryBlocks(@RequestParam Long navigationId) {
-        return blockService.getSecondaryBlocksByNavigationId(navigationId);
+    public List<MainStreetSlot> getSecondaryBlocks(@RequestParam Long navigationId) {
+        // Return the slot objects, not just the block DTO
+        return blockService.generateSecondaryStreetMap(navigationId);
+    }
+
+
+    /**
+     * Move a block inside secondary street or to another street
+     */
+    @PostMapping("/move-secondary-block")
+    @ResponseBody
+    public ResponseEntity<String> moveSecondaryBlock(@RequestBody MoveRequest req) {
+        try {
+            blockService.moveSecondaryBlock(req.getFrom(), req.getTo(), req.getNavigationId(), req.getBlockName());
+            String message = req.getBlockName() + " moved from " + req.getFrom() + " to " + req.getTo();
+            return ResponseEntity.ok(message);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Unexpected error: " + e.getMessage());
+        }
     }
 
     /**
@@ -184,25 +203,7 @@ public class BlockController {
     }
 
 
-    /** Dealing with moving secondary blocks */
-    @PostMapping("/move-secondary-block")
-    @ResponseBody
-    public ResponseEntity<String> moveSecondaryBlock(@RequestBody MoveRequest req) {
-        try {
-            // Call service
-            blockService.moveSecondaryBlock(req.getFrom(), req.getTo(), req.getNavigationId(), req.getBlockName());
 
-            String message = req.getBlockName() + " moved from " + req.getFrom() + " to " + req.getTo();
-            return ResponseEntity.ok(message);
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            e.printStackTrace();  // Log stack trace for debugging
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            e.printStackTrace();  // Log full exception for debugging
-            return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
-        }
-    }
 
     /**
      * TERTIARY STREET PAGE FOR MOVING BLOCKS
@@ -339,34 +340,49 @@ public class BlockController {
         return blockService.getAllTertiaryStreets();
     }
 
+    @GetMapping("/secondary-street-slots")
+    @ResponseBody
+    public List<MainStreetSlot> getSecondaryStreetSlots(@RequestParam Long navigationId) {
+        return blockService.generateSecondaryStreetMap(navigationId);
+    }
 
     /**=======================MAIN MOVEBLOCK======================*****/
     @GetMapping("/move-blocks")
-    public ModelAndView moveBlocksPage() {
+    public ModelAndView moveBlocksPage(
+            @RequestParam(value = "navigationId", required = false) Long navigationId) {
+
         ModelAndView mav = new ModelAndView("moveBlocks");
 
+        // MAIN STREET
+        List<MainStreetSlot> mainStreetMap = blockService.generateMainStreetMap();
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
-        List<MainStreetSlot> secondaryBlocks = new ArrayList<>();
+
+        // Use default navId if none provided
+        Long navId = (navigationId != null) ? navigationId : 1L;
+
+        // SECONDARY STREET (REAL DATA)
+        List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(navId);
+
+        List<NavigationBlockModel> secondaryStreets =
+                blockService.getSecondaryBlocksByNavigationId(null)
+                        .stream()
+                        .map(b -> (NavigationBlockModel) b)
+                        .collect(Collectors.toList());
+
+        // TERTIARY (placeholder)
         List<MainStreetSlot> tertiaryBlocks = new ArrayList<>();
-        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null)
-                .stream()
-                .filter(b -> b instanceof NavigationBlockModel)
-                .map(b -> (NavigationBlockModel) b)
-                .collect(Collectors.toList());
-
-        List<NavigationBlockModel> tertiaryStreets = blockService.getNavigationTertiaryBlocks(null).stream()
-                .filter(b -> b instanceof NavigationBlockModel)
-                .map(b -> (NavigationBlockModel) b)
-                .collect(Collectors.toList());
-
 
         mav.addObject("mainBlocks", mainBlocks);
+        mav.addObject("streetMap", mainStreetMap);
+
         mav.addObject("secondaryBlocks", secondaryBlocks);
-        mav.addObject("tertiaryBlocks", tertiaryBlocks);
         mav.addObject("secondaryStreets", secondaryStreets);
-        mav.addObject("tertiaryStreets", tertiaryStreets);
+        mav.addObject("navigationId", navId);
+
+        mav.addObject("tertiaryBlocks", tertiaryBlocks);
 
         return mav;
     }
+
 }
 

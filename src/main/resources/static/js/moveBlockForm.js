@@ -93,17 +93,19 @@ function onSecondaryStreetChange() {
 
     fetch(`/secondary-blocks?navigationId=${selectedNavId}`)
         .then(res => res.json())
-        .then(blocks => {
-            blocks.forEach(b => {
+        .then(slots => {
+            slots.forEach(slot => {
+                if (!slot.block) return; // skip empty slots
                 const o = document.createElement("option");
-                o.value = b.blockId;
-                o.textContent = b.displayName;
-                o.setAttribute("data-address", b.address);
+                o.value = slot.block.blockId;
+                o.textContent = slot.block.displayName;
+                o.setAttribute("data-address", slot.address); // slot.address instead of block.address
                 blockSelect.appendChild(o);
             });
         })
         .catch(err => console.error(err));
 }
+
 
 /* ---------------------------------------
    POPULATE TERTIARY STREET LIST (SOURCE)
@@ -313,3 +315,156 @@ async function moveBlockToStreet() {
         alert("Network error: " + err.message);
     }
 }
+/* ---------------------------------------
+   HANDLE SECONDARY STREET DESTINATION CHANGE
+---------------------------------------- */
+function onSecondaryStreetDestinationChange(navId) {
+    console.log("Secondary street selected, navId:", navId);
+
+    // Show the grid
+    showSecondaryStreetGrid(navId);
+
+    // Load available addresses
+    loadAvailableAddresses();
+}
+
+/* ---------------------------------------
+   SHOW SECONDARY STREET GRID
+---------------------------------------- */
+function showSecondaryStreetGrid(navId) {
+    const gridContainer = document.getElementById("secondary-street-grid");
+    if (!navId) {
+        gridContainer.innerHTML = "";
+        return;
+    }
+
+    fetch(`/secondary-blocks?navigationId=${navId}`)
+        .then(res => res.json())
+        .then(slots => {
+            if (!slots.length) {
+                gridContainer.innerHTML = "<p>No blocks found.</p>";
+                return;
+            }
+
+            // Find the last occupied slot index
+            const lastOccupiedIndex = slots.reduce((last, slot, idx) => {
+                return slot.block ? idx : last;
+            }, -1);
+
+            let html = '<div class="street-grid">';
+            slots.forEach((slot, idx) => {
+                const address = slot.address || `label-${slot.block?.blockId}`;
+                const isOccupied = slot.block != null;
+
+                // Only render empty slots up to 1 after the last occupied
+                if (!isOccupied && idx > lastOccupiedIndex + 1) return;
+
+                const extraClass = isOccupied ? ' occupied' : ' empty';
+                const displayName = isOccupied ? slot.block.displayName : 'Empty';
+
+                html += `<div class="slot${extraClass}" data-address="${address}">`;
+                html += `<div class="slot-index">${address}</div>`;
+
+                if (isOccupied) {
+                    html += `<div class="block-card" data-blockid="${slot.block.blockId}" draggable="true" ondragstart="startSecondaryDrag(event)">
+                                <div class="block-title">${displayName}</div>
+                             </div>`;
+                } else {
+                    html += `<div class="empty-slot" ondragover="allowSecondaryDrop(event)" ondrop="dropSecondary(event)">
+                                <div class="empty-indicator-wrapper">
+                                    <svg class="empty-indicator" width="40" height="40" viewBox="0 0 40 40">
+                                        <circle cx="20" cy="20" r="9" stroke="#1976d2" stroke-width="2" fill="transparent"/>
+                                        <path d="M14 20 L20 14 L26 20" stroke="#1976d2" stroke-width="2" fill="none"/>
+                                    </svg>
+                                    <div class="drop-label">DROP HERE</div>
+                                </div>
+                             </div>`;
+                }
+
+                html += `</div>`; // end slot
+            });
+            html += '</div>'; // end street-grid
+
+            gridContainer.innerHTML = html;
+        })
+        .catch(err => console.error(err));
+}
+function loadSecondaryStreetBlocksForFromDropdown(navigationId) {
+    const blockSelect = document.getElementById("select-block");
+    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
+
+    fetch(`/secondary-blocks?navigationId=${navigationId}`)
+        .then(res => res.json())
+        .then(slots => {
+            slots.forEach(slot => {
+                if (!slot.block) return; // skip empty slots
+
+                const o = document.createElement("option");
+                o.value = slot.block.blockId;
+                o.textContent = slot.block.displayName;
+                o.setAttribute("data-address", slot.address);
+                blockSelect.appendChild(o);
+            });
+        })
+        .catch(err => console.error(err));
+}
+
+/* ---------------------------------------
+   SECONDARY STREET DRAG & DROP HANDLERS
+---------------------------------------- */
+let draggedBlockId = null;
+
+function startSecondaryDrag(event) {
+    const blockCard = event.target.closest('.block-card');
+    if (!blockCard) return;
+    draggedBlockId = blockCard.dataset.blockid;
+    event.dataTransfer.setData("text/plain", draggedBlockId);
+    event.dataTransfer.effectAllowed = "move";
+}
+
+function allowSecondaryDrop(event) {
+    event.preventDefault();
+}
+
+function dropSecondary(event) {
+    event.preventDefault();
+    if (!draggedBlockId) return;
+
+    const slot = event.currentTarget.closest('.slot');
+    if (!slot) return;
+
+    const targetAddress = parseInt(slot.dataset.address);
+    const navId = parseInt(document.getElementById("select-secondary-street").value);
+
+    // Find the dragged block's display name and original address
+    const draggedBlockCard = document.querySelector(`.block-card[data-blockid="${draggedBlockId}"]`);
+    const fromAddress = parseInt(draggedBlockCard.closest('.slot').dataset.address);
+    const blockName = draggedBlockCard.querySelector('.block-title').textContent;
+
+    fetch("/move-secondary-block", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            from: fromAddress,
+            to: targetAddress,
+            navigationId: navId,
+            blockName: blockName
+        })
+    })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+
+            showSecondaryStreetGrid(navId);
+            loadAvailableAddresses();
+            loadSecondaryStreetBlocksForFromDropdown(navId);  // <-- ADD THIS
+
+        })
+        .catch(err => console.error(err))
+        .finally(() => {
+            draggedBlockId = null;
+        });
+}
+
+
+
