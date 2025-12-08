@@ -198,11 +198,9 @@ public class BlockController {
      */
     @GetMapping("/tertiary-blocks")
     @ResponseBody
-    public List<BlockModel> getTertiaryBlocks(@RequestParam Long navigationId) {
-        return blockService.getNavigationTertiaryBlocks(navigationId);
+    public List<MainStreetSlot> getTertiaryBlocks(@RequestParam Long navigationId) {
+        return blockService.generateTertiaryStreetMap(navigationId);
     }
-
-
 
 
     /**
@@ -347,6 +345,7 @@ public class BlockController {
     }
 
     /**=======================MAIN MOVEBLOCK======================*****/
+    /**=======================MAIN MOVEBLOCK======================*****/
     @GetMapping("/move-blocks")
     public ModelAndView moveBlocksPage(
             @RequestParam(value = "navigationId", required = false) Long navigationId) {
@@ -369,8 +368,10 @@ public class BlockController {
                         .map(b -> (NavigationBlockModel) b)
                         .collect(Collectors.toList());
 
-        // TERTIARY (placeholder)
-        List<MainStreetSlot> tertiaryBlocks = new ArrayList<>();
+        // TERTIARY STREET - now mirrors secondary street format
+        List<MainStreetSlot> tertiaryBlocks = blockService.generateTertiaryStreetMap(navId);
+
+        List<BlockDTO> tertiaryStreets = blockService.getAllTertiaryStreets(); // for dropdown
 
         mav.addObject("mainBlocks", mainBlocks);
         mav.addObject("streetMap", mainStreetMap);
@@ -379,10 +380,12 @@ public class BlockController {
         mav.addObject("secondaryStreets", secondaryStreets);
         mav.addObject("navigationId", navId);
 
-        mav.addObject("tertiaryBlocks", tertiaryBlocks);
+        mav.addObject("tertiaryBlocks", tertiaryBlocks); // for grid display
+        mav.addObject("tertiaryStreets", tertiaryStreets); // for dropdown
 
         return mav;
     }
+
 
 }
 
