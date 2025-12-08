@@ -26,7 +26,6 @@ public class LoginController {
      * @GET "/"
      * @return The resident signup page with an entry to input the Access Code
      */
-
     @GetMapping("/")
     public ModelAndView residentLogin(){
         ModelAndView mav = new ModelAndView("residentsignin");
@@ -42,7 +41,6 @@ public class LoginController {
      * @param session Used to set the User Role during the session
      * @return redirects the user to the Main Street or back to the  Resident Sign-In page (with errors associated)
      */
-
     @PostMapping("/UserAccessCodeSubmission")
     public ModelAndView UserAccessCodeSubmission(
             @Valid @ModelAttribute("residentsignin") UserSignInDTO residentsignin,
@@ -87,35 +85,53 @@ public class LoginController {
         mav.addObject("organiserlogin", new OrgSignInDTO());
         return mav;
     }
+
     /** Sends off the Username and Access code submission for an Organiser
      *
      * @param organiserlogin Form data bound to the OrgSigInDTO (in the DTO's)
      * @param bindingResult Contain the validation results of the form
      * @param model Passing the model to view the organiserLogin page (if there is a problem)
+     * @param session Used to set the User Role during the session
      * @return redirects the user to the Main Street or back to the Organisation page (with errors associated)
      */
 
     @PostMapping("/OrganiserCodeSubmission")
-    public ModelAndView OrganAccessSubmission(@Valid @ModelAttribute ("organiserlogin")OrgSignInDTO organiserlogin, BindingResult bindingResult, Model model) {
-        String Username = organiserlogin.organiser_username;
-        String Accesscode = organiserlogin.organiser_access_code;
-        //Role for the submission
-        String Role = "ORGANISER";
+    public ModelAndView OrganAccessSubmission(
+            @Valid @ModelAttribute("organiserlogin") OrgSignInDTO organiserlogin,
+            BindingResult bindingResult,
+            Model model,
+            HttpSession session
+    ) {
+        String username = organiserlogin.getOrganiser_username();
+        String accessCode = organiserlogin.getOrganiser_access_code();
 
         if (bindingResult.hasErrors()) {
-            ModelAndView mav = new ModelAndView("organiserLogin", model.asMap());
             System.out.println("Validation Errors Occurred");
-            return mav;
+            return new ModelAndView("organiserLogin", model.asMap());
         }
-        if (!loginRepository.checkOrgAcessCode(Username, Accesscode)) {
-            bindingResult.rejectValue("organiser_access_code", "", "Invalid Username or Access Code");
-            ModelAndView mav = new ModelAndView("organiserLogin", model.asMap());
+
+        if (!loginRepository.checkOrgAcessCode(username, accessCode)) {
+            bindingResult.rejectValue("organiser_access_code", "error.organiserlogin", "Invalid Username or Access Code");
             System.out.println("Invalid Username or Access Code");
-            return mav;
-        } else {
-            return new ModelAndView("redirect:/main");
+            return new ModelAndView("organiserLogin", model.asMap());
         }
+
+        UserModel user = loginRepository.findByAccessCode(accessCode);
+
+        if (user == null) {
+            bindingResult.rejectValue("organiser_access_code", "error.organiserlogin", "System Error: User not found");
+            return new ModelAndView("organiserLogin", model.asMap());
+        }
+
+        session.setAttribute("userId", user.getUserId());
+        session.setAttribute("accessCode", user.getAccessCode());
+        session.setAttribute("role", user.getRole());
+
+        System.out.println("User logged in with role = " + user.getRole());
+
+        return new ModelAndView("redirect:/main");
     }
+
     /** Displaying the Local Administrator Login Page
      *
      * @return The Administrator login page with the username and access-code for the local administrator
@@ -126,6 +142,7 @@ public class LoginController {
         mav.addObject("adminlogin", new OrgSignInDTO());
         return mav;
     }
+
     /** Sends off the Username and Access code submission for an Administrator
      *
      * @param adminlogin Form data bound to the OrgSigInDTO (in the DTO's)

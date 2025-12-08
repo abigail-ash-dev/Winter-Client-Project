@@ -1,9 +1,13 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.dto.NavigationBlockDTO;
+import com.cardiff.comm.dto.OrganisationBlockDTO;
+import com.cardiff.comm.exception.BlockCreationException;
+import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
-
 import com.cardiff.comm.repository.BlockRepository;
+import com.cardiff.comm.service.BlockManagementService;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +18,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.List;
 
 /**
@@ -27,6 +33,8 @@ import java.util.List;
 public class BlockController {
     private final BlockService blockService;
     private final BlockRepository blockRepository;
+
+    private final BlockManagementService blockManagementService;
 
     /**
      * Main page - Displays Main Street
@@ -55,8 +63,6 @@ public class BlockController {
 
         // Fetch all secondary blocks for this navigationId
         List<BlockModel> secondaryBlocks = blockService.getSecondaryBlocksByNavigationId(navigationId);
-
-
 
         // Add blocks and navigationId to the view
         mav.addObject("secondaryBlocks", secondaryBlocks);
@@ -98,6 +104,18 @@ public class BlockController {
     }
 
     /**
+     * Editing Organisation Block page - Add and Modify organisation blocks
+     * GET /block-editor
+     */
+    @GetMapping("/block-editor")
+    public ModelAndView blockEditor() {
+        ModelAndView mav = new ModelAndView("blockEditor");
+        List<BlockHierarchyModel> hierarchyList = blockManagementService.getBlockHierarchyList();
+        mav.addObject("hierarchyList", hierarchyList);
+        return mav;
+    }
+
+    /**
      * Delete Organisation
      *
      * Deletes an organisation based on its block ID
@@ -109,6 +127,154 @@ public class BlockController {
     public String deleteOrganisation(@RequestParam("blockId") Long blockId) {
         blockRepository.deleteOrganisationById(blockId);
         return "redirect:/ViewAllOrgs";
+    }
+
+    /**
+     * Handles block creation form submission
+     * Receives organisation details and displays confirmation page from user
+     */
+    @PostMapping("/block-editor/nav")
+    public ModelAndView createNavigationBlock(
+            @RequestParam(required = false) String mainCategory,
+            @RequestParam(required = false) String mainNavId,
+            @RequestParam(required = false) String subNavId,
+            @RequestParam("nav.title") String navTitle,
+            @RequestParam("nav.svgData") String navSvgData,
+
+            @RequestParam("firstOrg.title") String firstOrgTitle,
+            @RequestParam("firstOrg.description") String firstOrgDescription,
+            @RequestParam("firstOrg.svgData") String firstOrgSvgData,
+            @RequestParam("firstOrg.address") String firstOrgAddress,
+            @RequestParam(value = "firstOrg.instagram", required = false) String firstOrgInstagram,
+            @RequestParam(value = "firstOrg.facebook", required = false) String firstOrgFacebook,
+            @RequestParam(value = "firstOrg.weeklyPromo", required = false) String firstOrgWeeklyPromo,
+            @RequestParam(value = "firstOrg.dailyPromo", required = false) String firstOrgDailyPromo,
+
+            @RequestParam("secondOrg.title") String secondOrgTitle,
+            @RequestParam("secondOrg.description") String secondOrgDescription,
+            @RequestParam("secondOrg.svgData") String secondOrgSvgData,
+            @RequestParam("secondOrg.address") String secondOrgAddress,
+            @RequestParam(value = "secondOrg.instagram", required = false) String secondOrgInstagram,
+            @RequestParam(value = "secondOrg.facebook", required = false) String secondOrgFacebook,
+            @RequestParam(value = "secondOrg.weeklyPromo", required = false) String secondOrgWeeklyPromo,
+            @RequestParam(value = "secondOrg.dailyPromo", required = false) String secondOrgDailyPromo,
+
+            RedirectAttributes redirectAttributes
+    ) {
+        String navDescription = (subNavId == null || subNavId.isEmpty())
+                ? navTitle + " category"
+                : "Under " + mainCategory;
+
+        NavigationBlockDTO navDto = NavigationBlockDTO.builder()
+                .title(navTitle)
+                .description(navDescription)
+                .svgData(navSvgData)
+                .build();
+
+        String currentNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
+        String targetId;
+
+        try {
+            targetId = blockManagementService.createNavigationBlock(navDto, currentNavId);
+            redirectAttributes.addFlashAttribute("successMessage", "Navigation Block created successfully!");
+        } catch (BlockCreationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            return new ModelAndView("redirect:/block-editor");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            return new ModelAndView("redirect:/block-editor");
+        }
+
+        OrganisationBlockDTO firstOrg = OrganisationBlockDTO.builder()
+                .title(firstOrgTitle)
+                .description(firstOrgDescription)
+                .svgData(firstOrgSvgData)
+                .address(firstOrgAddress)
+                .instagram(firstOrgInstagram)
+                .facebook(firstOrgFacebook)
+                .weeklyPromo(firstOrgWeeklyPromo)
+                .dailyPromo(firstOrgDailyPromo)
+                .build();
+
+        try {
+            blockManagementService.createOrganisationBlock(firstOrg, targetId);
+            redirectAttributes.addFlashAttribute("successMessage", "First Organisation Block created successfully!");
+        } catch (BlockCreationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            return new ModelAndView("redirect:/block-editor");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            return new ModelAndView("redirect:/block-editor");
+        }
+
+        OrganisationBlockDTO secondOrg = OrganisationBlockDTO.builder()
+                .title(secondOrgTitle)
+                .description(secondOrgDescription)
+                .svgData(secondOrgSvgData)
+                .address(secondOrgAddress)
+                .instagram(secondOrgInstagram)
+                .facebook(secondOrgFacebook)
+                .weeklyPromo(secondOrgWeeklyPromo)
+                .dailyPromo(secondOrgDailyPromo)
+                .build();
+
+        try {
+            blockManagementService.createOrganisationBlock(secondOrg, targetId);
+            redirectAttributes.addFlashAttribute("successMessage", "Second Organisation Block created successfully!");
+        } catch (BlockCreationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            return new ModelAndView("redirect:/block-editor");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            return new ModelAndView("redirect:/block-editor");
+        }
+
+        return new ModelAndView("redirect:/main");
+    }
+
+    /**
+     * Handles block creation form submission
+     * Receives organisation details and displays confirmation page from user
+     */
+    @PostMapping("/block-editor/org")
+    public ModelAndView createOrganisationBlock(
+            @RequestParam(required = false) String mainNavId,
+            @RequestParam(required = false) String subNavId,
+            @RequestParam("org.title") String title,
+            @RequestParam("org.description") String description,
+            @RequestParam("org.svgData") String svgData,
+            @RequestParam("org.address") String address,
+            @RequestParam(value = "org.instagram", required = false) String instagram,
+            @RequestParam(value = "org.facebook", required = false) String facebook,
+            @RequestParam(value = "org.weeklyPromo", required = false) String weeklyPromo,
+            @RequestParam(value = "org.dailyPromo", required = false) String dailyPromo,
+            RedirectAttributes redirectAttributes
+    ) {
+        OrganisationBlockDTO orgData = OrganisationBlockDTO.builder()
+                .title(title)
+                .description(description)
+                .svgData(svgData)
+                .address(address)
+                .instagram(instagram)
+                .facebook(facebook)
+                .weeklyPromo(weeklyPromo)
+                .dailyPromo(dailyPromo)
+                .build();
+
+        String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
+
+        try {
+            blockManagementService.createOrganisationBlock(orgData, finalNavId);
+            redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
+        } catch (BlockCreationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            return new ModelAndView("redirect:/block-editor");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            return new ModelAndView("redirect:/block-editor");
+        }
+
+        return new ModelAndView("redirect:/main");
     }
 }
 

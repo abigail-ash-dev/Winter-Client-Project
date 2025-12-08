@@ -1,8 +1,6 @@
 package com.cardiff.comm.repository;
 
-import com.cardiff.comm.dto.BlockDTO;
-import com.cardiff.comm.dto.LinkDTO;
-import com.cardiff.comm.dto.PromoDTO;
+import com.cardiff.comm.dto.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.List;
+import java.util.*;
 
 /**
  * Repository for block data access
@@ -180,10 +178,6 @@ public class BlockRepository {
                         ON o.organisation_id = pc.organisation_id
                     LEFT JOIN panel_info pi
                         ON o.organisation_id = pi.organisation_id
-                    LEFT JOIN block_labels bl
-                        ON b.NS = bl.NS
-                        AND b.NR = bl.NR
-                        AND bl.NL IS NULL
                     WHERE b.current_navigation_id = ?
                       AND b.NL IS NULL
                     ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
@@ -538,8 +532,7 @@ public class BlockRepository {
                     .svgData(rs.getString("svg_data"))
                     .build();
 
-
-            // target_navigation_id 추가
+            // add target_navigation_id
             try {
                 long targetNavId = rs.getLong("target_navigation_id");
                 if (!rs.wasNull()) {
