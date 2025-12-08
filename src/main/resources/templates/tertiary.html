@@ -15,6 +15,7 @@
 <!--The correct header is displayed based on the User Role during this session so the user can only access
     what their role is allowed to access.-->
 <div th:if="${role == 'RESIDENT'}" th:replace="fragments/header-resident :: header"></div>
+<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
 
 <!-- Decorations -->
 <div class="sky-decoration-container">
@@ -116,7 +117,7 @@
                 if (url) window.location.href = url;
             }
         </script>
-
+    </div>
 </main>
 <script src="/js/organisationPanel.js"></script>
 <script src="/js/road-length.js"></script>
