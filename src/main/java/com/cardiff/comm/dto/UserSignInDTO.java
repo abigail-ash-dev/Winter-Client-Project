@@ -12,7 +12,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SignInDTO {
+public class UserSignInDTO {
     @NotBlank(message = "Access Code is required")
     public String access_code;
+
 }
