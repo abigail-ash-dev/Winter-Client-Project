@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class                                                BlockService {
+public class BlockService {
     private final BlockRepository blockRepository;
 
     /**
@@ -118,7 +118,7 @@ public class                                                BlockService {
                 // Create NavigationBlockModel for NR=00
                 NavigationBlockModel backBlock = new NavigationBlockModel();
                 backBlock.setBlockId(dto.getBlockId());
-                backBlock.setBlockType("Navigation");
+                backBlock.setBlockType("Label"); //Changed to "Label" because it's the first block of the street
                 backBlock.setLevel("TERTIARY");
 
                 // Set name explicitly: show subCategory
@@ -127,6 +127,7 @@ public class                                                BlockService {
 
                 // targetNavigationId null → getNavigationUrl() returns "/"
                 backBlock.setTargetNavigationId(null);
+                backBlock.setDescription(dto.getDescription());
 
                 backBlock.setLinks(dto.getLinks() != null ? dto.getLinks() : List.of());
                 backBlock.setPromos(dto.getPromos() != null ? dto.getPromos() : List.of());

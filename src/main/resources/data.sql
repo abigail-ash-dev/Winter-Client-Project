@@ -27,7 +27,7 @@ DELETE
 FROM organisers
 WHERE 1 = 1;
 DELETE
-FROM customer_login 
+FROM customer_login
 WHERE 1=1;
 
 ALTER TABLE navigations AUTO_INCREMENT = 1;

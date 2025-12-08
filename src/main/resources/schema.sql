@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     INDEX idx_organisation (organisation_id)
 ) ENGINE=InnoDB;
 
---Resident LoginIn Table
+-- Resident LoginIn Table
 Create Table if not exists customer_login(
     access_code varchar(20) comment 'The Access Code is CaRdiff*r0ck25$'
 ) ENGINE=InnoDB;

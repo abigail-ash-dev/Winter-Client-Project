@@ -10,7 +10,11 @@
     <link rel="stylesheet" href="/css/PaginationStyle.css">
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
+
+<!--Role Based Header-->
+<!--The correct header is displayed based on the User Role during this session so the user can only access
+    what their role is allowed to access.-->
+<div th:if="${role == 'RESIDENT'}" th:replace="fragments/header-resident :: header"></div>
 
 <!-- Decorations -->
 <div class="sky-decoration-container">
