@@ -462,5 +462,8 @@ public class BlockService {
         return blockRepository.findAllSecondaryStreets();
     }
 
+    public List<BlockDTO> getAllTertiaryStreets() {
+        return blockRepository.findAllTertiaryStreets();
+    }
 
 }

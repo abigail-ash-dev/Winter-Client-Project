@@ -700,6 +700,40 @@ public class BlockRepository {
         });
     }
 
+    /** Get all tertiary streets (lanes under secondary streets) */
+    public List<BlockDTO> findAllTertiaryStreets() {
+        String sql = """
+        SELECT
+            b.block_id,
+            b.NS,
+            b.NR,
+            b.NL,
+            b.block_type,
+            n_target.name AS street_name
+        FROM map_blocks b
+        LEFT JOIN navigations n_target
+            ON b.target_navigation_id = n_target.navigation_id
+        WHERE b.NR IS NOT NULL   -- belongs to a secondary street
+          AND b.NL IS NULL       -- ensure this is the tertiary street, not a block
+          AND b.block_type = 'Navigation'
+        ORDER BY b.NS, b.NR
+    """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            BlockDTO dto = new BlockDTO();
+            dto.setBlockId(rs.getLong("block_id"));
+            dto.setNs(rs.getString("NS"));
+            dto.setNr(rs.getString("NR"));  // tertiary street number (NR)
+            dto.setNl(rs.getString("NL"));  // should be null for tertiary streets
+            dto.setBlockType(rs.getString("block_type"));
+            dto.setLevel("TERTIARY");
+            dto.setDisplayName(rs.getString("street_name"));
+
+            return dto;
+        });
+    }
+
+
     public int updateFullNavigation(long blockId, String ns, String nr, String nl, String position) {
         String sql = "UPDATE map_blocks SET NS = ?, NR = ?, NL = ?, position = ?, updated_at = NOW() WHERE block_id = ?";
         return jdbc.update(sql, ns, nr, nl, position, blockId);

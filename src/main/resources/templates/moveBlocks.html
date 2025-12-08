@@ -40,15 +40,15 @@
             </th:block>
         </select>
 
-        <!-- Tertiary from-street dropdown -->
-        <select id="from-tertiary-list" style="display:none;" onchange="loadBlocksFromStreet()">
+        <!-- Tertiary Street Dropdown for FROM STREET -->
+        <select id="select-from-tertiary-street" style="display:none;" onchange="onTertiaryStreetChange()">
             <option value="">--Select Tertiary Street--</option>
-            <th:block th:each="nav : ${tertiaryStreets}">
-                <option th:value="${nav.blockId}" th:text="${nav.name}"></option>
+            <th:block th:each="t : ${tertiaryStreets}">
+                <option th:value="${t.blockId}" th:text="${t.displayName}"></option>
             </th:block>
         </select>
 
-        <!-- Block -->
+        <!-- Block Dropdown (populated dynamically based on secondary or tertiary street) -->
         <label for="select-block">Select Block:</label>
         <select id="select-block" onchange="setFromAddress()">
             <option value="">--Select Block--</option>

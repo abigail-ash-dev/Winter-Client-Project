@@ -323,6 +323,12 @@ public class BlockController {
         return blockService.getAllSecondaryStreets();
     }
 
+    @GetMapping("/tertiary-streets")
+    @ResponseBody
+    public List<BlockDTO> tertiaryStreets() {
+        return blockService.getAllTertiaryStreets();
+    }
+
 
     /**=======================MAIN MOVEBLOCK======================*****/
     @GetMapping("/move-blocks")
