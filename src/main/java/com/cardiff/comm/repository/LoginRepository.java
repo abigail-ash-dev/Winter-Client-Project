@@ -72,4 +72,17 @@ public class LoginRepository {
             return null;
         }
     }
+
+    public Boolean checkOrgAcessCode(String enteredUsername,String enteredAccessCode, String role){
+        String sql = """
+                Select COUNT(*) From users where username =? and access_code = ? and role = ?;
+        """;
+        try{
+            Integer Check = jdbc.queryForObject(sql, Integer.class,enteredUsername, enteredAccessCode, role);
+            return Check !=null && Check>0;
+
+        } catch (EmptyResultDataAccessException e) {
+            return false;
+        }
+    }
 }

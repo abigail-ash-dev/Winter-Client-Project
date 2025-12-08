@@ -1,6 +1,7 @@
 package com.cardiff.comm.controller;
 
-import com.cardiff.comm.dto.SignInDTO;
+import com.cardiff.comm.dto.OrgSignInDTO;
+import com.cardiff.comm.dto.UserSignInDTO;
 import com.cardiff.comm.model.UserModel;
 import com.cardiff.comm.repository.LoginRepository;
 import com.cardiff.comm.service.BlockService;
@@ -21,7 +22,7 @@ public class LoginController {
     private final LoginRepository loginRepository;
     private final BlockService blockService;
 
-    /** Starting Page - Displays the Residents LOgin
+    /** Starting Page - Displays the Residents Login
      * @GET "/"
      * @return The resident signup page with an entry to input the Access Code
      */
@@ -29,7 +30,7 @@ public class LoginController {
     @GetMapping("/")
     public ModelAndView residentLogin(){
         ModelAndView mav = new ModelAndView("residentsignin");
-        mav.addObject("residentsignin", new SignInDTO());
+        mav.addObject("residentsignin", new UserSignInDTO());
         return mav;
     }
 
@@ -42,9 +43,9 @@ public class LoginController {
      * @return redirects the user to the Main Street or back to the  Resident Sign-In page (with errors associated)
      */
 
-    @PostMapping("/AccessCodeSubmission")
-    public ModelAndView AccessCodeSubmission(
-            @Valid @ModelAttribute("residentsignin") SignInDTO residentsignin,
+    @PostMapping("/UserAccessCodeSubmission")
+    public ModelAndView UserAccessCodeSubmission(
+            @Valid @ModelAttribute("residentsignin") UserSignInDTO residentsignin,
             BindingResult bindingResult,
             Model model,
             HttpSession session
@@ -62,7 +63,7 @@ public class LoginController {
         if (user == null) {
             System.out.println("Invalid Access Code");
             ModelAndView mav = new ModelAndView("residentsignin", model.asMap());
-            mav.addObject("residentsignin", new SignInDTO());
+            mav.addObject("residentsignin", new UserSignInDTO());
             mav.addObject("error", "Invalid access code");
             return mav;
         }
@@ -75,4 +76,84 @@ public class LoginController {
 
         return new ModelAndView("redirect:/main");
     }
+
+    /** Displaying the Organiser Login Page
+     *
+     * @return The organiser login page with the username and access-code for the organiser
+     */
+    @GetMapping("/organiser_login")
+    public ModelAndView organiserLogin(){
+        ModelAndView mav = new ModelAndView("organiserLogin");
+        mav.addObject("organiserlogin", new OrgSignInDTO());
+        return mav;
+    }
+    /** Sends off the Username and Access code submission for an Organiser
+     *
+     * @param organiserlogin Form data bound to the OrgSigInDTO (in the DTO's)
+     * @param bindingResult Contain the validation results of the form
+     * @param model Passing the model to view the organiserLogin page (if there is a problem)
+     * @return redirects the user to the Main Street or back to the Organisation page (with errors associated)
+     */
+
+    @PostMapping("/OrganiserCodeSubmission")
+    public ModelAndView OrganAccessSubmission(@Valid @ModelAttribute ("organiserlogin")OrgSignInDTO organiserlogin, BindingResult bindingResult, Model model) {
+        String Username = organiserlogin.organiser_username;
+        String Accesscode = organiserlogin.organiser_access_code;
+        //Role for the submission
+        String Role = "ORGANISER";
+
+        if (bindingResult.hasErrors()) {
+            ModelAndView mav = new ModelAndView("organiserLogin", model.asMap());
+            System.out.println("Validation Errors Occurred");
+            return mav;
+        }
+        if (!loginRepository.checkOrgAcessCode(Username, Accesscode, Role)) {
+            bindingResult.rejectValue("organiser_access_code", "", "Invalid Username or Access Code");
+            ModelAndView mav = new ModelAndView("organiserLogin", model.asMap());
+            System.out.println("Invalid Username or Access Code");
+            return mav;
+        } else {
+            return new ModelAndView("redirect:/main");
+        }
+    }
+    /** Displaying the Local Administrator Login Page
+     *
+     * @return The Administrator login page with the username and access-code for the local administrator
+     */
+    @GetMapping("/admin_login")
+    public ModelAndView adminLogin(){
+        ModelAndView mav = new ModelAndView("adminLogin");
+        mav.addObject("adminlogin", new OrgSignInDTO());
+        return mav;
+    }
+    /** Sends off the Username and Access code submission for an Administrator
+     *
+     * @param adminlogin Form data bound to the OrgSigInDTO (in the DTO's)
+     * @param bindingResult Contain the validation results of the form
+     * @param model Passing the model to view the adminLogin  page (if there is a problem)
+     * @return redirects the user to the Main Street or back to the Administrator page (with errors associated)
+     */
+    @PostMapping("/AdminCodeSubmission")
+    public ModelAndView AdminAccessSubmission(@Valid @ModelAttribute ("adminlogin")OrgSignInDTO adminlogin, BindingResult bindingResult, Model model) {
+        String Username = adminlogin.organiser_username;
+        String Accesscode = adminlogin.organiser_access_code;
+        //Role for the submission
+        String Role = "ADMIN";
+
+        if (bindingResult.hasErrors()) {
+            ModelAndView mav = new ModelAndView("adminLogin", model.asMap());
+            System.out.println("Validation Errors Occurred");
+            return mav;
+        }
+        if (!loginRepository.checkOrgAcessCode(Username, Accesscode, Role)) {
+            bindingResult.rejectValue("organiser_access_code", "", "Invalid Username or Access Code");
+            ModelAndView mav = new ModelAndView("adminLogin", model.asMap());
+            System.out.println("Invalid Username or Access Code");
+            return mav;
+        } else {
+            return new ModelAndView("redirect:/main");
+        }
+    }
+
+
 }

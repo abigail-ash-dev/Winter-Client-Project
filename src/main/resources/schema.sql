@@ -8,7 +8,6 @@ DROP TABLE IF EXISTS map_blocks;
 DROP TABLE IF EXISTS navigations;
 DROP TABLE IF EXISTS organisations;
 DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS organisers;
 DROP TABLE IF EXISTS customer_login;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -18,14 +17,7 @@ CREATE TABLE IF NOT EXISTS users(
     user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) COMMENT 'Organiser Username',
     access_code VARCHAR(20) COMMENT 'User access code',
-    role VARCHAR(20)
-) ENGINE=InnoDB;
-
--- Organiser Table
-CREATE TABLE IF NOT EXISTS organisers(
-    organiser_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    access_code VARCHAR(20) COMMENT 'Organiser access code',
-    username VARCHAR(100) COMMENT 'Organiser Username'
+    role VARCHAR(20) -- Added role for security reasons
 ) ENGINE=InnoDB;
 
 -- Navigations Table
@@ -44,10 +36,10 @@ CREATE TABLE IF NOT EXISTS organisations (
     business_id VARCHAR(50) UNIQUE COMMENT 'Business ID/business block ID',
     name VARCHAR(100) NOT NULL COMMENT 'Organisation name',
     description TEXT COMMENT 'Organisation description',
-    organisation_organiser_id BIGINT,
+    organiser_id BIGINT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (organisation_organiser_id) REFERENCES organisers(organiser_id) ON DELETE CASCADE
+    FOREIGN KEY (organiser_id) REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Map Blocks Table
@@ -116,7 +108,7 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     INDEX idx_organisation (organisation_id)
 ) ENGINE=InnoDB;
 
---Resident LoginIn Table
+-- Resident LoginIn Table
 Create Table if not exists customer_login(
-    access_code varchar(30) comment 'The Access Code is CaRdiff*r0ck25$'
+    access_code varchar(20) comment 'The Access Code is CaRdiff*r0ck25$'
 ) ENGINE=InnoDB;

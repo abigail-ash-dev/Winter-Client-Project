@@ -38,7 +38,6 @@ ALTER TABLE panel_link AUTO_INCREMENT = 1;
 ALTER TABLE panel_info AUTO_INCREMENT = 1;
 ALTER TABLE panel_promos AUTO_INCREMENT = 1;
 ALTER TABLE users AUTO_INCREMENT = 1;
-ALTER TABLE organisers AUTO_INCREMENT = 1;
 ALTER TABLE customer_login AUTO_INCREMENT = 1;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -1288,6 +1287,6 @@ insert into customer_login (access_code) values ('CaRdiff*r0ck25$') ;
 
 INSERT INTO users (username, access_code, role)
 VALUES
-    (null,'CaRdiff*r0ck25$', 'RESIDENT'),
-    ("Org1",'Org12345', 'ORGANISER'),
-    ("Admin1",'Admin12345', 'ADMIN');
+    (null,'CaRdiff*r0ck25$', 'USER'),
+    ('Org1','Org12345', 'ORGANISER'),
+    ('Admin1','Admin12345', 'ADMIN');
