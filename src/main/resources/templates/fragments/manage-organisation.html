@@ -2,57 +2,24 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Block Editor</title>
-    <link rel="stylesheet" href="/css/DefaultStyle.css">
-    <link rel="stylesheet" href="/css/BlockEditorStyle.css">
+    <title>Manage an organisation block</title>
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
-
-<form class="editor-container" action="/block-editor" method="post">
-    <div class="editor-back-wrapper">
-        <h2 id="editor-title">Manage an Organisation Block</h2>
-        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
-    </div>
-
+<div id="manage-organisation-container" th:fragment="manage-organisation(prefix)">
     <!-- Base Info -->
     <h3>Block Information</h3>
 
-    <label class="editor-label" for="title">Title <span class="require">*</span></label>
-    <input class="editor-input" type="text" id="title" name="title" required placeholder="Organisation Block Name">
+    <label class="editor-label">Title <span class="require">*</span></label>
+    <input class="editor-input" type="text"
+           th:id="${prefix + 'Title'}"
+           th:name="${prefix + '.title'}"
+           required placeholder="Organisation Block Name">
 
-    <label class="editor-label" for="description">Description <span class="require">*</span></label>
-    <textarea class="editor-input" id="description" name="description" rows="3" required placeholder="Brief description of the organisation"></textarea>
-
-    <!-- Location -->
-    <h3>Location</h3>
-
-    <div class="location-select-row">
-        <!-- Main Category -->
-        <div class="location-select-col">
-            <label class="editor-label">Main Category</label>
-            <select class="editor-input" id="mainCategory" name="mainCategory">
-                <option value="Main Street" data-nav-id="1" data-position="00">None (Stay on Main)</option>
-                <option th:each="item : ${hierarchyList}"
-                        th:if="${item.level == 'SECONDARY'}"
-                        th:value="${item.category}"
-                        th:data-nav-id="${item.navigationId}"
-                        th:data-position="${item.position}"
-                        th:text="${item.category}">
-                </option>
-            </select>
-            <input class="editor-input" type="hidden" id="mainNavId" name="mainNavId" value="1">
-        </div>
-
-        <!-- Sub Category -->
-        <div class="location-select-col">
-            <label class="editor-label">Sub Category</label>
-            <select id="subCategory" name="subCategory" class="editor-input location_hidden" disabled>
-                <option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>
-            </select>
-            <input class="editor-input" type="hidden" id="subNavId" name="subNavId">
-        </div>
-    </div>
+    <label class="editor-label">Description <span class="require">*</span></label>
+    <textarea class="editor-input"
+              th:id="${prefix + 'Description'}"
+              th:name="${prefix + '.description'}"
+              rows="3" required placeholder="Brief description of the organisation"></textarea>
 
     <!-- SVG -->
     <h3>SVG Icon</h3>
@@ -60,7 +27,9 @@
         <label class="editor-label">Choose a style:</label>
         <div class="svg-options">
             <label class="editor-label svg-option">
-                <input class="editor-input" type="radio" name="svgChoice" value="original" checked>
+                <input class="editor-input" type="radio"
+                       th:name="${prefix + 'SvgChoice'}"
+                       value="original" checked>
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -81,7 +50,9 @@
             </label>
 
             <label class="editor-label svg-option">
-                <input class="editor-input" type="radio" name="svgChoice" value="chimney">
+                <input class="editor-input" type="radio"
+                       th:name="${prefix + 'SvgChoice'}"
+                       value="chimney">
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -101,7 +72,9 @@
             </label>
 
             <label class="editor-label svg-option">
-                <input class="editor-input" type="radio" name="svgChoice" value="arch">
+                <input class="editor-input" type="radio"
+                       th:name="${prefix + 'SvgChoice'}"
+                       value="arch">
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -125,7 +98,9 @@
             </label>
 
             <label class="editor-label svg-option">
-                <input class="editor-input" type="radio" name="svgChoice" value="awning">
+                <input class="editor-input" type="radio"
+                       th:name="${prefix + 'SvgChoice'}"
+                       value="awning">
                 <svg width="100" height="90" viewBox="0 0 300 280">
                     <g id="store">
                         <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
@@ -153,38 +128,48 @@
         </div>
     </div>
 
-    <input class="editor-input" type="hidden" id="svgData" name="svgData">
+    <input class="editor-input" type="hidden"
+           th:id="${prefix + 'SvgData'}"
+           th:name="${prefix + '.svgData'}">
+
     <!-- Links -->
     <h3>Links</h3>
 
-    <label class="editor-label" for="instagram">Instagram</label>
-    <input class="editor-input" type="text" id="instagram" name="instagram" placeholder="@username">
+    <label class="editor-label">Instagram</label>
+    <input class="editor-input" type="text"
+           th:id="${prefix + 'Instagram'}"
+           th:name="${prefix + '.instagram'}"
+           placeholder="@username">
 
-    <label class="editor-label" for="facebook">Facebook</label>
-    <input class="editor-input" type="text" id="facebook" name="facebook" placeholder="Page name">
+    <label class="editor-label">Facebook</label>
+    <input class="editor-input" type="text"
+           th:id="${prefix + 'Facebook'}"
+           th:name="${prefix + '.facebook'}"
+           placeholder="Page name">
 
     <!-- Address -->
     <h3>Address Info</h3>
 
-    <label class="editor-label" for="address">Address <span class="require">*</span></label>
-    <input class="editor-input" type="text" id="address" name="address" required placeholder="e.g. 10 Church St, CF10 1BG">
+    <label class="editor-label">Address <span class="require">*</span></label>
+    <input class="editor-input" type="text"
+           th:id="${prefix + 'Address'}"
+           th:name="${prefix + '.address'}"
+           required placeholder="e.g. 10 Church St, CF10 1BG">
 
     <!-- Promos -->
     <h3>Promotions</h3>
 
-    <label class="editor-label" for="weeklyPromo">Weekly Promo</label>
-    <input class="editor-input" type="text" id="weeklyPromo" name="weeklyPromo" placeholder="Week Promo text">
+    <label class="editor-label">Weekly Promo</label>
+    <input class="editor-input" type="text"
+           th:id="${prefix + 'WeeklyPromo'}"
+           th:name="${prefix + '.weeklyPromo'}"
+           placeholder="Week Promo text">
 
-    <label class="editor-label" for="dailyPromo">Daily Promo</label>
-    <input class="editor-input" type="text" id="dailyPromo" name="dailyPromo" placeholder="Daily Promo text">
-
-    <!-- Submit Btn -->
-    <button id="editor-submit-btn" type="submit">Create Block</button>
-
-</form>
-<script th:inline="javascript">
-    window.hierarchyList = /*[[${hierarchyList}]]*/ [];
-</script>
-<script src="/js/blockEditor.js"></script>
+    <label class="editor-label">Daily Promo</label>
+    <input class="editor-input" type="text"
+           th:id="${prefix + 'DailyPromo'}"
+           th:name="${prefix + '.dailyPromo'}"
+           placeholder="Daily Promo text">
+</div>
 </body>
 </html>

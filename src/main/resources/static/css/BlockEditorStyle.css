@@ -14,6 +14,17 @@ body {
     color: #222;
 }
 
+.divider {
+    margin: 10px 0 20px 0;
+    width: 100%;
+    height: 2px;
+    background-color: #aaa;
+}
+
+.hidden {
+    display: none;
+}
+
 .editor-container {
     max-width: 720px;
     margin: 32px auto 48px;
@@ -33,13 +44,8 @@ body {
     align-items: center;
 }
 
-#editor-title {
-    font-size: 1.35rem;
-    font-weight: 600;
-    color: #333;
-    margin: 0;
-    padding: 4px 0 6px;
-    letter-spacing: 0.01em;
+.editor-title {
+    margin: 10px 0;
 }
 
 .editor-back-btn {
@@ -86,6 +92,37 @@ body {
 #description {
     resize: vertical;
     min-height: 80px;
+}
+
+/* Block type selecting section */
+.type-selector {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.type-option {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 0.85rem;
+    user-select: none;
+    gap: 6px;
+}
+
+.type-option input {
+    margin: 0;
+}
+
+.type-option span {
+    line-height: 1;
 }
 
 .location-select-row {
@@ -177,8 +214,4 @@ body {
 input::placeholder,
 textarea::placeholder {
     color: #9ea7b3;
-}
-
-.location_hidden {
-    display: none;
 }

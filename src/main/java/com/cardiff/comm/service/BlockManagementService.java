@@ -2,10 +2,11 @@ package com.cardiff.comm.service;
 
 import com.cardiff.comm.dto.BlockHierarchyDTO;
 import com.cardiff.comm.dto.BlockPositionDTO;
+import com.cardiff.comm.dto.NavigationBlockDTO;
+import com.cardiff.comm.dto.OrganisationBlockDTO;
 import com.cardiff.comm.exception.BlockCreationException;
 import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.repository.BlockManagementRepository;
-import com.cardiff.comm.repository.BlockRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,23 +40,41 @@ public class BlockManagementService {
                 .collect(Collectors.toList());
     }
 
+    public String createNavigationBlock(NavigationBlockDTO dto, String navId) {
+        String title = dto.getTitle();
+        String description = dto.getDescription();
+        String svgData = dto.getSvgData();
+
+        executeOrThrow(() -> blockRepository.insertNavigationBlock(title, description, svgData), "insert navigation");
+        String targetId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve navigation ID"));
+
+        BlockPositionDTO navigationPos = updateLastOrganisationPosition(navId);
+        executeOrThrow(() -> blockRepository.insertMapBlock("Navigation", navId, targetId, navigationPos.getNs(), navigationPos.getNr(), navigationPos.getNl(), navigationPos.getPosition(), null), "insert map block");
+
+        BlockPositionDTO labelPos = updateLastLabelPosition(targetId);
+        executeOrThrow(() -> blockRepository.insertMapBlock("Label", targetId, null, labelPos.getNs(), labelPos.getNr(), labelPos.getNl(), labelPos.getPosition(), null), "insert map block");
+        return targetId;
+    }
+
     /**
      * Creates a new organisation block with associated panel data
      * All inserts are wrapped in a transaction - if any fails, all changes are rolled back
-     * @param title       organisation name displayed on the block
-     * @param description brief description of the organisation
-     * @param navId       navigation ID determining street placement
-     * @param svgData     SVG markup for the block's visual icon
-     * @param instagram   Instagram handle (optional)
-     * @param facebook    Facebook page name (optional)
-     * @param address     physical address shown in info panel
-     * @param weeklyPromo weekly promotion text (optional)
-     * @param dailyPromo  daily promotion text (optional)
+     * @param dto       organisation block's data
+     * @param navId     navigation ID determining street placement
      * @throws BlockCreationException if any database insert fails
      */
     @Transactional
-    public void createOrganisationBlock(String title, String description, String navId, String svgData, String instagram, String facebook, String address, String weeklyPromo, String dailyPromo) {
-        BlockPositionDTO pos = updateLastPosition(navId);
+    public void createOrganisationBlock(OrganisationBlockDTO dto, String navId) {
+        String title = dto.getTitle();
+        String description = dto.getDescription();
+        String svgData = dto.getSvgData();
+        String instagram = dto.getInstagram();
+        String facebook = dto.getFacebook();
+        String address = dto.getAddress();
+        String weeklyPromo = dto.getWeeklyPromo();
+        String dailyPromo = dto.getDailyPromo();
+
+        BlockPositionDTO pos = updateLastOrganisationPosition(navId);
         String position = pos.getPosition();
         String businessId = position + "-" + title.toLowerCase().replace(" ", "_");
 
@@ -63,7 +82,7 @@ public class BlockManagementService {
         executeOrThrow(() -> blockRepository.insertOrganisationBlock(businessId, title, description), "insert organisation");
         String orgId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve organisation ID"));
 
-        executeOrThrow(() -> blockRepository.insertMapBlock(navId, pos.getNs(), pos.getNr(), pos.getNl(), position, orgId), "insert map block");
+        executeOrThrow(() -> blockRepository.insertMapBlock("Organisation", navId, null, pos.getNs(), pos.getNr(), pos.getNl(), position, orgId), "insert map block");
         executeOrThrow(() -> blockRepository.insertPanelContent(svgData, title, description, orgId), "insert panel content");
         executeOrThrow(() -> blockRepository.insertPanelInfo(address, orgId), "insert panel info");
 
@@ -79,8 +98,8 @@ public class BlockManagementService {
      * @param navId located info
      * @return created unique data
      */
-    private BlockPositionDTO updateLastPosition(String navId) {
-        BlockPositionDTO last = blockRepository.retrieveLastPosition(navId);
+    private BlockPositionDTO updateLastOrganisationPosition(String navId) {
+        BlockPositionDTO last = blockRepository.retrieveLastOrganisationPosition(navId);
 
         if (last == null) {
             return createPosition("01", null, null);
@@ -96,6 +115,19 @@ public class BlockManagementService {
             return createPosition(ns, increment(nr), null);
         } else {
             return createPosition(increment(ns), null, null);
+        }
+    }
+
+    private BlockPositionDTO updateLastLabelPosition(String navId) {
+        BlockPositionDTO last = blockRepository.retrieveLastNavigationPosition(navId);
+
+        String ns = last.getNs();
+        String nr = last.getNr();
+
+        if (nr != null) {
+            return createPosition(ns, nr, "00");
+        } else {
+            return createPosition(ns, "00", null);
         }
     }
 

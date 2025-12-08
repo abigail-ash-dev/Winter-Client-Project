@@ -1,17 +1,13 @@
 package com.cardiff.comm.repository;
 
 import com.cardiff.comm.dto.*;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,22 +27,22 @@ public class BlockManagementRepository {
      */
     public List<BlockHierarchyDTO> retrieveBlockHierarchy() {
         String sql = """
-            SELECT
-                b.position,
-                n.navigation_id,
-                n.name AS category,
-                n.description,
-                CASE
-                    WHEN n.description LIKE '%category%' THEN 'SECONDARY'
-                    WHEN n.description LIKE '%under%' THEN 'TERTIARY'
-                END AS level,
-                parent.name AS parent
-            FROM navigations n
-            LEFT JOIN map_blocks b ON b.target_navigation_id = n.navigation_id
-            LEFT JOIN navigations parent ON b.current_navigation_id = parent.navigation_id
-            WHERE n.description LIKE '%category%'
-               OR n.description LIKE '%under%'
-    """;
+                        SELECT
+                            b.position,
+                            n.navigation_id,
+                            n.name AS category,
+                            n.description,
+                            CASE
+                                WHEN n.description LIKE '%category%' THEN 'SECONDARY'
+                                WHEN n.description LIKE '%under%' THEN 'TERTIARY'
+                            END AS level,
+                            parent.name AS parent
+                        FROM navigations n
+                        LEFT JOIN map_blocks b ON b.target_navigation_id = n.navigation_id
+                        LEFT JOIN navigations parent ON b.current_navigation_id = parent.navigation_id
+                        WHERE n.description LIKE '%category%'
+                           OR n.description LIKE '%under%'
+                """;
 
         return jdbc.query(sql, (rs, rowNum) -> {
             return BlockHierarchyDTO.builder()
@@ -60,9 +56,9 @@ public class BlockManagementRepository {
         });
     }
 
-
     /**
      * Retrieves the last auto-generated ID from the database
+     *
      * @return Optional containing the ID, or empty if retrieval fails
      */
     public Optional<String> retrieveLastInsertId() {
@@ -75,17 +71,38 @@ public class BlockManagementRepository {
     }
 
     /**
+     * Inserts a new navigation record
+     *
+     * @param name        organisation display name
+     * @param description brief description
+     * @return true if insert succeeds, false otherwise
+     */
+    public boolean insertNavigationBlock(String name, String description, String svg) {
+        String sql = """
+                INSERT INTO navigations (name, description, svg_data)
+                VALUES (?, ?, ?)
+                """;
+        try {
+            jdbc.update(sql, name, description, svg);
+            return true;
+        } catch (DataAccessException e) {
+            return false;
+        }
+    }
+
+    /**
      * Inserts a new organisation record
-     * @param businessId unique business identifier (position + name)
-     * @param name       organisation display name
+     *
+     * @param businessId  unique business identifier (position + name)
+     * @param name        organisation display name
      * @param description brief description
      * @return true if insert succeeds, false otherwise
      */
     public boolean insertOrganisationBlock(String businessId, String name, String description) {
         String sql = """
-            INSERT INTO organisations (business_id, name, description)
-            VALUES (?, ?, ?)
-            """;
+                INSERT INTO organisations (business_id, name, description)
+                VALUES (?, ?, ?)
+                """;
         try {
             jdbc.update(sql, businessId, name, description);
             return true;
@@ -97,17 +114,45 @@ public class BlockManagementRepository {
     /**
      * Retrieves the last block position for a given navigation street
      * Used to calculate the next available position
+     *
      * @param navId navigation(street) ID
      * @return BlockPositionDTO with NS/NR/NL values, or null if street is empty
      */
-    public BlockPositionDTO retrieveLastPosition(String navId) {
+    public BlockPositionDTO retrieveLastOrganisationPosition(String navId) {
         String sql = """
-            SELECT NS, NR, NL 
-            FROM map_blocks 
-            WHERE current_navigation_id = ?
-            ORDER BY position DESC
-            LIMIT 1
-            """;
+                SELECT NS, NR, NL 
+                FROM map_blocks 
+                WHERE current_navigation_id = ?
+                ORDER BY position DESC
+                LIMIT 1
+                """;
+        try {
+            Map<String, Object> last = jdbc.queryForMap(sql, navId);
+            BlockPositionDTO dto = new BlockPositionDTO();
+            dto.setNs((String) last.get("NS"));
+            dto.setNr((String) last.get("NR"));
+            dto.setNl((String) last.get("NL"));
+            return dto;
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Retrieves the last block position for a given navigation street
+     * Used to calculate the next available position
+     *
+     * @param navId navigation(street) ID
+     * @return BlockPositionDTO with NS/NR/NL values, or null if street is empty
+     */
+    public BlockPositionDTO retrieveLastNavigationPosition(String navId) {
+        String sql = """
+                SELECT NS, NR, NL 
+                FROM map_blocks 
+                WHERE target_navigation_id = ?
+                ORDER BY position DESC
+                LIMIT 1
+                """;
         try {
             Map<String, Object> last = jdbc.queryForMap(sql, navId);
             BlockPositionDTO dto = new BlockPositionDTO();
@@ -122,6 +167,7 @@ public class BlockManagementRepository {
 
     /**
      * Inserts a new map block linking an organisation to a street position
+     *
      * @param navId    current navigation/street ID
      * @param ns       Main Street position
      * @param nr       Secondary Road position (nullable)
@@ -130,13 +176,13 @@ public class BlockManagementRepository {
      * @param orgId    organisation ID to link
      * @return true if insert succeeds, false otherwise
      */
-    public boolean insertMapBlock(String navId, String ns, String nr, String nl, String position, String orgId) {
+    public boolean insertMapBlock(String block_type, String navId, String targetNavId, String ns, String nr, String nl, String position, String orgId) {
         String sql = """
-            INSERT INTO map_blocks (block_type, current_navigation_id, organisation_id, NS, NR, NL, position)
-            VALUES ('Organisation', ?, ?, ?, ?, ?, ?)
-            """;
+                INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, organisation_id, NS, NR, NL, position)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """;
         try {
-            jdbc.update(sql, navId, orgId, ns, nr, nl, position);
+            jdbc.update(sql, block_type, navId, targetNavId, orgId, ns, nr, nl, position);
             return true;
         } catch (DataAccessException e) {
             return false;
@@ -145,6 +191,7 @@ public class BlockManagementRepository {
 
     /**
      * Inserts panel content (SVG icon and main text) for an organisation
+     *
      * @param svgData     SVG markup for the block icon
      * @param title       main text title
      * @param description main text content
@@ -153,9 +200,9 @@ public class BlockManagementRepository {
      */
     public boolean insertPanelContent(String svgData, String title, String description, String orgId) {
         String sql = """
-            INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
-            VALUES (?, ?, ?, ?)
-            """;
+                INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+                VALUES (?, ?, ?, ?)
+                """;
         try {
             jdbc.update(sql, orgId, svgData, title, description);
             return true;
@@ -166,15 +213,16 @@ public class BlockManagementRepository {
 
     /**
      * Inserts panel info (address) for an organisation
+     *
      * @param content address text
      * @param orgId   organisation ID
      * @return true if insert succeeds, false otherwise
      */
     public boolean insertPanelInfo(String content, String orgId) {
         String sql = """
-            INSERT INTO panel_info (organisation_id, info_text, info_category)
-            VALUES (?, ?, 'address')
-            """;
+                INSERT INTO panel_info (organisation_id, info_text, info_category)
+                VALUES (?, ?, 'address')
+                """;
         try {
             jdbc.update(sql, orgId, content);
             return true;
@@ -185,6 +233,7 @@ public class BlockManagementRepository {
 
     /**
      * Inserts a social media link for an organisation
+     *
      * @param type    link type (e.g., "Instagram", "Facebook")
      * @param content link content
      * @param orgId   organisation ID
@@ -192,9 +241,9 @@ public class BlockManagementRepository {
      */
     public boolean insertPanelLink(String type, String content, String orgId) {
         String sql = """
-            INSERT INTO panel_link (organisation_id, link_type, link_description)
-            VALUES (?, ?, ?)
-            """;
+                INSERT INTO panel_link (organisation_id, link_type, link_description)
+                VALUES (?, ?, ?)
+                """;
         try {
             jdbc.update(sql, orgId, type, content);
             return true;
@@ -205,6 +254,7 @@ public class BlockManagementRepository {
 
     /**
      * Inserts a promotional text for an organisation
+     *
      * @param type    promo type ("weekly" or "daily")
      * @param content promotional text
      * @param orgId   organisation ID
@@ -212,9 +262,9 @@ public class BlockManagementRepository {
      */
     public boolean insertPanelPromo(String type, String content, String orgId) {
         String sql = """
-            INSERT INTO panel_promos (organisation_id, promo_type, promo_text)
-            VALUES (?, ?, ?)
-            """;
+                INSERT INTO panel_promos (organisation_id, promo_type, promo_text)
+                VALUES (?, ?, ?)
+                """;
         try {
             jdbc.update(sql, orgId, type, content);
             return true;
