@@ -5,6 +5,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Data Transfer Object for creating/updating Organisation blocks
+ * Carries form data from Controller to Service layer
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
