@@ -405,6 +405,7 @@ public class BlockRepository {
                             .svgData(rs.getString("svg_data"))
                             .build();
 
+                    //System.out.println("My navigation ID" + navigationId);
                     //setting target navigation if available
                     long targetNavId = rs.getLong("target_navigation_id");
                     if (!rs.wasNull()) {
@@ -416,6 +417,7 @@ public class BlockRepository {
                     } else if ("Organisation".equals(dto.getBlockType())) {
                         dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
                     }
+
                     // Parse JSON arrays for links and promos
                     try {
                         String linksJson = rs.getString("links");
@@ -603,14 +605,6 @@ public class BlockRepository {
         return result.isEmpty() ? null : result.get(0);
     }
 
-    /*** Update NR position in map_blocks
-    public int updateSecondaryAddress(Long blockId, int newAddress) {
-        String padded = String.format("%02d", newAddress);
-        String sql = "UPDATE map_blocks SET NR = ? WHERE block_id = ?";
-        return jdbc.update(sql, padded, blockId);
-    }
-     */
-
     /**
      * Check if a secondary address (NR) is already used for a navigation lane
      */
@@ -647,7 +641,7 @@ public class BlockRepository {
             dto.setLevel("TERTIARY");
             return dto;
         });
-
+        System.out.println("DEBUG(CONTROLLER2): repository called with navigationId=" + navigationId);
         return result.isEmpty() ? null : result.get(0);
     }
 
@@ -703,42 +697,42 @@ public class BlockRepository {
     /** Get all tertiary streets (lanes under secondary streets) */
     public List<BlockDTO> findAllTertiaryStreets() {
         String sql = """
-        SELECT
-            b.block_id,
-            b.NS,
-            b.NR,
-            b.NL,
-            b.block_type,
-            n_target.name AS street_name
-        FROM map_blocks b
-        LEFT JOIN navigations n_target
-            ON b.target_navigation_id = n_target.navigation_id
-        WHERE b.NR IS NOT NULL   -- belongs to a secondary street
-          AND b.NL IS NULL       -- ensure this is the tertiary street, not a block
-          AND b.block_type = 'Navigation'
-        ORDER BY b.NS, b.NR
+    SELECT
+        b.block_id,
+        b.NS,
+        b.NR,
+        b.NL,
+        b.block_type,
+          b.target_navigation_id,
+        n_target.name AS street_name
+    FROM map_blocks b
+    LEFT JOIN navigations n_target
+        ON b.target_navigation_id = n_target.navigation_id
+    WHERE b.NR IS NOT NULL   -- belongs to a secondary street
+      AND b.NL IS NULL       -- ensure this is a tertiary street, not a block
+      AND b.block_type = 'Navigation'
+    ORDER BY b.NS, b.NR
     """;
 
         return jdbc.query(sql, (rs, rowNum) -> {
             BlockDTO dto = new BlockDTO();
-            dto.setBlockId(rs.getLong("block_id"));
+            dto.setBlockId(rs.getLong("block_id"));  // this will act as navigationId in JS
             dto.setNs(rs.getString("NS"));
-            dto.setNr(rs.getString("NR"));  // tertiary street number (NR)
-            dto.setNl(rs.getString("NL"));  // should be null for tertiary streets
+            dto.setNr(rs.getString("NR"));
+            dto.setNl(rs.getString("NL"));
             dto.setBlockType(rs.getString("block_type"));
             dto.setLevel("TERTIARY");
             dto.setDisplayName(rs.getString("street_name"));
+            dto.setTargetNavigationId(rs.getLong("target_navigation_id"));
+            if (rs.wasNull()) dto.setTargetNavigationId(null);
+
 
             return dto;
         });
     }
 
-
     public int updateFullNavigation(long blockId, String ns, String nr, String nl, String position) {
         String sql = "UPDATE map_blocks SET NS = ?, NR = ?, NL = ?, position = ?, updated_at = NOW() WHERE block_id = ?";
         return jdbc.update(sql, ns, nr, nl, position, blockId);
     }
-
-
-
 }

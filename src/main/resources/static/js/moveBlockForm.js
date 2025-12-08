@@ -8,6 +8,7 @@ function setFromAddress() {
 
     const selectedBlock = blockSelect.options[blockSelect.selectedIndex];
     const addr = selectedBlock.getAttribute("data-address");
+    const navId = selectedBlock.getAttribute("data-navigation-id"); // <-- get nav id
 
     fromAddressInput.value = addr ? addr : "";
     fromStreetInput.value = document.getElementById("select-from-street").value;
@@ -60,25 +61,6 @@ function loadBlocksFromMain() {
     document.getElementById("fromStreet").value = "MAIN";
 }
 
-/* ---------------------------------------
-   LOAD BLOCKS FOR TERTIARY STREET
----------------------------------------- */
-function loadFromTertiaryStreetDropdown() {
-    const drop = document.getElementById("select-from-tertiary-street");
-    drop.innerHTML = '<option value="">--Select Tertiary Street--</option>';
-
-    fetch("/tertiary-streets")
-        .then(r => r.json())
-        .then(data => {
-            data.forEach(street => {
-                const opt = document.createElement("option");
-                opt.value = street.blockId;
-                opt.textContent = street.displayName;
-                drop.appendChild(opt);
-            });
-        });
-}
-
 
 /* ---------------------------------------
    POPULATE SECONDARY STREET LIST (SOURCE)
@@ -123,33 +105,6 @@ function onSecondaryStreetChange() {
         .catch(err => console.error(err));
 }
 
-
-/* ---------------------------------------
-   LOAD BLOCKS FROM A SELECTED SECONDARY STREET
----------------------------------------- */
-function loadBlocksFromSecondaryStreet() {
-    const navId = document.getElementById("select-from-secondary-street").value;
-    const blockSelect = document.getElementById("select-block");
-
-    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
-
-    if (!navId) return;
-
-    fetch(`/street-blocks?navigationId=${navId}`)
-        .then(r => r.json())
-        .then(blocks => {
-            blocks.forEach(b => {
-                const o = document.createElement("option");
-                o.value = b.blockId;
-                o.textContent = b.displayName || b.name;
-                o.setAttribute("data-address", b.address);
-                blockSelect.appendChild(o);
-            });
-        });
-
-    document.getElementById("fromStreet").value = "SECONDARY";
-}
-
 /* ---------------------------------------
    POPULATE TERTIARY STREET LIST (SOURCE)
 ---------------------------------------- */
@@ -162,11 +117,13 @@ function loadFromTertiaryStreetDropdown() {
         .then(data => {
             data.forEach(street => {
                 const opt = document.createElement("option");
-                opt.value = street.blockId;
+                // Use targetNavigationId instead of blockId
+                opt.value = street.targetNavigationId;  // <- correct navigationId
                 opt.textContent = street.displayName;
                 drop.appendChild(opt);
             });
-        });
+        })
+        .catch(err => console.error(err));
 }
 
 /* ---------------------------------------
@@ -174,8 +131,9 @@ function loadFromTertiaryStreetDropdown() {
 ---------------------------------------- */
 function onTertiaryStreetChange() {
     const tertDropdown = document.getElementById("select-from-tertiary-street");
-    const selectedNavId = tertDropdown.value;
+    const selectedNavId = tertDropdown.value;  // now correctly holds navigationId
     const blockSelect = document.getElementById("select-block");
+
 
     blockSelect.innerHTML = '<option value="">--Select Block--</option>';
     document.getElementById("fromAddress").value = "";
@@ -218,7 +176,6 @@ function loadSecondaryStreets() {
             });
         });
 }
-
 
 
 /* ---------------------------------------

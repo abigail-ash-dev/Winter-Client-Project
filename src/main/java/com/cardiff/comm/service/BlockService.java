@@ -203,10 +203,6 @@ public class BlockService {
     /**==================== SECONDARY STREET BLOCKS======*/
     public List<MainStreetSlot> generateSecondaryStreetMap(Long navigationId) {
         List<BlockDTO> secondaryBlocks = blockRepository.findSecondaryStreetBlocksByNavigationId(navigationId);
-       // secondaryBlocks.forEach(b -> {
-        //    System.out.println("BlockID: " + b.getBlockId() + ", Type: " + b.getBlockType() + ", Nr: " + b.getNr() + ", Name: " + b.getDisplayName());
-      //  });
-
 
         int maxAddress = secondaryBlocks.stream()
                 .map(b -> {
@@ -322,13 +318,12 @@ public class BlockService {
 
         List<MainStreetSlot> map = new ArrayList<>();
 
-        // Generate map slots for addresses 1 to 99
         for (int i = 1; i <= 99; i++) {
             final int address = i;
             MainStreetSlot slot = new MainStreetSlot();
             slot.setAddress(address);
 
-            // Find block occupying this tertiary address
+            // Find the block that belongs to this tertiary address
             BlockDTO occupant = tertiaryBlocks.stream()
                     .filter(b -> {
                         try { return Integer.parseInt(b.getNl()) == address; }
@@ -339,7 +334,6 @@ public class BlockService {
 
             slot.setBlock(occupant);
 
-            // Determine if this address can be a valid move
             boolean isEmpty = (occupant == null);
             slot.setValidMove(isEmpty && (address <= maxAddress + 1));
 
@@ -348,6 +342,7 @@ public class BlockService {
 
         return map;
     }
+
 
     @Transactional
     public void moveTertiaryBlock(int fromAddress, int toAddress, Long navigationId, String blockName) {
@@ -411,8 +406,6 @@ public class BlockService {
         System.out.println("Updated Position: " + position + " (NS+NR+NL = " + ns + nr + nl + ")");
         System.out.println("================================");
     }
-
-
 
 
 

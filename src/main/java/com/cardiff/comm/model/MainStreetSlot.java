@@ -14,4 +14,10 @@ public class MainStreetSlot {
     private int address;
     private BlockDTO block;
     private boolean validMove;
+    private Long blockId;
+    private String displayName;
+    private Long targetNavigationId;  // For Navigation blocks - where they lead to
+
+
+
 }
