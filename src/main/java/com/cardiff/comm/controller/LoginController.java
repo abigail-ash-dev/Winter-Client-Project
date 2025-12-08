@@ -151,25 +151,41 @@ public class LoginController {
      * @return redirects the user to the Main Street or back to the Administrator page (with errors associated)
      */
     @PostMapping("/AdminCodeSubmission")
-    public ModelAndView AdminAccessSubmission(@Valid @ModelAttribute ("adminlogin")OrgSignInDTO adminlogin, BindingResult bindingResult, Model model) {
+    public ModelAndView AdminAccessSubmission(
+            @Valid @ModelAttribute ("adminlogin")OrgSignInDTO adminlogin,
+            BindingResult bindingResult,
+            Model model,
+            HttpSession session
+    ) {
         String Username = adminlogin.organiser_username;
         String Accesscode = adminlogin.organiser_access_code;
-        //Role for the submission
-        String Role = "ADMIN";
 
         if (bindingResult.hasErrors()) {
             ModelAndView mav = new ModelAndView("adminLogin", model.asMap());
             System.out.println("Validation Errors Occurred");
             return mav;
         }
+
         if (!loginRepository.checkOrgAcessCode(Username, Accesscode)) {
-            bindingResult.rejectValue("organiser_access_code", "", "Invalid Username or Access Code");
-            ModelAndView mav = new ModelAndView("adminLogin", model.asMap());
+            bindingResult.rejectValue("organiser_access_code", "error.adminLogin", "Invalid Username or Access Code");
             System.out.println("Invalid Username or Access Code");
-            return mav;
-        } else {
-            return new ModelAndView("redirect:/main");
+            return new ModelAndView("adminLogin", model.asMap());
         }
+
+        UserModel user = loginRepository.findByAccessCode(Accesscode);
+
+        if (user == null) {
+            bindingResult.rejectValue("organiser_access_code", "error.adminLogin", "System Error: User not found");
+            return new ModelAndView("adminLogin", model.asMap());
+        }
+
+        session.setAttribute("userId", user.getUserId());
+        session.setAttribute("accessCode", user.getAccessCode());
+        session.setAttribute("role", user.getRole());
+
+        System.out.println("User logged in with role = " + user.getRole());
+
+        return new ModelAndView("redirect:/main");
     }
 
 
