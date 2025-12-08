@@ -36,7 +36,7 @@
         <div class="location-select-col">
             <label class="editor-label">Main Category</label>
             <select class="editor-input" id="mainCategory" name="mainCategory">
-                <option value="Main Street" data-nav-id="1" data-position="00">None (Stay on Main)</option>
+                <option value="Main Street" data-nav-id="1" data-position="00">None (Stay on Main Street)</option>
                 <option th:each="item : ${hierarchyList}"
                         th:if="${item.level == 'SECONDARY'}"
                         th:value="${item.category}"
@@ -49,10 +49,10 @@
         </div>
 
         <!-- Sub Category -->
-        <div class="location-select-col">
+        <div id="subLocationSection" class="location-select-col hidden">
             <label class="editor-label">Sub Category</label>
-            <select id="subCategory" name="subCategory" class="editor-input hidden" disabled>
-                <option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>
+            <select id="subCategory" name="subCategory" class="editor-input">
+                <option value="" data-nav-id="" data-position="">None (Stay on Main Category)</option>
             </select>
             <input class="editor-input" type="hidden" id="subNavId" name="subNavId">
         </div>

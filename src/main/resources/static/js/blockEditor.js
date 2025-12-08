@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const hierarchyList = window.hierarchyList || [];
     const form = document.getElementById('blockEditorForm');
 
@@ -8,12 +8,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function toggleSections() {
         const selectedType = document.querySelector('input[name="typeChoice"]:checked').value;
+        const subLocationSection = document.getElementById('subLocationSection');
 
         if (selectedType === 'Navigation') {
             form.action = '/block-editor/nav';
 
             navigationSection.classList.remove('hidden');
             organisationSection.classList.add('hidden');
+
+            subLocationSection.classList.add('hidden');
 
             // activate navigation section's fields
             navigationSection.querySelectorAll('input, textarea, select').forEach(el => {
@@ -36,6 +39,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             navigationSection.classList.add('hidden');
             organisationSection.classList.remove('hidden');
+
+            subLocationSection.classList.remove('hidden');
 
             // activate organisation section's fields
             organisationSection.querySelectorAll('input, textarea, select').forEach(el => {
@@ -124,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     // prefix list
-    const prefixes = ['firstOrg', 'secondOrg', 'org' , 'nav'];
+    const prefixes = ['firstOrg', 'secondOrg', 'org', 'nav'];
 
     // bind each prefix's SVG initial setting and event
     prefixes.forEach(prefix => {
@@ -135,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function() {
             svgDataInput.value = svgTemplates.original;
 
             svgRadios.forEach(radio => {
-                radio.addEventListener('change', function() {
+                radio.addEventListener('change', function () {
                     svgDataInput.value = svgTemplates[this.value];
                 });
             });
@@ -143,37 +148,30 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // select the main category
-    mainCategory.addEventListener('change', function() {
+    mainCategory.addEventListener('change', function () {
         const selected = this.value;
         const selectedOption = this.options[this.selectedIndex];
 
         mainNavId.value = selectedOption.dataset.navId || '1';
 
-        subCategory.innerHTML = '<option value="" data-nav-id="" data-position="">None (Stay on Secondary)</option>';
-        subCategory.disabled = true;
-        subCategory.classList.add('hidden');
+        subCategory.innerHTML = '<option value="" data-nav-id="" data-position="">None (Stay on Main Category)</option>';
         subNavId.value = '';
 
-        if (selected && mainNavId.value !== '1') {
-            subCategory.disabled = false;
-            subCategory.classList.remove('hidden');
-
-            hierarchyList
-                .filter(item => item.level === 'TERTIARY' && item.parentCategory === selected)
-                .forEach(item => {
-                    subCategory.innerHTML += `<option value="${item.category}" data-nav-id="${item.navigationId}" data-position="${item.position}">${item.category}</option>`;
-                });
-        }
+        hierarchyList
+            .filter(item => item.level === 'TERTIARY' && item.parentCategory === selected)
+            .forEach(item => {
+                subCategory.innerHTML += `<option value="${item.category}" data-nav-id="${item.navigationId}" data-position="${item.position}">${item.category}</option>`;
+            });
     });
 
     // select the subcategory
-    subCategory.addEventListener('change', function() {
+    subCategory.addEventListener('change', function () {
         const selectedOption = this.options[this.selectedIndex];
         subNavId.value = selectedOption.dataset.navId || '';
     });
 
     // handling all svgs when submitting
-    document.querySelector('form').addEventListener('submit', function(e) {
+    document.querySelector('form').addEventListener('submit', function (e) {
         prefixes.forEach(prefix => {
             const selectedRadio = document.querySelector(`input[name="${prefix}SvgChoice"]:checked`);
             const svgDataInput = document.getElementById(prefix + 'SvgData');
