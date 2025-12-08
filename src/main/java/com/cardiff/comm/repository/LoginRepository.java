@@ -73,12 +73,12 @@ public class LoginRepository {
         }
     }
 
-    public Boolean checkOrgAcessCode(String enteredUsername,String enteredAccessCode, String role){
+    public Boolean checkOrgAcessCode(String enteredUsername,String enteredAccessCode){
         String sql = """
-                Select COUNT(*) From users where username =? and access_code = ? and role = ?;
+                Select COUNT(*) From users where username =? and access_code = ?;
         """;
         try{
-            Integer Check = jdbc.queryForObject(sql, Integer.class,enteredUsername, enteredAccessCode, role);
+            Integer Check = jdbc.queryForObject(sql, Integer.class,enteredUsername, enteredAccessCode);
             return Check !=null && Check>0;
 
         } catch (EmptyResultDataAccessException e) {
