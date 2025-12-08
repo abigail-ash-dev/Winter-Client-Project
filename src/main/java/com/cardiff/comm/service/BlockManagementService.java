@@ -40,18 +40,28 @@ public class BlockManagementService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Creates a new Navigation block with its Label block
+     *
+     * @param dto   navigation block data (title, description, svgData)
+     * @param navId parent street's navigation ID where this block will be placed
+     * @return created navigation's ID (used as street ID for child blocks)
+     */
     public String createNavigationBlock(NavigationBlockDTO dto, String navId) {
         String title = dto.getTitle();
         String description = dto.getDescription();
         String svgData = dto.getSvgData();
 
+        // insert into nav table
         executeOrThrow(() -> blockRepository.insertNavigationBlock(title, description, svgData), "insert navigation");
         String targetId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve navigation ID"));
 
-        BlockPositionDTO navigationPos = updateLastOrganisationPosition(navId);
+        // create navigation block in parent street
+        BlockPositionDTO navigationPos = calculateNextBlockPosition(navId);
         executeOrThrow(() -> blockRepository.insertMapBlock("Navigation", navId, targetId, navigationPos.getNs(), navigationPos.getNr(), navigationPos.getNl(), navigationPos.getPosition(), null), "insert map block");
 
-        BlockPositionDTO labelPos = updateLastLabelPosition(targetId);
+        // create label block in the new street
+        BlockPositionDTO labelPos = calculateLabelPosition(targetId);
         executeOrThrow(() -> blockRepository.insertMapBlock("Label", targetId, null, labelPos.getNs(), labelPos.getNr(), labelPos.getNl(), labelPos.getPosition(), null), "insert map block");
         return targetId;
     }
@@ -74,7 +84,7 @@ public class BlockManagementService {
         String weeklyPromo = dto.getWeeklyPromo();
         String dailyPromo = dto.getDailyPromo();
 
-        BlockPositionDTO pos = updateLastOrganisationPosition(navId);
+        BlockPositionDTO pos = calculateNextBlockPosition(navId);
         String position = pos.getPosition();
         String businessId = position + "-" + title.toLowerCase().replace(" ", "_");
 
@@ -94,12 +104,13 @@ public class BlockManagementService {
     }
 
     /**
-     * Updated unique data(ns, nr, nl, position) on the newly created organization block
-     * @param navId located info
-     * @return created unique data
+     * Calculates the next available position for a new block in a street
+     * Position starts from 01 (00 is reserved for Label blocks)
+     * @param navId street's navigation ID
+     * @return next available position (NS/NR/NL)
      */
-    private BlockPositionDTO updateLastOrganisationPosition(String navId) {
-        BlockPositionDTO last = blockRepository.retrieveLastOrganisationPosition(navId);
+    private BlockPositionDTO calculateNextBlockPosition(String navId) {
+        BlockPositionDTO last = blockRepository.findLastBlockPosition(navId);
 
         if (last == null) {
             return createPosition("01", null, null);
@@ -118,8 +129,15 @@ public class BlockManagementService {
         }
     }
 
-    private BlockPositionDTO updateLastLabelPosition(String navId) {
-        BlockPositionDTO last = blockRepository.retrieveLastNavigationPosition(navId);
+    /**
+     * Calculates the Label block position for a new street
+     * Label position is based on parent Navigation block's position with 00 suffix
+     *
+     * @param targetNavId the new street's navigation ID
+     * @return Label block position (ends with 00)
+     */
+    private BlockPositionDTO calculateLabelPosition(String targetNavId) {
+        BlockPositionDTO last = blockRepository.findNavigationBlockPosition(targetNavId);
 
         String ns = last.getNs();
         String nr = last.getNr();

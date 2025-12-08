@@ -112,13 +112,13 @@ public class BlockManagementRepository {
     }
 
     /**
-     * Retrieves the last block position for a given navigation street
-     * Used to calculate the next available position
+     * Finds the last block position in a specific street
+     * Used to calculate the next block's position
      *
-     * @param navId navigation(street) ID
-     * @return BlockPositionDTO with NS/NR/NL values, or null if street is empty
+     * @param navId current street's navigation ID
+     * @return last block's NS/NR/NL values, null if street is empty
      */
-    public BlockPositionDTO retrieveLastOrganisationPosition(String navId) {
+    public BlockPositionDTO findLastBlockPosition(String navId) {
         String sql = """
                 SELECT NS, NR, NL 
                 FROM map_blocks 
@@ -139,13 +139,13 @@ public class BlockManagementRepository {
     }
 
     /**
-     * Retrieves the last block position for a given navigation street
-     * Used to calculate the next available position
+     * Finds the position of a Navigation block in its parent street
+     * Used when creating Label block to inherit parent's position info
      *
-     * @param navId navigation(street) ID
-     * @return BlockPositionDTO with NS/NR/NL values, or null if street is empty
+     * @param navId the Navigation block's ID to look up
+     * @return NS/NR/NL values of the Navigation block, null if not found
      */
-    public BlockPositionDTO retrieveLastNavigationPosition(String navId) {
+    public BlockPositionDTO findNavigationBlockPosition(String navId) {
         String sql = """
                 SELECT NS, NR, NL 
                 FROM map_blocks 
@@ -166,23 +166,25 @@ public class BlockManagementRepository {
     }
 
     /**
-     * Inserts a new map block linking an organisation to a street position
+     * Inserts a new map_block record
      *
-     * @param navId    current navigation/street ID
-     * @param ns       Main Street position
-     * @param nr       Secondary Road position (nullable)
-     * @param nl       Tertiary Lane position (nullable)
-     * @param position full position code
-     * @param orgId    organisation ID to link
+     * @param blockType    block type (Label, Navigation, Organisation)
+     * @param navId        current street's navigation ID
+     * @param targetNavId  target navigation ID (only for Navigation type, null otherwise)
+     * @param ns           Main Street position (00-99)
+     * @param nr           Secondary Road position (00-99, nullable)
+     * @param nl           Tertiary Lane position (00-99, nullable)
+     * @param position     full position code (NS + NR + NL)
+     * @param orgId        organisation ID (only for Organisation type, null otherwise)
      * @return true if insert succeeds, false otherwise
      */
-    public boolean insertMapBlock(String block_type, String navId, String targetNavId, String ns, String nr, String nl, String position, String orgId) {
+    public boolean insertMapBlock(String blockType, String navId, String targetNavId, String ns, String nr, String nl, String position, String orgId) {
         String sql = """
                 INSERT INTO map_blocks (block_type, current_navigation_id, target_navigation_id, organisation_id, NS, NR, NL, position)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try {
-            jdbc.update(sql, block_type, navId, targetNavId, orgId, ns, nr, nl, position);
+            jdbc.update(sql, blockType, navId, targetNavId, orgId, ns, nr, nl, position);
             return true;
         } catch (DataAccessException e) {
             return false;
