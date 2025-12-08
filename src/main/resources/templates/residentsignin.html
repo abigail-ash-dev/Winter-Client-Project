@@ -14,11 +14,14 @@
     <div th:replace="fragments/bg-sun :: bg-sun"></div>
     <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
 </div>
+<!-- Navigation Area to other Login Pages -->
+<a href="/organiser_login" class="Login_inButtons">Organiser Login</a>
+<a href="/admin_login" class="Login_inButtons">Local Admin Login</a>
 <!-- Resident Sign Up Form -->
 <h2 id="residentLogInHeader"> Resident Sign In</h2>
-<form action="/AccessCodeSubmission" method="post" th:object="${residentsignin}" onsubmit="return validate()" id="residentSignInForm">
+<form action="/UserAccessCodeSubmission" method="post" th:object="${residentsignin}" id="residentSignInForm" onsubmit="return validate()">
     <label name="Access_code">
-    <input type="password"  id="resident_access_code" placeholder="Enter your local access Code" required="required" th:field="*{access_code} " maxlength="20"/>
+    <input type="password"  id="resident_access_code" placeholder="Enter your Local Access Code" required="required" th:field="*{access_code} " maxlength="20"/>
         <div th:errors="*{access_code}" th:if="${#fields.hasErrors('access_code')}">Access Code Error</div>
     </label><br>
     <!-- Button for showing the Access Code -->

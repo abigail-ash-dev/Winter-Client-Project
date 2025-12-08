@@ -38,7 +38,7 @@ public class BlockDTO {
     private String title;           // Organisation name
     private String description;
     private String infoText;        // Additional info (e.g., address)
-    private String svgData;
+    private String svgData;         // SVG Icons
     private List<LinkDTO> links;    // Social Media info
     private List<PromoDTO> promos;
     private String displayName;
