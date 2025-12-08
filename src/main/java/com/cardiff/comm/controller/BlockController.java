@@ -346,18 +346,26 @@ public class BlockController {
         ModelAndView mav = new ModelAndView("moveBlocks");
 
         List<BlockModel> mainBlocks = blockService.getMainBlocks();
-        List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(1L);
-        List<MainStreetSlot> tertiaryBlocks = blockService.generateTertiaryStreetMap(1L);
+        List<MainStreetSlot> secondaryBlocks = new ArrayList<>();
+        List<MainStreetSlot> tertiaryBlocks = new ArrayList<>();
         List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null)
                 .stream()
                 .filter(b -> b instanceof NavigationBlockModel)
                 .map(b -> (NavigationBlockModel) b)
                 .collect(Collectors.toList());
 
+        List<NavigationBlockModel> tertiaryStreets = blockService.getNavigationTertiaryBlocks(null).stream()
+                .filter(b -> b instanceof NavigationBlockModel)
+                .map(b -> (NavigationBlockModel) b)
+                .collect(Collectors.toList());
+
+
         mav.addObject("mainBlocks", mainBlocks);
         mav.addObject("secondaryBlocks", secondaryBlocks);
         mav.addObject("tertiaryBlocks", tertiaryBlocks);
         mav.addObject("secondaryStreets", secondaryStreets);
+        mav.addObject("tertiaryStreets", tertiaryStreets);
+
         return mav;
     }
 }

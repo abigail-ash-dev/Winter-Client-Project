@@ -72,6 +72,15 @@
             </th:block>
         </select>
 
+        <!-- Destination Tertiary Streets -->
+        <select id="select-tertiary-street" style="display:none;" onchange="loadAvailableAddresses()">
+            <option value="">--Select Tertiary Street--</option>
+            <th:block th:each="t : ${tertiaryBlocks}">
+                <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
+            </th:block>
+        </select>
+
+
         <!-- Destination Address -->
         <label for="select-address">Available Slot:</label>
         <select id="select-address">

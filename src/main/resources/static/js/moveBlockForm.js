@@ -177,6 +177,26 @@ function loadSecondaryStreets() {
         });
 }
 
+/* ---------------------------------------
+   LOAD TERTIARY STREETS (DESTINATION)
+---------------------------------------- */
+function loadTertiaryStreets() {
+    const tertDropdown = document.getElementById("select-tertiary-street");
+    tertDropdown.innerHTML = '<option value="">--Select Tertiary Street--</option>';
+
+    fetch("/tertiary-streets")
+        .then(res => res.json())
+        .then(data => {
+            if (!Array.isArray(data)) return;
+
+            data.forEach(street => {
+                const option = document.createElement("option");
+                option.value = street.targetNavigationId;   // correct navigationId
+                option.textContent = street.displayName;
+                tertDropdown.appendChild(option);
+            });
+        });
+}
 
 /* ---------------------------------------
    DESTINATION STREET CHANGE
@@ -184,17 +204,23 @@ function loadSecondaryStreets() {
 function onStreetTypeChange() {
     const street = document.getElementById("select-street").value;
     const secondaryDropdown = document.getElementById("select-secondary-street");
+    const tertiaryDropdown = document.getElementById("select-tertiary-street");
+
+    // Reset both dropdowns
+    secondaryDropdown.style.display = "none";
+    tertiaryDropdown.style.display = "none";
 
     if (street === "SECONDARY") {
         secondaryDropdown.style.display = "inline";
         loadSecondaryStreets();
-    } else {
-        secondaryDropdown.style.display = "none";
-        loadAvailableAddresses();
     }
+    else if (street === "TERTIARY") {
+        tertiaryDropdown.style.display = "inline";
+        loadTertiaryStreets();
+    }
+
+    loadAvailableAddresses();
 }
-
-
 
 /* ---------------------------------------
    LOAD AVAILABLE DESTINATION ADDRESSES
@@ -205,8 +231,13 @@ function loadAvailableAddresses() {
 
     if (street === "MAIN") {
         navigationId = "";
-    } else if (street === "SECONDARY") {
+    }
+    else if (street === "SECONDARY") {
         navigationId = document.getElementById("select-secondary-street").value;
+        if (!navigationId) return;
+    }
+    else if (street === "TERTIARY") {
+        navigationId = document.getElementById("select-tertiary-street").value;
         if (!navigationId) return;
     }
 
@@ -226,8 +257,6 @@ function loadAvailableAddresses() {
             });
         });
 }
-
-
 
 /* ---------------------------------------
    MOVE BLOCK
