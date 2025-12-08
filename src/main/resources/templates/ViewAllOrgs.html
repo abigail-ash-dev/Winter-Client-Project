@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>View All Organisations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .org-table {
+            max-width: 1250px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        h1.page-title {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 24px;
+            border-bottom: 2px solid #4CAF50;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        thead tr {
+            background-color: #2c3e50;
+            color: #ffffff;
+            text-align: left;
+        }
+
+        th {
+            padding: 15px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+            cursor: default;
+        }
+
+        th.sortable {
+            cursor: pointer;
+        }
+
+        th.sortable:hover {
+            background-color: #34495e;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eeeeee;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-of-type(even) {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f8e9;
+            transition: background-color 0.2s ease;
+        }
+
+        th:nth-child(1) {
+            width: 5%;
+        }
+
+        th:nth-child(4) {
+            width: 10%;
+        }
+
+        td:nth-child(1) {
+            text-align: center;
+            font-weight: bold;
+            color: #777;
+        }
+
+        th:nth-child(5) {
+            width: 30%;
+        }
+
+        .btn-view {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 5px;
+            margin-bottom: 0;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-view:hover {
+            background-color: #45a049;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-delete:hover {
+            background-color: #c82333;
+            transform: translateY(-1px);
+        }
+
+        th:last-child, td:last-child {
+            text-align: center;
+            white-space: nowrap;
+            width: 1%;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-title {
+            margin-top: 0;
+            color: #c0392b;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-cancel {
+            padding: 8px 16px;
+            background-color: #f1f1f1;
+            color: #333;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-cancel:hover {
+            background-color: #e2e2e2;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background-color: #f1f1f1;
+            border-color: #ccc;
+        }
+
+        .page-btn.active {
+            background-color: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+        }
+
+        .page-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            background-color: #fafafa;
+        }
+    </style>
+</head>
+<body>
+
+<!--<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>-->
+
+<main class="org-table">
+    <h1 class="page-title">Organisation Directory</h1>
+
+    <div class="table-wrapper">
+        <table id="orgTable">
+            <thead>
+            <tr>
+                <th class="sortable">ID</th>
+                <th class="sortable">Name</th>
+                <th class="sortable">Street</th>
+                <th class="sortable">Location</th>
+                <th>Description</th>
+                <th>Address</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <tr th:each="org : ${organisations}">
+                <td th:text="${org.blockId}">1</td>
+                <td th:text="${org.title}">Name</td>
+                <td th:text="${org.mainCategory}">Main</td>
+                <td th:text="${org.address}">100000</td>
+                <td th:text="${org.description}">Description</td>
+                <td th:text="${org.infoText}">Address</td>
+                <td>
+                    <a class="btn-view" th:href="@{/block_editor}">View / Edit</a>
+
+                    <button class="btn-delete"
+                            type="button"
+                            th:onclick="'openDeleteModal(' + ${org.blockId} + ')'">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-wrapper">
+        <div class="pagination-info" id="pageInfo">Showing 1 to 20 of 35 entries</div>
+        <div class="pagination-controls" id="paginationControls">
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-box">
+            <div style="font-size: 3rem; color: #e74c3c; margin-bottom: 10px;">&#9888;</div>
+            <h3 class="modal-title">Delete Organisation?</h3>
+            <p class="modal-text">
+                Are you sure you want to remove this organisation?<br>
+                <strong>This action cannot be undone.</strong>
+            </p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <form action="/organisation/delete" method="post">
+                    <input type="hidden" id="modalBlockId" name="blockId" value="" />
+                    <button type="submit" class="btn-delete">Yes, Delete It</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const rowsPerPage = 20;
+    let currentPage = 1;
+    let allRows = [];
+
+    const modal = document.getElementById('deleteModal');
+    const inputField = document.getElementById('modalBlockId');
+
+    function openDeleteModal(id) {
+        inputField.value = id;
+        modal.style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+        modal.style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) closeDeleteModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const table = document.getElementById('orgTable');
+        const tBody = table.tBodies[0];
+        allRows = Array.from(tBody.querySelectorAll('tr'));
+
+        const headers = table.querySelectorAll('th.sortable');
+        let asc = true;
+
+        headers.forEach((header, index) => {
+            header.addEventListener('click', () => {
+                sortColumn(index, asc);
+                asc = !asc;
+                headers.forEach(h => h.innerHTML = h.innerHTML.replace(' ▲', '').replace(' ▼', ''));
+                header.innerHTML += asc ? ' ▲' : ' ▼';
+            });
+        });
+
+        updateTableDisplay();
+    });
+
+    function updateTableDisplay() {
+        const tBody = document.getElementById('orgTable').tBodies[0];
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        tBody.innerHTML = "";
+
+        const paginatedItems = allRows.slice(start, end);
+        paginatedItems.forEach(row => tBody.appendChild(row));
+
+        renderPaginationControls();
+    }
+
+    function renderPaginationControls() {
+        const controls = document.getElementById('paginationControls');
+        const info = document.getElementById('pageInfo');
+        const totalPages = Math.ceil(allRows.length / rowsPerPage);
+
+        const start = (currentPage - 1) * rowsPerPage + 1;
+        const end = Math.min(start + rowsPerPage - 1, allRows.length);
+        info.innerText = `Showing ${start} to ${end} of ${allRows.length} entries`;
+
+        controls.innerHTML = "";
+
+        const prevBtn = document.createElement('button');
+        prevBtn.innerText = "Previous";
+        prevBtn.className = "page-btn";
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = () => { if(currentPage > 1) { currentPage--; updateTableDisplay(); }};
+        controls.appendChild(prevBtn);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.innerText = i;
+            btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+            btn.onclick = () => { currentPage = i; updateTableDisplay(); };
+            controls.appendChild(btn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.innerText = "Next";
+        nextBtn.className = "page-btn";
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = () => { if(currentPage < totalPages) { currentPage++; updateTableDisplay(); }};
+        controls.appendChild(nextBtn);
+    }
+
+    function sortColumn(column, asc = true) {
+        const dirModifier = asc ? 1 : -1;
+
+        allRows.sort((a, b) => {
+            const aColText = a.querySelector(`td:nth-child(${column + 1})`).textContent.trim();
+            const bColText = b.querySelector(`td:nth-child(${column + 1})`).textContent.trim();
+
+            if (!isNaN(parseFloat(aColText)) && !isNaN(parseFloat(bColText))) {
+                return (parseFloat(aColText) - parseFloat(bColText)) * dirModifier;
+            }
+            return aColText.localeCompare(bColText) * dirModifier;
+        });
+
+        currentPage = 1;
+        updateTableDisplay();
+    }
+</script>
+
+</body>
+</html>

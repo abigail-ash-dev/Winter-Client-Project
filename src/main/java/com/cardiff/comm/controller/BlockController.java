@@ -3,6 +3,7 @@ package com.cardiff.comm.controller;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
 
+import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BlockController {
     private final BlockService blockService;
+    private final BlockRepository blockRepository;
 
     /**
      * Main page - Displays Main Street
@@ -79,6 +81,34 @@ public class BlockController {
         List<BlockModel> tertiaryBlocks = blockService.getNavigationTertiaryBlocks(navigationId);
         mav.addObject("tertiaryBlocks", tertiaryBlocks);
         return mav;
+    }
+
+    /**
+     * View all Organisations
+     *
+     * Retrieves all organisations and their information from the database and sends it to the ViewAllOrgs.html page
+     *
+     * @return All organisations
+     */
+    @GetMapping("/ViewAllOrgs")
+    public ModelAndView ViewAllOrgs() {
+        ModelAndView mav = new ModelAndView("ViewAllOrgs");
+        mav.addObject("organisations", blockRepository.findAllOrganisations());
+        return mav;
+    }
+
+    /**
+     * Delete Organisation
+     *
+     * Deletes an organisation based on its block ID
+     *
+     * @param blockId ID of the block to be deleted
+     * @return Redirects back to the ViewAllOrgs.html page
+     */
+    @PostMapping("/organisation/delete")
+    public String deleteOrganisation(@RequestParam("blockId") Long blockId) {
+        blockRepository.deleteOrganisationById(blockId);
+        return "redirect:/ViewAllOrgs";
     }
 }
 
