@@ -100,16 +100,21 @@ function onStreetTypeChange() {
 /**
  * Load available addresses for destination selection based on street type
  */
-function loadAvailableAddresses() {
-    const street = document.getElementById("select-street").value;
+function loadAvailableAddresses(street = null) {
+    if (!street) {
+        street = document.getElementById("select-street")?.value;
+    }
+
+    if (!street) return;
+
     let url = `/available-slots?street=${street}`;
 
     if (street === "SECONDARY") {
-        const val = document.getElementById("select-secondary-street").value;
+        const val = document.getElementById("select-secondary-street")?.value;
         if (!val) return;
         url += `&navigationId=${parseInt(val)}`;
     } else if (street === "TERTIARY") {
-        const val = document.getElementById("select-tertiary-street").value;
+        const val = document.getElementById("select-tertiary-street")?.value;
         if (!val) return;
         url += `&navigationId=${parseInt(val)}`;
     }
@@ -118,6 +123,7 @@ function loadAvailableAddresses() {
         .then(r => r.json())
         .then(slots => {
             const addressSelect = document.getElementById("select-address");
+            if (!addressSelect) return;
             addressSelect.innerHTML = '<option value="">--Select Address--</option>';
             if (!Array.isArray(slots)) return;
             slots.forEach(slot => {
@@ -324,9 +330,17 @@ function dropMain(event) {
                     window.mainBlocks = slots;
                     showMainStreetGrid();
                     loadFromMainStreetDropdown();
-                    loadAvailableAddresses();
 
-                    // Show notification here
+                    // ✅ Update the "from" inputs
+                    const fromStreetInput = document.getElementById("fromStreet");
+                    const fromAddressInput = document.getElementById("fromAddress");
+                    if (fromStreetInput) fromStreetInput.value = "MAIN";
+                    if (fromAddressInput) fromAddressInput.value = fromAddress;
+
+                    // ✅ Load available addresses explicitly for MAIN
+                    loadAvailableAddresses("MAIN");
+
+                    // Show notification
                     showNotification(`Block ${blockName} moved from ${fromAddress} to ${targetAddress}`);
                 });
         })
