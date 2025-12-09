@@ -54,6 +54,7 @@ p {
     flex-direction: column;
     gap: 16px;
     box-sizing: border-box;
+    margin-top: 30px;
 }
 
 /* Form Elements */
@@ -107,6 +108,7 @@ p {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    margin-top: 30px;
 }
 
 /* Notification Title */

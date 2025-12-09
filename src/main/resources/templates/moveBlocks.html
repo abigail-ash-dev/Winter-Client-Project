@@ -5,7 +5,8 @@
     <title>Move Blocks</title>
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" th:href="@{/css/moveBlocks.css}">
+    <link rel="stylesheet" href="/css/moveBlocks.css">
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
 
 </head>
 
@@ -16,15 +17,14 @@
 
 <main class="container">
 
-    <h1>Move Blocks</h1>
-    <p>Select a source street and block, then choose a destination street and address.</p>
-
 
         <!-- FLEX WRAPPER FOR FORM + NOTIFICATION-->
     <div class="flex-wrapper">
 
         <!-- MOVE BLOCK FORM  -->
         <div class="move-block-form">
+            <h1>Move Blocks</h1>
+            <p>Select a source street and block, then choose a destination street and address.</p>
             <!-- Hidden Inputs for tracking selections -->
             <input type="hidden" id="fromStreet">
             <input type="hidden" id="fromAddress">

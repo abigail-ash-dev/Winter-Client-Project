@@ -1,8 +1,6 @@
 package com.cardiff.comm.repository;
 
-import com.cardiff.comm.dto.BlockDTO;
-import com.cardiff.comm.dto.LinkDTO;
-import com.cardiff.comm.dto.PromoDTO;
+import com.cardiff.comm.dto.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.List;
+import java.util.*;
 
 /**
  * Repository for block data access
@@ -180,10 +178,6 @@ public class BlockRepository {
                         ON o.organisation_id = pc.organisation_id
                     LEFT JOIN panel_info pi
                         ON o.organisation_id = pi.organisation_id
-                    LEFT JOIN block_labels bl
-                        ON b.NS = bl.NS
-                        AND b.NR = bl.NR
-                        AND bl.NL IS NULL
                     WHERE b.current_navigation_id = ?
                       AND b.NL IS NULL
                     ORDER BY CASE WHEN b.NR = '00' THEN 0 ELSE 1 END, b.NR;
@@ -333,6 +327,59 @@ public class BlockRepository {
         }, blockId);
     }
 
+    /**
+     * Find All Organisation
+     *
+     * Finds all organisations in the database and returns selected information in ascending order based on the Block ID.
+     * The data selected are: ID, Name, Description, Address, Street Name, Position(NS, NR,NL).
+     * Combines data from: panel_info, map_blocks and navigations.
+     *
+     * @return Selected Organisation Information sorted in ascending order based on the block ID
+     */
+    public List<BlockDTO> findAllOrganisations(){
+        String sql = """
+           SELECT 
+               o.organisation_id,
+               o.name,
+               o.description,
+               pi.info_text AS address,
+               n.name AS street_name,
+               b.position AS full_code
+           FROM organisations o
+           LEFT JOIN panel_info pi
+                ON o.organisation_id = pi.organisation_id
+           LEFT JOIN map_blocks b
+                ON o.organisation_id = b.organisation_id
+           LEFT JOIN navigations n
+                ON b.current_navigation_id = n.navigation_id
+           ORDER BY o.organisation_id ASC
+        """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            return BlockDTO.builder()
+                    .blockId(rs.getLong("organisation_id"))
+                    .title(rs.getString("name"))
+                    .description(rs.getString("description"))
+                    .infoText(rs.getString("address"))
+                    .mainCategory(rs.getString("street_name"))
+                    .address(rs.getString("full_code"))
+                    .build();
+        });
+    }
+
+    /**
+     * Delete Organisation By ID
+     *
+     * Gets an ID as argument and uses it to find the organisation to be deleted. Then deletes it from the database and updates the database.
+     * In our case, the delete is not permanent since the session gets refreshed. When it is not refreshed the delete is permanent
+     *
+     * @param organisationId Organisation ID of the Organisation that will be deleted
+     */
+    public void deleteOrganisationById(Long organisationId) {
+        String sql = "DELETE FROM organisations WHERE organisation_id = ?";
+        jdbc.update(sql, organisationId);
+    }
+
     public List<BlockDTO> findTertiaryLaneBlocksByNavigationId(Long navigationId) {
         String sql = """
                 
@@ -340,13 +387,28 @@ public class BlockRepository {
                             b.block_id,
                             b.position AS address,
                             b.NS, b.NR, b.NL, b.block_type, b.target_navigation_id,
-                            n_target.name AS main_category,
-                            NULL AS sub_category,
+                            CASE
+                                WHEN n_target.name IS NOT NULL THEN n_target.name
+                                WHEN o.name IS NOT NULL THEN o.name
+                                WHEN b.block_type = 'Label' THEN n_current.name
+                                ELSE 'Unnamed Block'
+                            END AS main_category,
+                            n_target.name AS sub_category,
                             'TERTIARY' AS level,
                             pc.main_text_title AS title,
-                            o.description,
+                            CASE
+                                WHEN b.block_type = 'Label' THEN n_current.description
+                                WHEN b.block_type = 'Navigation' THEN n_target.description
+                                WHEN b.block_type = 'Organisation' THEN o.description
+                                ELSE NULL
+                            END AS description,
                             pi.info_text,
-                            pc.svg_data,
+                            CASE
+                                WHEN b.block_type = 'Label' THEN n_current.svg_data
+                                WHEN b.block_type = 'Navigation' THEN n_target.svg_data
+                                WHEN b.block_type = 'Organisation' THEN pc.svg_data
+                                ELSE NULL
+                            END AS svg_data,
                             (
                                 SELECT JSON_ARRAYAGG(
                                        JSON_OBJECT(
@@ -369,6 +431,8 @@ public class BlockRepository {
                                     WHERE pp.organisation_id = o.organisation_id
                             ) AS promos
                         FROM map_blocks b
+                        LEFT JOIN navigations n_current
+                            ON b.current_navigation_id = n_current.navigation_id
                         LEFT JOIN navigations n_target
                             ON b.target_navigation_id = n_target.navigation_id
                         LEFT JOIN organisations o
@@ -413,7 +477,9 @@ public class BlockRepository {
                     }
                     //Setting displayName based on block type within Tertiary
                     if ("Label".equals(dto.getBlockType())) {
-                        dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Road");
+                        dto.setDisplayName(dto.getMainCategory());
+                    }else if ("Navigation".equals(dto.getBlockType())) {
+                        dto.setDisplayName(dto.getSubCategory() != null ? dto.getSubCategory() : "Back to Secondary");
                     } else if ("Organisation".equals(dto.getBlockType())) {
                         dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
                     }
@@ -460,8 +526,7 @@ public class BlockRepository {
                     .svgData(rs.getString("svg_data"))
                     .build();
 
-
-            // target_navigation_id 추가
+            // add target_navigation_id
             try {
                 long targetNavId = rs.getLong("target_navigation_id");
                 if (!rs.wasNull()) {

@@ -5,13 +5,20 @@
     <title>Tertiary Lane</title>
     <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
     <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
     <link rel="stylesheet" href="/css/BlockStyle.css">
     <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
     <link rel="stylesheet" href="/css/PaginationStyle.css">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-<div th:replace="fragments/notification :: notification-box"></div>
+
+<!--Role Based Header-->
+<!--The correct header is displayed based on the User Role during this session so the user can only access
+    what their role is allowed to access.-->
+<div th:if="${role == 'RESIDENT'}" th:replace="fragments/header-resident :: header"></div>
+<div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
+<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
 
 <!-- Decorations -->
 <div class="sky-decoration-container">
@@ -113,6 +120,8 @@
                 if (url) window.location.href = url;
             }
         </script>
+    </div>
+
     </div>
 </main>
 <script src="/js/organisationPanel.js"></script>
