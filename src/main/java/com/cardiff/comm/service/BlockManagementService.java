@@ -93,7 +93,7 @@ public class BlockManagementService {
         String orgId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve organisation ID"));
 
         executeOrThrow(() -> blockRepository.insertMapBlock("Organisation", navId, null, pos.getNs(), pos.getNr(), pos.getNl(), position, orgId), "insert map block");
-        executeOrThrow(() -> blockRepository.insertPanelContent(svgData, title, description, orgId), "insert panel content");
+        executeOrThrow(() -> blockRepository.insertPanelContent(title, description, orgId), "insert panel content");
         executeOrThrow(() -> blockRepository.insertPanelInfo(address, orgId), "insert panel info");
 
         // selected data INSERT
@@ -164,11 +164,11 @@ public class BlockManagementService {
 
     @Transactional
     public void updateOrganisationBlock(Long orgId, String title, String description, String address,
-                                        String svgData, String instagram, String facebook,
+                                         String instagram, String facebook,
                                         String weeklyPromo, String dailyPromo) {
 
         blockRepository.updateOrganisation(orgId, title, description);
-        blockRepository.updatePanelContent(orgId, svgData, title, description);
+        blockRepository.updatePanelContent(orgId, title, description);
         blockRepository.updatePanelInfo(orgId, address);
 
         blockRepository.deletePanelLinks(orgId);

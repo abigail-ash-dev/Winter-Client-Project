@@ -122,6 +122,7 @@ public class BlockController {
 
         String instagram = "";
         String facebook = "";
+
         if (block.getLinks() != null) {
             instagram = block.getLinks().stream()
                     .filter(l -> "Instagram".equalsIgnoreCase(l.getLinkType()))
@@ -155,7 +156,6 @@ public class BlockController {
             @RequestParam("title") String title,
             @RequestParam("description") String description,
             @RequestParam("address") String address,
-            @RequestParam("svgData") String svgData,
             @RequestParam(value = "instagram", required = false) String instagram,
             @RequestParam(value = "facebook", required = false) String facebook,
             @RequestParam(value = "weeklyPromo", required = false) String weeklyPromo,
@@ -164,7 +164,7 @@ public class BlockController {
     ) {
         try {
             blockManagementService.updateOrganisationBlock(
-                    blockId, title, description, address, svgData,
+                    blockId, title, description, address,
                     instagram, facebook, weeklyPromo, dailyPromo
             );
 

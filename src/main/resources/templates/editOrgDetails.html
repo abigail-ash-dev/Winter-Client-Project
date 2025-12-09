@@ -76,33 +76,28 @@
             <input type="text" class="editor-input" name="address" th:value="${block.infoText}" required>
         </div>
 
-        <div class="form-group">
-            <label class="editor-label">SVG Icon Data</label>
-            <textarea class="editor-input" name="svgData" style="min-height: 80px; font-family: monospace; font-size: 12px;" th:text="${block.svgData}"></textarea>
-        </div>
-
         <h2 class="section-title">Social Media</h2>
 
-        <div class="form-group" th:with="insta=${block.links != null ? block.links.![linkType == 'Instagram' ? url : null].?[#this != null][0] : ''}">
+        <div class="form-group">
             <label class="editor-label">Instagram URL</label>
-            <input type="text" class="editor-input" name="instagram" th:value="${insta}">
+            <input type="text" class="editor-input" name="instagram" th:value="${instagramVal}">
         </div>
 
-        <div class="form-group" th:with="fb=${block.links != null ? block.links.![linkType == 'Facebook' ? url : null].?[#this != null][0] : ''}">
+        <div class="form-group">
             <label class="editor-label">Facebook URL</label>
-            <input type="text" class="editor-input" name="facebook" th:value="${fb}">
+            <input type="text" class="editor-input" name="facebook" th:value="${facebookVal}">
         </div>
 
         <h2 class="section-title">Promotions</h2>
 
-        <div class="form-group" th:with="weekly=${block.promos != null ? block.promos.![type == 'weekly' ? text : null].?[#this != null][0] : ''}">
+        <div class="form-group">
             <label class="editor-label">Weekly Promo</label>
-            <input type="text" class="editor-input" name="weeklyPromo" th:value="${weekly}">
+            <input type="text" class="editor-input" name="weeklyPromo" th:value="${weeklyVal}">
         </div>
 
-        <div class="form-group" th:with="daily=${block.promos != null ? block.promos.![type == 'daily' ? text : null].?[#this != null][0] : ''}">
+        <div class="form-group">
             <label class="editor-label">Daily Promo</label>
-            <input type="text" class="editor-input" name="dailyPromo" th:value="${daily}">
+            <input type="text" class="editor-input" name="dailyPromo" th:value="${dailyVal}">
         </div>
 
         <button type="submit" class="btn-save">Save Changes</button>

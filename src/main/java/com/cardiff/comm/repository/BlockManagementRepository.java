@@ -200,13 +200,13 @@ public class BlockManagementRepository {
      * @param orgId       organisation ID
      * @return true if insert succeeds, false otherwise
      */
-    public boolean insertPanelContent(String svgData, String title, String description, String orgId) {
+    public boolean insertPanelContent(String title, String description, String orgId) {
         String sql = """
-                INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
+                INSERT INTO panel_content (organisation_id, main_text_title, main_text_content)
                 VALUES (?, ?, ?, ?)
                 """;
         try {
-            jdbc.update(sql, orgId, svgData, title, description);
+            jdbc.update(sql, orgId, title, description);
             return true;
         } catch (DataAccessException e) {
             return false;
@@ -242,10 +242,8 @@ public class BlockManagementRepository {
      * @return true if insert succeeds, false otherwise
      */
     public boolean insertPanelLink(String type, String content, String orgId) {
-        String sql = """
-                INSERT INTO panel_link (organisation_id, link_type, link_description)
-                VALUES (?, ?, ?)
-                """;
+        // We standardized on 'link_url' to fix the inconsistency
+        String sql = "INSERT INTO panel_link (organisation_id, link_type, link_url) VALUES (?, ?, ?)";
         try {
             jdbc.update(sql, orgId, type, content);
             return true;
@@ -280,12 +278,12 @@ public class BlockManagementRepository {
         jdbc.update(sql, name, description, orgId);
     }
 
-    public void updatePanelContent(Long orgId, String svgData, String title, String content) {
-        String sql = "UPDATE panel_content SET svg_data = ?, main_text_title = ?, main_text_content = ? WHERE organisation_id = ?";
-        int updated = jdbc.update(sql, svgData, title, content, orgId);
+    public void updatePanelContent(Long orgId, String title, String content) {
+        String sql = "UPDATE panel_content SET main_text_title = ?, main_text_content = ? WHERE organisation_id = ?";
+        int updated = jdbc.update(sql, title, content, orgId);
 
         if (updated == 0) {
-            insertPanelContent(svgData, title, content, String.valueOf(orgId));
+            insertPanelContent(title, content, String.valueOf(orgId));
         }
     }
 
