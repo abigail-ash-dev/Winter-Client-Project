@@ -250,7 +250,7 @@ function showMainStreetGrid() {
     const container = document.getElementById("main-street-grid");
     container.innerHTML = `
         <h2>Main Street Grid</h2>
-        <a href="/"><button type="button">Back to Home</button></a>
+         <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
     fetch("/main-blocks")
@@ -452,7 +452,7 @@ function showSecondaryStreetGrid(navId) {
 
     gridContainer.innerHTML = `
         <h2>Secondary Street Grid</h2>
-        <a href="/secondary?navigationId=${navId}"><button type="button">Back to Secondary Overview</button></a>
+          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
     fetch(`/secondary-blocks?navigationId=${navId}`)
@@ -637,7 +637,7 @@ function showTertiaryStreetGrid(navId) {
 
     gridContainer.innerHTML = `
         <h2>Tertiary Street Grid</h2>
-        <a href="/tertiary?navigationId=${navId}"><button type="button">Back to Tertiary Overview</button></a>
+          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
     fetch(`/tertiary-blocks?navigationId=${navId}`)
