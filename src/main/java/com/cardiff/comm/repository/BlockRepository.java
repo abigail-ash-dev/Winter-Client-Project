@@ -568,21 +568,6 @@ public class BlockRepository {
         return max == null ? 0 : max;
     }
 
-    /**
-     * Update main street address for a block
-     */
-    public int updateMainAddress(long blockId, int newAddress) {
-        String padded = String.format("%02d", newAddress);
-        String sql = "UPDATE map_blocks SET NS = ?, position = ? WHERE block_id = ?";
-        return jdbc.update(sql, padded, padded, blockId);
-    }
-
-    /**
-     * Check if a main street address is already occupied
-     */
-    public boolean isAddressOccupied(int address) {
-        return getBlockByMainAddress(address) != null;
-    }
 
 /**============MOVING SECONDARY STREET BLOCKS====================*/
     /** Get a secondary block by NR and navigationId */
@@ -624,7 +609,6 @@ public class BlockRepository {
     }
 
     /**============MOVING TERTIARY STREET BLOCKS====================*/
-    /** Get block using tertiary address (NL) */
     /** Get a tertiary block by NL and navigationId */
     public BlockDTO getBlockByTertiaryAddress(int address, Long navigationId) {
         String padded = String.format("%02d", address);
@@ -649,12 +633,6 @@ public class BlockRepository {
     /** Check if tertiary address is already taken */
     public boolean isTertiaryAddressOccupied(int address, Long navigationId) {
         return getBlockByTertiaryAddress(address, navigationId) != null;
-    }
-
-    /** Update tertiary street address (NL) for a block */
-    public int updateTertiaryAddress(Long blockId, int newAddress) {
-        String sql = "UPDATE map_blocks SET NL = ?, updated_at = NOW() WHERE block_id = ?";
-        return jdbc.update(sql, newAddress, blockId);
     }
 
     public int getMaxTertiaryAddress(Long navigationId) {
