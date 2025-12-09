@@ -189,6 +189,9 @@ async function moveBlockToStreet() {
             loadAvailableAddresses();
         }
 
+        //Show notification for dropdown move
+        showNotification(`Block ${blockName} moved from address ${fromAddress} to address ${addressSelect.value} `);
+
         // Reset selection
         blockSelect.value = "";
         addressSelect.value = "";
@@ -322,6 +325,9 @@ function dropMain(event) {
                     showMainStreetGrid();
                     loadFromMainStreetDropdown();
                     loadAvailableAddresses();
+
+                    // Show notification here
+                    showNotification(`Block ${blockName} moved from ${fromAddress} to ${targetAddress}`);
                 });
         })
         .finally(() => draggedMainBlockId = null);
@@ -504,6 +510,9 @@ function dropSecondary(event) {
             showSecondaryStreetGrid(navId);
             loadAvailableAddresses();
             loadSecondaryStreetBlocksForFromDropdown(navId);
+
+            //  Show notification here
+            showNotification(`Block ${blockName} moved from ${fromAddress} to ${targetAddress}`);
         })
         .finally(() => draggedBlockId = null);
 }
@@ -685,6 +694,9 @@ function dropTertiary(event) {
             showTertiaryStreetGrid(navId);
             loadAvailableAddresses();
             loadTertiaryStreetBlocksForFromDropdown(navId);
+
+            //  Show notification here
+            showNotification(`Block ${blockName} moved from ${fromAddress} to ${targetAddress}`);
         })
         .finally(() => draggedTertiaryBlockId = null);
 }
