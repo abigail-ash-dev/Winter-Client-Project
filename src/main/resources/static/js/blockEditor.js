@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-
     const hierarchyList = window.hierarchyList || [];
     const form = document.getElementById('blockEditorForm');
 
@@ -225,23 +224,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // handling all svgs when submitting
     document.querySelector('form').addEventListener('submit', function (e) {
-        //-------------------------------------------------------------------------------------------------------------
-        // ---  TO STORE NAME,STREETS AND NAV IDs FOR USE IN MOVEBLOCKORGANISER.JS ---
-        // Determine which prefix to use based on type
-        const selectedType = document.querySelector('input[name="typeChoice"]:checked').value;
-        const mainPrefix = selectedType === 'Navigation' ? 'nav' : 'org';
-        const blockTitleInput = document.getElementById(mainPrefix + 'Title');
-
-        window.latestStreetInfo = {
-            blockName: blockTitleInput ? blockTitleInput.value : '',  // gets the block name
-            mainStreet: mainCategory.value,
-            subStreet: subCategory.value,
-            mainNavId: mainNavId.value,
-            subNavId: subNavId.value
-        };
-        console.log('Street info saved:', window.latestStreetInfo);
-        // --- END-----------------------------------------------------------------------------------------------------
-
         prefixes.forEach(prefix => {
             const selectedRadio = document.querySelector(`input[name="${prefix}SvgChoice"]:checked`);
             const svgDataInput = document.getElementById(prefix + 'SvgData');

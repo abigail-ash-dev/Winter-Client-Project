@@ -37,61 +37,13 @@
             <input type="hidden" id="fromAddress">
             <input type="hidden" id="navigationId">
 
-            <!-- From Street Selection -->
-            <label>From Street:</label>
-            <select id="select-from-street" onchange="onFromStreetChange()">
-                <option value="">--Select Source Street--</option>
-                <option value="MAIN">Main Street</option>
-                <option value="SECONDARY">Secondary Street</option>
-                <option value="TERTIARY">Tertiary Street</option>
-            </select>
-
-            <!-- Secondary Street Dropdown -->
-            <select id="select-from-secondary-street" style="display:none;" onchange="onSecondaryStreetChange()">
-                <option value="">--Select Secondary Street--</option>
-                <th:block th:each="s : ${secondaryStreets}">
-                    <option th:value="${s.blockId}" th:text="${s.displayName}"></option>
-                </th:block>
-            </select>
-
-            <!-- Tertiary Street Dropdown -->
-            <select id="select-from-tertiary-street" style="display:none;" onchange="onTertiaryStreetChange()">
-                <option value="">--Select Tertiary Street--</option>
-                <th:block th:each="t : ${tertiaryBlocks}">
-                    <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
-                </th:block>
-            </select>
-
-            <!-- Block Selection -->
-            <label>Select Block:</label>
-            <select id="select-block" onchange="setFromAddress()">
-                <option value="">--Select Block--</option>
-            </select>
-
-            <!-- Destination Street Selection -->
-            <label>Move To Street:</label>
-            <select id="select-street" onchange="onStreetTypeChange()">
-                <option value="">--Select Destination Street--</option>
-                <option value="MAIN">Main Street</option>
-                <option value="SECONDARY">Secondary Street</option>
-                <option value="TERTIARY">Tertiary Street</option>
-            </select>
-
-            <!-- Destination Secondary Street Dropdown -->
-            <select id="select-secondary-street" style="display:none;" onchange="onSecondaryStreetDestinationChange(this.value)">
-                <option value="">--Select Secondary Street--</option>
-                <th:block th:each="nav : ${secondaryStreets}">
-                    <option th:value="${nav.blockId}" th:text="${nav.displayName}"></option>
-                </th:block>
-            </select>
-
-            <!-- Destination Tertiary Street Dropdown -->
-            <select id="select-tertiary-street" style="display:none;" onchange="onTertiaryStreetDestinationChange(this.value)">
-                <option value="">--Select Tertiary Street--</option>
-                <th:block th:each="t : ${tertiaryBlocks}">
-                    <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
-                </th:block>
-            </select>
+            <select id="select-from-street" style="display:none;"></select>
+            <select id="select-from-secondary-street" style="display:none;"></select>
+            <select id="select-from-tertiary-street" style="display:none;"></select>
+            <select id="select-block" style="display:none;"></select>
+            <select id="select-street" style="display:none;"></select>
+            <select id="select-secondary-street" style="display:none;"></select>
+            <select id="select-tertiary-street" style="display:none;"></select>
 
             <!-- Available Address Selection -->
             <label>Available Slot:</label>
@@ -125,13 +77,52 @@
 
 <!-- Scripts -->
 <script th:src="@{/js/notification.js}"></script>
-<script th:src="@{/js/blockEditor.js}"></script>
-<script th:src="@{/js/moveBlockForm.js}"></script>
+<script th:src="@{/js/moveBlocksOrganiser.js}"></script>
 
 <script th:inline="javascript">
     window.mainBlocks = /*[[${mainBlocks}]]*/ [];
     window.secondaryBlocks = /*[[${secondaryBlocks}]]*/ [];
     window.tertiaryBlocks = /*[[${tertiaryBlocks}]]*/ [];
+
+    // Call after all relevant data is set
+    document.addEventListener("DOMContentLoaded", function () {
+        const storedInfo = localStorage.getItem('latestStreetInfo');
+        if (storedInfo) {
+            window.latestStreetInfo = JSON.parse(storedInfo);
+            console.log("Latest street info:", window.latestStreetInfo);
+
+            // Populate hidden dropdowns
+            if (typeof populateHiddenDropdowns === "function") {
+                populateHiddenDropdowns();
+            }
+
+            // Log the populated dropdowns
+            const hiddenDropdowns = [
+                "select-from-street",
+                "select-from-secondary-street",
+                "select-from-tertiary-street",
+                "select-block",
+                "select-street",
+                "select-secondary-street",
+                "select-tertiary-street"
+            ];
+
+            hiddenDropdowns.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const values = Array.from(select.options).map(opt => ({
+                    value: opt.value,
+                    text: opt.text,
+                    selected: opt.selected
+                }));
+                console.log(`Dropdown "${id}":`, values);
+            });
+
+            loadCorrectStreetGrid();  // if you want the grids to reflect this data
+        } else {
+            console.warn("No stored street info found.");
+        }
+    });
 </script>
 
 </body>
