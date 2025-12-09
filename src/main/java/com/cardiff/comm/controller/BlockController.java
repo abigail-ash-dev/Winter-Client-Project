@@ -1,5 +1,6 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.dto.BlockDTO;
 import com.cardiff.comm.dto.NavigationBlockDTO;
 import com.cardiff.comm.dto.OrganisationBlockDTO;
 import com.cardiff.comm.exception.BlockCreationException;
@@ -104,6 +105,24 @@ public class BlockController {
     }
 
     /**
+     * Organiser Dashboard: View My Organisations
+     * URL: /viewOrgBlocks_Organiser
+     */
+    @GetMapping("/viewOrgBlocks_Organiser")
+    public ModelAndView viewOrgBlocksOrganiser(HttpSession session) {
+        ModelAndView mav = new ModelAndView("viewOrgBlocks_Organiser"); // Points to the simplified HTML file
+        Long userId = (Long) session.getAttribute("userId");
+        String role = (String) session.getAttribute("role");
+
+        if (userId != null && "ORGANISER".equals(role)) {
+            mav.addObject("organisations", blockRepository.findOrganisationsByOrganiserId(userId));
+        } else {
+            return new ModelAndView("redirect:/organiserLogin");
+        }
+        return mav;
+    }
+
+    /**
      * Editing Organisation Block page - Add and Modify organisation blocks
      * GET /block-editor
      */
@@ -112,6 +131,14 @@ public class BlockController {
         ModelAndView mav = new ModelAndView("blockEditor");
         List<BlockHierarchyModel> hierarchyList = blockManagementService.getBlockHierarchyList();
         mav.addObject("hierarchyList", hierarchyList);
+        return mav;
+    }
+
+    @GetMapping("/organisation/view/{id}")
+    public ModelAndView viewOrganisation(@PathVariable("id") Long id) {
+        ModelAndView mav = new ModelAndView("viewOrgDetails");
+        BlockDTO block = blockRepository.findOrganisationDetailsById(id);
+        mav.addObject("block", block);
         return mav;
     }
 
@@ -159,7 +186,8 @@ public class BlockController {
             @RequestParam(value = "secondOrg.weeklyPromo", required = false) String secondOrgWeeklyPromo,
             @RequestParam(value = "secondOrg.dailyPromo", required = false) String secondOrgDailyPromo,
 
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpSession session
     ) {
         String navDescription = (subNavId == null || subNavId.isEmpty())
                 ? navTitle + " category"
@@ -173,6 +201,7 @@ public class BlockController {
 
         String currentNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
         String targetId;
+        Long userId = (Long) session.getAttribute("userId");
 
         try {
             targetId = blockManagementService.createNavigationBlock(navDto, currentNavId);
@@ -197,7 +226,7 @@ public class BlockController {
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(firstOrg, targetId);
+            blockManagementService.createOrganisationBlock(firstOrg, targetId,userId);
             redirectAttributes.addFlashAttribute("successMessage", "First Organisation Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -219,7 +248,7 @@ public class BlockController {
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(secondOrg, targetId);
+            blockManagementService.createOrganisationBlock(secondOrg, targetId, userId);
             redirectAttributes.addFlashAttribute("successMessage", "Second Organisation Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -248,7 +277,8 @@ public class BlockController {
             @RequestParam(value = "org.facebook", required = false) String facebook,
             @RequestParam(value = "org.weeklyPromo", required = false) String weeklyPromo,
             @RequestParam(value = "org.dailyPromo", required = false) String dailyPromo,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpSession session
     ) {
         OrganisationBlockDTO orgData = OrganisationBlockDTO.builder()
                 .title(title)
@@ -262,9 +292,10 @@ public class BlockController {
                 .build();
 
         String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
+        Long userId = (Long) session.getAttribute("userId");
 
         try {
-            blockManagementService.createOrganisationBlock(orgData, finalNavId);
+            blockManagementService.createOrganisationBlock(orgData, finalNavId,userId);
             redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
