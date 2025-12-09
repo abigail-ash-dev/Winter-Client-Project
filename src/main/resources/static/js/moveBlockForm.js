@@ -1,24 +1,22 @@
-/* ---------------------------------------
-   SET FROM ADDRESS
----------------------------------------- */
+/*==============================================================
+                    SET FROM ADDRESS
+================================================================*/
 function setFromAddress() {
     const blockSelect = document.getElementById("select-block");
     const fromAddressInput = document.getElementById("fromAddress");
     const fromStreetInput = document.getElementById("fromStreet");
 
     const selectedBlock = blockSelect.options[blockSelect.selectedIndex];
-    const addr = selectedBlock.getAttribute("data-address");
-    const navId = selectedBlock.getAttribute("data-navigation-id"); // <-- get nav id
+    const addr = selectedBlock?.getAttribute("data-address");
+    const navId = selectedBlock?.getAttribute("data-navigation-id");
 
-    fromAddressInput.value = addr ? addr : "";
+    fromAddressInput.value = addr || "";
     fromStreetInput.value = document.getElementById("select-from-street").value;
 }
 
-
-
-/* ---------------------------------------
-   HANDLE FROM-STREET CHANGE
----------------------------------------- */
+/*==============================================================
+                    HANDLE FROM-STREET CHANGE
+================================================================*/
 function onFromStreetChange() {
     const fromStreet = document.getElementById("select-from-street").value;
 
@@ -26,7 +24,6 @@ function onFromStreetChange() {
     const tertDropdown = document.getElementById("select-from-tertiary-street");
     const blockSelect = document.getElementById("select-block");
 
-    // Reset
     blockSelect.innerHTML = '<option value="">--Select Block--</option>';
     document.getElementById("fromStreet").value = "";
     document.getElementById("fromAddress").value = "";
@@ -34,7 +31,7 @@ function onFromStreetChange() {
     tertDropdown.style.display = "none";
 
     if (fromStreet === "MAIN") {
-        loadBlocksFromMain();
+        loadFromMainStreetDropdown();
     } else if (fromStreet === "SECONDARY") {
         secDropdown.style.display = "inline";
         loadFromSecondaryStreetDropdown();
@@ -42,27 +39,44 @@ function onFromStreetChange() {
     } else if (fromStreet === "TERTIARY") {
         tertDropdown.style.display = "inline";
         loadFromTertiaryStreetDropdown();
-        tertDropdown.addEventListener("change", onTertiaryStreetChange); // attach listener
+        tertDropdown.addEventListener("change", onTertiaryStreetChange);
     }
 }
-
-
+/*==============================================================
+                    MAIN STREET DROPDOWN
+================================================================*/
 /* ---------------------------------------
-   LOAD BLOCKS FOR MAIN STREET
+   LOAD BLOCKS FROM MAIN STREET (SOURCE)
 ---------------------------------------- */
-function loadBlocksFromMain() {
-    const blockSelect = document.getElementById("select-block");
+function loadFromMainStreetDropdown() {
+    const drop = document.getElementById("select-block");
+    const selectedValue = drop.value; // preserve current selection
 
-    (window.mainBlocks || []).forEach(b => {
-        const o = document.createElement("option");
-        o.value = b.blockId;
-        o.textContent = b.displayName;
-        o.setAttribute("data-address", b.address);
-        blockSelect.appendChild(o);
-    });
+    drop.innerHTML = '<option value="">--Select Block--</option>';
 
-    document.getElementById("fromStreet").value = "MAIN";
+    fetch("/main-blocks")
+        .then(r => r.json())
+        .then(slots => {
+            slots.forEach(slot => {
+
+                // ONLY show non-empty slots
+                if (!slot.block) return;
+
+                const opt = document.createElement("option");
+                opt.value = slot.block.blockId;
+                opt.textContent = slot.block.displayName;
+                opt.setAttribute("data-address", slot.address);
+                drop.appendChild(opt);
+            });
+
+            // Restore previous selection if it still exists
+            if (selectedValue) {
+                drop.value = selectedValue;
+            }
+        })
+        .catch(err => console.error("Error loading main blocks:", err));
 }
+
 
 
 /* ---------------------------------------
@@ -204,28 +218,35 @@ function loadTertiaryStreets() {
         });
 }
 
-/* ---------------------------------------
-   DESTINATION STREET CHANGE
----------------------------------------- */
+/*==============================================================
+                    DESTINATION STREET HANDLERS
+================================================================*/
 function onStreetTypeChange() {
     const street = document.getElementById("select-street").value;
-    const secondaryDropdown = document.getElementById("select-secondary-street");
-    const tertiaryDropdown = document.getElementById("select-tertiary-street");
+    const secDropdown = document.getElementById("select-secondary-street");
+    const tertDropdown = document.getElementById("select-tertiary-street");
 
-    // Reset both dropdowns
-    secondaryDropdown.style.display = "none";
-    tertiaryDropdown.style.display = "none";
+    secDropdown.style.display = "none";
+    tertDropdown.style.display = "none";
 
-    if (street === "SECONDARY") {
-        secondaryDropdown.style.display = "inline";
-        loadSecondaryStreets();
+    switch(street) {
+        case "MAIN":
+            showMainStreetGrid();
+            loadFromMainStreetDropdown();
+            loadAvailableAddresses();
+            break;
+        case "SECONDARY":
+            secDropdown.style.display = "inline";
+            loadSecondaryStreets();
+            break;
+        case "TERTIARY":
+            tertDropdown.style.display = "inline";
+            loadTertiaryStreets();
+            break;
+        default:
+            document.getElementById("select-block").innerHTML = '<option value="">--Select Block--</option>';
+            document.getElementById("main-street-grid").innerHTML = "";
     }
-    else if (street === "TERTIARY") {
-        tertiaryDropdown.style.display = "inline";
-        loadTertiaryStreets();
-    }
-
-    loadAvailableAddresses();
 }
 
 /* ---------------------------------------
@@ -233,21 +254,20 @@ function onStreetTypeChange() {
 ---------------------------------------- */
 function loadAvailableAddresses() {
     const street = document.getElementById("select-street").value;
-    let navigationId = null;
+    let url = `/available-slots?street=${street}`;
 
-    if (street === "MAIN") {
-        navigationId = null;
-    } else if (street === "SECONDARY") {
+    if (street === "SECONDARY") {
         const val = document.getElementById("select-secondary-street").value;
-        if (!val) return; // nothing selected yet
-        navigationId = parseInt(val);
+        if (!val) return;
+        url += `&navigationId=${parseInt(val)}`;
     } else if (street === "TERTIARY") {
         const val = document.getElementById("select-tertiary-street").value;
-        if (!val) return; // nothing selected yet
-        navigationId = parseInt(val); // must be a number
+        if (!val) return;
+        url += `&navigationId=${parseInt(val)}`;
     }
+    // MAIN street: do not add navigationId at all
 
-    fetch(`/available-slots?street=${street}&navigationId=${navigationId}`)
+    fetch(url)
         .then(r => r.json())
         .then(slots => {
             const addressSelect = document.getElementById("select-address");
@@ -259,13 +279,12 @@ function loadAvailableAddresses() {
                 option.textContent = slot.address;
                 addressSelect.appendChild(option);
             });
-        });
+        })
+        .catch(err => console.error(err));
 }
 
 
-/* ---------------------------------------
-   MOVE BLOCK
----------------------------------------- */
+
 /* ---------------------------------------
    MOVE BLOCK TO STREET (UPDATED)
 ---------------------------------------- */
@@ -327,23 +346,22 @@ async function moveBlockToStreet() {
 
         alert(msg);
 
-        // Update the UI after moving
+        // ---------------- UPDATE UI BASED ON STREET ----------------
         if (streetSelect.value === "SECONDARY") {
-            if (navigationId) {
-                showSecondaryStreetGrid(navigationId);
-                loadAvailableAddresses();
-                loadSecondaryStreetBlocksForFromDropdown(navigationId);
-            }
+            showSecondaryStreetGrid(navigationId);
+            loadAvailableAddresses();
+            loadSecondaryStreetBlocksForFromDropdown(navigationId);
         } else if (streetSelect.value === "TERTIARY") {
-            if (navigationId) {
-                showTertiaryStreetGrid(navigationId);
-                loadAvailableAddresses();
-                loadTertiaryStreetBlocksForFromDropdown(navigationId);
-            }
-        } else {
-            // For MAIN street, just reload available addresses
+            showTertiaryStreetGrid(navigationId);
+            loadAvailableAddresses();
+            loadTertiaryStreetBlocksForFromDropdown(navigationId);
+        } else if (streetSelect.value === "MAIN") {
+            // FIX: Refresh MAIN street grid and dropdown
+            showMainStreetGrid();
+            loadFromMainStreetDropdown();
             loadAvailableAddresses();
         }
+        // -----------------------------------------------------------
 
         // Reset selections
         blockSelect.value = "";
@@ -355,6 +373,7 @@ async function moveBlockToStreet() {
         alert("Network error: " + err.message);
     }
 }
+
 
 /* ---------------------------------------
    HANDLE SECONDARY STREET DESTINATION CHANGE
@@ -667,6 +686,173 @@ function dropTertiary(event) {
             draggedTertiaryBlockId = null;
         });
 }
+/*==============================================================
+                    MAIN STREET
+================================================================ */
+// Populate Main Street block dropdown
+function populateMainStreetBlocks() {
+    const blockSelect = document.getElementById("select-block");
+    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
 
+    (window.mainBlocks || []).forEach(slot => {
+        const option = document.createElement("option");
 
+        // Use slot.block if it exists, otherwise fallback to address
+        const blockId = slot.block ? slot.block.blockId : slot.address;
+        const displayName = slot.block ? slot.block.displayName : `Empty-${String(slot.address).padStart(2, '0')}`;
+
+        option.value = blockId;
+        option.textContent = displayName;
+        option.setAttribute("data-address", slot.address);
+        blockSelect.appendChild(option);
+    });
+
+    document.getElementById("fromStreet").value = "MAIN";
+}
+
+// Render Main Street grid
+function showMainStreetGrid() {
+    const container = document.getElementById("main-street-grid");
+    container.innerHTML = "";
+
+    fetch("/main-blocks")
+        .then(res => res.json())
+        .then(slots => {
+            if (!slots.length) {
+                container.innerHTML = "<p>No blocks found.</p>";
+                return;
+            }
+
+            const lastOccupiedIndex = slots.reduce((last, slot, idx) => slot.block ? idx : last, -1);
+            let gridHtml = '<div class="street-grid">';
+
+            slots.forEach((slot, idx) => {
+                const address = slot.address;
+                const isOccupied = !!slot.block;
+
+                if (!isOccupied && idx > lastOccupiedIndex + 1) return;
+
+                const extraClass = isOccupied ? ' occupied' : ' empty';
+                const displayName = isOccupied ? slot.block.displayName : 'Empty';
+
+                gridHtml += `<div class="slot${extraClass}" data-address="${address}">`;
+                gridHtml += `<div class="slot-index">${address}</div>`;
+
+                if (isOccupied) {
+                    gridHtml += `<div class="block-card" data-blockid="${slot.block.blockId}" draggable="true" ondragstart="startMainDrag(event)">
+                                    <div class="block-title">${displayName}</div>
+                                 </div>`;
+                } else {
+                    gridHtml += `<div class="empty-slot" ondragover="allowMainDrop(event)" ondrop="dropMain(event)">
+                                    <div class="empty-indicator-wrapper">
+                                        <svg class="empty-indicator" width="40" height="40" viewBox="0 0 40 40">
+                                            <circle cx="20" cy="20" r="9" stroke="#2e7d32" stroke-width="2" fill="transparent"/>
+                                            <path d="M14 20 L20 14 L26 20" stroke="#2e7d32" stroke-width="2" fill="none"/>
+                                        </svg>
+                                        <div class="drop-label">DROP HERE</div>
+                                    </div>
+                                 </div>`;
+                }
+
+                gridHtml += '</div>'; // end slot
+            });
+
+            gridHtml += '</div>'; // end street-grid
+            container.innerHTML = gridHtml;
+        })
+        .catch(err => console.error("Error rendering main street grid:", err));
+}
+
+/*==============================================================
+                    MAIN STREET DRAG & DROP
+================================================================*/
+let draggedMainBlockId = null;
+
+function startMainDrag(event) {
+    const blockCard = event.target.closest('.block-card');
+    if (!blockCard) return;
+    draggedMainBlockId = blockCard.dataset.blockid;
+    event.dataTransfer.setData("text/plain", draggedMainBlockId);
+    event.dataTransfer.effectAllowed = "move";
+}
+
+function allowMainDrop(event) {
+    event.preventDefault();
+}
+
+function dropMain(event) {
+    event.preventDefault();
+    if (!draggedMainBlockId) return;
+
+    const slot = event.currentTarget.closest('.slot');
+    if (!slot) return;
+
+    const targetAddress = parseInt(slot.dataset.address);
+
+    // Get dragged block info
+    const draggedBlockCard = document.querySelector(`.block-card[data-blockid="${draggedMainBlockId}"]`);
+    const fromAddress = parseInt(draggedBlockCard.closest('.slot').dataset.address);
+    const blockName = draggedBlockCard.querySelector('.block-title').textContent;
+
+    fetch("/move-main-block", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            from: fromAddress,
+            to: targetAddress,
+            blockName: blockName
+        })
+    })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+
+            // Fetch updated main blocks and redraw grid
+            fetch("/main-blocks")
+                .then(res => res.json())
+                .then(slots => {
+                    // Update global mainBlocks
+                    window.mainBlocks = slots;
+
+                    // Redraw grid
+                    const container = document.getElementById("main-street-grid");
+                    container.innerHTML = "";
+                    const lastOccupiedIndex = slots.reduce((last, slot, idx) => slot.block ? idx : last, -1);
+                    let gridHtml = '<div class="street-grid">';
+                    slots.forEach((slot, idx) => {
+                        const address = slot.address;
+                        const isOccupied = !!slot.block;
+                        if (!isOccupied && idx > lastOccupiedIndex + 1) return;
+                        const extraClass = isOccupied ? ' occupied' : ' empty';
+                        const displayName = isOccupied ? slot.block.displayName : 'Empty';
+                        gridHtml += `<div class="slot${extraClass}" data-address="${address}">`;
+                        gridHtml += `<div class="slot-index">${address}</div>`;
+                        if (isOccupied) {
+                            gridHtml += `<div class="block-card" data-blockid="${slot.block.blockId}" draggable="true" ondragstart="startMainDrag(event)">
+                                        <div class="block-title">${displayName}</div>
+                                     </div>`;
+                        } else {
+                            gridHtml += `<div class="empty-slot" ondragover="allowMainDrop(event)" ondrop="dropMain(event)">
+                                        <div class="empty-indicator-wrapper">
+                                            <svg class="empty-indicator" width="40" height="40" viewBox="0 0 40 40">
+                                                <circle cx="20" cy="20" r="9" stroke="#2e7d32" stroke-width="2" fill="transparent"/>
+                                                <path d="M14 20 L20 14 L26 20" stroke="#2e7d32" stroke-width="2" fill="none"/>
+                                            </svg>
+                                            <div class="drop-label">DROP HERE</div>
+                                        </div>
+                                     </div>`;
+                        }
+                        gridHtml += `</div>`;
+                    });
+                    gridHtml += '</div>';
+                    container.innerHTML = gridHtml;
+
+                    // Update dropdown and addresses
+                    loadFromMainStreetDropdown();
+                    loadAvailableAddresses();
+                });
+        })
+        .catch(err => console.error(err))
+        .finally(() => draggedMainBlockId = null);
+}
 

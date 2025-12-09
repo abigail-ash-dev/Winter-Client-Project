@@ -134,7 +134,39 @@ public class BlockController {
             return ResponseEntity.internalServerError().body("Unexpected error");
         }
     }
+    @GetMapping("/main-blocks")
+    @ResponseBody
+    public List<MainStreetSlot> getMainBlocksForDropdown() {
+        return blockService.generateMainStreetMap();
+    }
 
+
+    /**
+     * Endpoint to move a block inside Main Street via AJAX (drag & drop or form)
+     */
+    @PostMapping("/move-main-block")
+    @ResponseBody
+    public ResponseEntity<String> moveMainBlock(@RequestBody MoveRequest req) {
+        try {
+            // Call service method for moving main street block
+            blockService.moveBlock(
+                    req.getFrom(),
+                    req.getTo(),
+                    req.getBlockName()
+            );
+
+            // Response message
+            String message = req.getBlockName() + " moved from address "
+                    + req.getFrom() + " to address " + req.getTo();
+
+            return ResponseEntity.ok(message);
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
+        }
+    }
     /** ===================== SECONDARY STREET ===================== */
 
     /**
@@ -344,7 +376,7 @@ public class BlockController {
         return blockService.generateSecondaryStreetMap(navigationId);
     }
 
-    /**=======================MAIN MOVEBLOCK======================*****/
+
     /**=======================MAIN MOVEBLOCK======================*****/
     @GetMapping("/move-blocks")
     public ModelAndView moveBlocksPage(

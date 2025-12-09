@@ -91,48 +91,10 @@
 
 
     <!-- =========================================================
-       MAIN  STREET GRID
-    ========================================================== -->
+   MAIN STREET GRID
+========================================================== -->
     <h2>Main Street Grid</h2>
-
-    <div class="street-wrapper">
-        <div class="street-grid">
-            <div th:each="slot : ${streetMap}"
-                 th:attr="data-address=${slot.address}"
-                 class="slot"
-                 th:classappend="${slot.block} ? ' occupied' : ' empty'">
-
-                <div class="slot-index" th:text="${slot.address}">01</div>
-
-                <!-- Occupied -->
-                <div th:if="${slot.block != null}" class="block-card"
-                     th:attr="data-blockid=${slot.block.blockId}"
-                     draggable="true" ondragstart="startDrag(event)">
-                    <div class="block-title" th:text="${slot.block.displayName}">Block</div>
-                </div>
-
-                <!-- Empty -->
-                <div th:if="${slot.block == null}" class="empty-slot"
-                     ondragover="allowDrop(event)" ondrop="drop(event)">
-                    <div class="empty-indicator-wrapper" th:if="${slot.validMove}">
-                        <svg class="empty-indicator" width="40" height="40" viewBox="0 0 40 40">
-                            <circle cx="20" cy="20" r="9" stroke="#2e7d32" stroke-width="2" fill="transparent"/>
-                            <path d="M14 20 L20 14 L26 20" stroke="#2e7d32" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div class="drop-label">DROP HERE</div>
-                    </div>
-
-                    <div class="empty-indicator-wrapper" th:if="${!slot.validMove}">
-                        <svg class="empty-indicator disabled" width="40" height="40" viewBox="0 0 40 40">
-                            <rect x="5" y="5" width="30" height="30" stroke="#bbb" stroke-width="1" fill="#f5f5f5"/>
-                            <line x1="8" y1="8" x2="32" y2="32" stroke="#ddd" stroke-width="2"/>
-                        </svg>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
+    <div id="main-street-grid" class="street-wrapper"></div>
 
     <!-- =========================================================
          SECONDARY STREET GRID
