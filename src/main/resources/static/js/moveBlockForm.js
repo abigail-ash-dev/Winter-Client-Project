@@ -21,9 +21,6 @@ function setFromAddress() {
 /**
  * Handle 'from-street' dropdown change and show relevant sub-street dropdowns
  */
-/**
- * Handle 'from-street' dropdown change and show relevant sub-street dropdowns
- */
 function onFromStreetChange() {
     const fromStreet = document.getElementById("select-from-street").value;
 
@@ -61,6 +58,16 @@ function onFromStreetChange() {
     }
 }
 
+/**
+ * Shows the specified grid and hides the others.
+ * @param {string} gridIdToShow - ID of the grid to display.
+ */
+function showOnlyGrid(gridIdToShow) {
+    const grids = ["main-street-grid", "secondary-street-grid", "tertiary-street-grid"];
+    grids.forEach(id => {
+        document.getElementById(id).style.display = (id === gridIdToShow) ? "block" : "none";
+    });
+}
 
 /*==============================================================
                         DESTINATION STREET HANDLERS
@@ -239,6 +246,7 @@ function populateMainStreetBlocks() {
  * Render Main Street grid
  */
 function showMainStreetGrid() {
+    showOnlyGrid("main-street-grid");
     const container = document.getElementById("main-street-grid");
     container.innerHTML = `
         <h2>Main Street Grid</h2>
@@ -438,6 +446,7 @@ function onSecondaryStreetDestinationChange(navId) {
 
 /* Show secondary street grid */
 function showSecondaryStreetGrid(navId) {
+    showOnlyGrid("secondary-street-grid");
     const gridContainer = document.getElementById("secondary-street-grid");
     if (!navId) { gridContainer.innerHTML = ""; return; }
 
@@ -622,6 +631,7 @@ function onTertiaryStreetDestinationChange(navId) {
 
 /* Show tertiary street grid */
 function showTertiaryStreetGrid(navId) {
+    showOnlyGrid("tertiary-street-grid");
     const gridContainer = document.getElementById("tertiary-street-grid");
     if (!navId) { gridContainer.innerHTML = ""; return; }
 

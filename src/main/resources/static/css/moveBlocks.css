@@ -353,6 +353,21 @@ p {
     margin-top: 2px;
     text-align: center;
 }
+/* Make all grids overlap each other and occupy same spot */
+#street-grids-container .street-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin-bottom: 0; /* remove extra spacing */
+}
+
+/* Hide grids by default if needed */
+#secondary-street-grid,
+#tertiary-street-grid {
+    display: none;
+}
+
 
 /* ==========================================================
    RESPONSIVE DESIGN
