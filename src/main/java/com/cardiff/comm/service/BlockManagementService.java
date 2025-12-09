@@ -162,4 +162,21 @@ public class BlockManagementService {
         return String.format("%02d", Integer.parseInt(value) + 1);
     }
 
+    @Transactional
+    public void updateOrganisationBlock(Long orgId, String title, String description, String address,
+                                        String svgData, String instagram, String facebook,
+                                        String weeklyPromo, String dailyPromo) {
+
+        blockRepository.updateOrganisation(orgId, title, description);
+        blockRepository.updatePanelContent(orgId, svgData, title, description);
+        blockRepository.updatePanelInfo(orgId, address);
+
+        blockRepository.deletePanelLinks(orgId);
+        executeIfPresent(instagram, () -> blockRepository.insertPanelLink("Instagram", instagram, String.valueOf(orgId)), "update Instagram");
+        executeIfPresent(facebook, () -> blockRepository.insertPanelLink("Facebook", facebook, String.valueOf(orgId)), "update Facebook");
+
+        blockRepository.deletePanelPromos(orgId);
+        executeIfPresent(weeklyPromo, () -> blockRepository.insertPanelPromo("weekly", weeklyPromo, String.valueOf(orgId)), "update Weekly");
+        executeIfPresent(dailyPromo, () -> blockRepository.insertPanelPromo("daily", dailyPromo, String.valueOf(orgId)), "update Daily");
+    }
 }

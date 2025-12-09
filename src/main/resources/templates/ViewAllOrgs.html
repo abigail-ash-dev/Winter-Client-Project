@@ -277,7 +277,7 @@
                 <td th:text="${org.description}">Description</td>
                 <td th:text="${org.infoText}">Address</td>
                 <td>
-                    <a class="btn-view" th:href="@{/block_editor}">View / Edit</a>
+                    <a class="btn-view" th:href="@{/organisation/edit/{id}(id=${org.blockId})}">View / Edit</a>
 
                     <button class="btn-delete"
                             type="button"

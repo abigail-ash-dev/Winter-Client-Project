@@ -1,7 +1,6 @@
 package com.cardiff.comm.controller;
 
-import com.cardiff.comm.dto.NavigationBlockDTO;
-import com.cardiff.comm.dto.OrganisationBlockDTO;
+import com.cardiff.comm.dto.*;
 import com.cardiff.comm.exception.BlockCreationException;
 import com.cardiff.comm.model.BlockHierarchyModel;
 import com.cardiff.comm.model.BlockModel;
@@ -113,6 +112,70 @@ public class BlockController {
         List<BlockHierarchyModel> hierarchyList = blockManagementService.getBlockHierarchyList();
         mav.addObject("hierarchyList", hierarchyList);
         return mav;
+    }
+
+    @GetMapping("/organisation/edit/{id}")
+    public ModelAndView editOrganisation(@PathVariable("id") Long id) {
+        ModelAndView mav = new ModelAndView("editOrgDetails");
+        BlockDTO block = blockRepository.findOrganisationDetailsById(id);
+        mav.addObject("block", block);
+
+        String instagram = "";
+        String facebook = "";
+        if (block.getLinks() != null) {
+            instagram = block.getLinks().stream()
+                    .filter(l -> "Instagram".equalsIgnoreCase(l.getLinkType()))
+                    .map(LinkDTO::getUrl).findFirst().orElse("");
+            facebook = block.getLinks().stream()
+                    .filter(l -> "Facebook".equalsIgnoreCase(l.getLinkType()))
+                    .map(LinkDTO::getUrl).findFirst().orElse("");
+        }
+        mav.addObject("instagramVal", instagram);
+        mav.addObject("facebookVal", facebook);
+
+        String weekly = "";
+        String daily = "";
+        if (block.getPromos() != null) {
+            weekly = block.getPromos().stream()
+                    .filter(p -> "weekly".equalsIgnoreCase(p.getType()))
+                    .map(PromoDTO::getText).findFirst().orElse("");
+            daily = block.getPromos().stream()
+                    .filter(p -> "daily".equalsIgnoreCase(p.getType()))
+                    .map(PromoDTO::getText).findFirst().orElse("");
+        }
+        mav.addObject("weeklyVal", weekly);
+        mav.addObject("dailyVal", daily);
+
+        return mav;
+    }
+
+    @PostMapping("/organisation/update")
+    public ModelAndView updateOrganisation(
+            @RequestParam("blockId") Long blockId,
+            @RequestParam("title") String title,
+            @RequestParam("description") String description,
+            @RequestParam("address") String address,
+            @RequestParam("svgData") String svgData,
+            @RequestParam(value = "instagram", required = false) String instagram,
+            @RequestParam(value = "facebook", required = false) String facebook,
+            @RequestParam(value = "weeklyPromo", required = false) String weeklyPromo,
+            @RequestParam(value = "dailyPromo", required = false) String dailyPromo,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            blockManagementService.updateOrganisationBlock(
+                    blockId, title, description, address, svgData,
+                    instagram, facebook, weeklyPromo, dailyPromo
+            );
+
+            redirectAttributes.addFlashAttribute("successMessage", "Organisation updated successfully!");
+            return new ModelAndView("redirect:/organisation/view/" + blockId);
+
+        } catch (Exception e) {
+            log.error("Update failed", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: " + e.getMessage());
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
     }
 
     /**

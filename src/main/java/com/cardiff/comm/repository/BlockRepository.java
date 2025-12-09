@@ -4,6 +4,7 @@ import com.cardiff.comm.dto.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -507,6 +508,82 @@ public class BlockRepository {
                     return dto;
                 }, navigationId
         );
+    }
+
+    /**
+     * Finds full details for an Organisation by its Organisation ID.
+     * Used for the View/Edit pages when coming from the Directory.
+     */
+    public BlockDTO findOrganisationDetailsById(Long organisationId) {
+        String sql = """
+            SELECT
+                o.organisation_id,
+                b.block_id,
+                b.position AS address_code,
+                o.name AS title,
+                o.description,
+                pi.info_text,
+                pc.svg_data,
+                -- Fetch Links as JSON
+                (
+                    SELECT JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'linkType', pl.link_type,
+                            'description', pl.link_description,
+                            'url', pl.link_url
+                        )
+                    )
+                    FROM panel_link pl
+                    WHERE pl.organisation_id = o.organisation_id
+                ) AS links,
+                -- Fetch Promos as JSON
+                (
+                    SELECT JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'text', pp.promo_text,
+                            'type', pp.promo_type
+                        )
+                    )
+                    FROM panel_promos pp
+                    WHERE pp.organisation_id = o.organisation_id
+                ) AS promos
+            FROM organisations o
+            LEFT JOIN map_blocks b ON o.organisation_id = b.organisation_id
+            LEFT JOIN panel_content pc ON o.organisation_id = pc.organisation_id
+            LEFT JOIN panel_info pi ON o.organisation_id = pi.organisation_id
+            WHERE o.organisation_id = ?
+        """;
+
+        try {
+            return jdbc.queryForObject(sql, (rs, rowNum) -> {
+                BlockDTO dto = BlockDTO.builder()
+                        .blockId(rs.getLong("organisation_id")) // Keep using Org ID for the view/edit flow
+                        .title(rs.getString("title"))
+                        .description(rs.getString("description"))
+                        .infoText(rs.getString("info_text"))
+                        .svgData(rs.getString("svg_data"))
+                        .blockType("Organisation")
+                        .build();
+
+                // Parse JSON arrays for links and promos
+                try {
+                    String linksJson = rs.getString("links");
+                    if (linksJson != null && !linksJson.equals("null")) {
+                        dto.setLinks(objectMapper.readValue(linksJson, new TypeReference<List<LinkDTO>>() {}));
+                    }
+                    String promosJson = rs.getString("promos");
+                    if (promosJson != null && !promosJson.equals("null")) {
+                        dto.setPromos(objectMapper.readValue(promosJson, new TypeReference<List<PromoDTO>>() {}));
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                return dto;
+            }, organisationId);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
 
     /**

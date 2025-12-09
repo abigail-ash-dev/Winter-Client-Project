@@ -274,4 +274,35 @@ public class BlockManagementRepository {
             return false;
         }
     }
+
+    public void updateOrganisation(Long orgId, String name, String description) {
+        String sql = "UPDATE organisations SET name = ?, description = ? WHERE organisation_id = ?";
+        jdbc.update(sql, name, description, orgId);
+    }
+
+    public void updatePanelContent(Long orgId, String svgData, String title, String content) {
+        String sql = "UPDATE panel_content SET svg_data = ?, main_text_title = ?, main_text_content = ? WHERE organisation_id = ?";
+        int updated = jdbc.update(sql, svgData, title, content, orgId);
+
+        if (updated == 0) {
+            insertPanelContent(svgData, title, content, String.valueOf(orgId));
+        }
+    }
+
+    public void updatePanelInfo(Long orgId, String infoText) {
+        String sql = "UPDATE panel_info SET info_text = ? WHERE organisation_id = ?";
+        int updated = jdbc.update(sql, infoText, orgId);
+
+        if (updated == 0) {
+            insertPanelInfo(infoText, String.valueOf(orgId));
+        }
+    }
+
+    public void deletePanelLinks(Long orgId) {
+        jdbc.update("DELETE FROM panel_link WHERE organisation_id = ?", orgId);
+    }
+
+    public void deletePanelPromos(Long orgId) {
+        jdbc.update("DELETE FROM panel_promos WHERE organisation_id = ?", orgId);
+    }
 }
