@@ -91,7 +91,10 @@
         <h2 class="section-header">Social Media</h2>
         <div th:each="link : ${block.links}">
             <label class="editor-label" th:text="${link.linkType}">Link Type</label>
-            <div class="view-field" th:text="${link.url}">Link URL</div>
+            <div class="view-field"
+                 th:text="${link.description != null and !link.description.isEmpty() ? link.description : link.url}">
+                Link Text
+            </div>
         </div>
     </div>
 
