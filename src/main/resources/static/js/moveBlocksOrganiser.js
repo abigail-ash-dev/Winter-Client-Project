@@ -167,13 +167,13 @@ function populateHiddenDropdowns() {
     // Load latestStreetInfo from localStorage
     window.latestStreetInfo = JSON.parse(localStorage.getItem('latestStreetInfo') || "{}");
 
-    if (!window.latestStreetInfo || !window.latestStreetInfo.blockName) {
+    if (!window.latestStreetInfo) {
         console.warn("No latestStreetInfo found in localStorage.");
         return;
     }
 
-    const fromStreetSelect = document.getElementById("select-from-street");
-    const streetSelect = document.getElementById("select-street");
+    const fromStreetSelect = document.getElementById("select-from-street"); // main street type
+    const streetSelect = document.getElementById("select-street"); // sync with fromStreetSelect
     const blockSelect = document.getElementById("select-block");
     const secondarySelect = document.getElementById("select-secondary-street");
     const tertiarySelect = document.getElementById("select-tertiary-street");
@@ -183,24 +183,51 @@ function populateHiddenDropdowns() {
         if (sel) sel.innerHTML = "";
     });
 
-    // From and To Street
-    const streetOption = document.createElement("option");
-    streetOption.value = window.latestStreetInfo.mainStreet;
-    streetOption.text = window.latestStreetInfo.mainStreet;
-    if (fromStreetSelect) fromStreetSelect.appendChild(streetOption);
-    if (streetSelect) streetSelect.appendChild(streetOption.cloneNode(true));
+    // ---------- FROM STREET LOGIC BASED ON MAIN/SUB NAV ID ----------
+    let fromStreetValue = "MAIN"; // default
+    const mainNavId = parseInt(window.latestStreetInfo.mainNavId || '0', 10);
+    const subNavId = parseInt(window.latestStreetInfo.subNavId || '0', 10);
 
-    if (fromStreetSelect) fromStreetSelect.value = window.latestStreetInfo.mainStreet;
-    if (streetSelect) streetSelect.value = window.latestStreetInfo.mainStreet;
+    if (mainNavId === 1 && subNavId === 0) {
+        fromStreetValue = "MAIN";
+    } else if (mainNavId >= 2 && mainNavId <= 6 && subNavId === 0) {
+        fromStreetValue = "SECONDARY";
+    } else if (mainNavId >= 2 && mainNavId <= 6 && subNavId >= 7 && subNavId <= 16) {
+        fromStreetValue = "TERTIARY";
+    }
 
-    // Block
-    const blockOption = document.createElement("option");
-    blockOption.value = window.latestStreetInfo.blockName;
-    blockOption.text = window.latestStreetInfo.blockName;
-    if (blockSelect) blockSelect.appendChild(blockOption);
-    if (blockSelect) blockSelect.value = window.latestStreetInfo.blockName;
+    // ---------- FROM / STREET SELECT ----------
+    if (fromStreetSelect) {
+        const fromOption = document.createElement("option");
+        fromOption.value = fromStreetValue;
+        fromOption.text = fromStreetValue === "MAIN" ? "Main Street" :
+            fromStreetValue === "SECONDARY" ? "Secondary Street" :
+                "Tertiary Street";
+        fromStreetSelect.appendChild(fromOption);
+        fromStreetSelect.value = fromStreetValue;
+    }
 
-    // Secondary / Tertiary streets
+    // Sync select-street with select-from-street
+    if (streetSelect) {
+        const streetOption = document.createElement("option");
+        streetOption.value = fromStreetValue; // same value as fromStreetSelect
+        streetOption.text = fromStreetValue === "MAIN" ? "Main Street" :
+            fromStreetValue === "SECONDARY" ? "Secondary Street" :
+                "Tertiary Street";
+        streetSelect.appendChild(streetOption);
+        streetSelect.value = fromStreetValue;
+    }
+
+    // ---------- BLOCK ----------
+    if (blockSelect && window.latestStreetInfo.blockName) {
+        const blockOption = document.createElement("option");
+        blockOption.value = window.latestStreetInfo.blockName;
+        blockOption.text = window.latestStreetInfo.blockName;
+        blockSelect.appendChild(blockOption);
+        blockSelect.value = window.latestStreetInfo.blockName;
+    }
+
+    // ---------- SECONDARY / TERTIARY STREETS ----------
     if (window.latestStreetInfo.subStreet) {
         if (secondarySelect) {
             const secOption = document.createElement("option");
@@ -218,7 +245,7 @@ function populateHiddenDropdowns() {
         }
     }
 
-    // Debug log
+    // ---------- DEBUG LOG ----------
     const hiddenDropdowns = [
         "select-from-street",
         "select-from-secondary-street",
@@ -240,6 +267,9 @@ function populateHiddenDropdowns() {
         console.log(`Dropdown "${id}":`, values);
     });
 }
+
+
+
 
 
 /**

@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', function () {
     const hierarchyList = window.hierarchyList || [];
     const form = document.getElementById('blockEditorForm');
@@ -67,6 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     toggleSections();
+
 
     const mainCategory = document.getElementById('mainCategory');
     const subCategory = document.getElementById('subCategory');
@@ -224,6 +226,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // handling all svgs when submitting
     document.querySelector('form').addEventListener('submit', function (e) {
+        //-------------------------------------------------------------------------------------------------------------
+        // ---  TO STORE NAME,STREETS AND NAV IDs FOR USE IN MOVEBLOCKORGANISER.JS ---
+        // Determine which prefix to use based on type
+        const selectedType = document.querySelector('input[name="typeChoice"]:checked').value;
+        const mainPrefix = selectedType === 'Navigation' ? 'nav' : 'org';
+        const blockTitleInput = document.getElementById(mainPrefix + 'Title');
+
+        const streetInfo = {
+            blockName: blockTitleInput ? blockTitleInput.value : '',
+            mainStreet: mainCategory.value,
+            subStreet: subCategory.value,
+            mainNavId: mainNavId.value,
+            subNavId: subNavId.value
+        };
+
+        // Persist to localStorage
+        localStorage.setItem('latestStreetInfo', JSON.stringify(streetInfo));
+        console.log('Street info saved to localStorage:', streetInfo);
+
+        // Update dropdowns immediately
+        if (typeof populateHiddenDropdowns === "function") {
+            populateHiddenDropdowns();
+        }
+        // --- END-----------------------------------------------------------------------------------------------------
+
         prefixes.forEach(prefix => {
             const selectedRadio = document.querySelector(`input[name="${prefix}SvgChoice"]:checked`);
             const svgDataInput = document.getElementById(prefix + 'SvgData');
