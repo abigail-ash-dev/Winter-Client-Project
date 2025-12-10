@@ -364,7 +364,7 @@ function showMainStreetGrid() {
     // Clear container
     container.innerHTML = `
         <h2>Main Street Grid</h2>
-        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <a href="/main"><button type="button">Back to Home</button></a>
         <div class="street-grid" id="main-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
 
@@ -570,7 +570,7 @@ function showSecondaryStreetGrid(navId) {
     gridContainer.innerHTML = `
         <h2>Secondary Street Grid</h2>
          <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
-          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+             <a href="/secondary?navigationId=${navId}"><button type="button">Back to Secondary Overview</button></a>
     `;
 
     fetch(`/secondary-blocks?navigationId=${navId}`)
@@ -756,7 +756,7 @@ function showTertiaryStreetGrid(navId) {
     gridContainer.innerHTML = `
         <h2>Tertiary Street Grid</h2>
          <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
-          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+           <a href="/tertiary?navigationId=${navId}"><button type="button">Back to Tertiary Overview</button></a>
     `;
 
     fetch(`/tertiary-blocks?navigationId=${navId}`)
@@ -869,4 +869,9 @@ function loadFromMainStreetDropdown() {
             if (selectedValue) drop.value = selectedValue;
         })
         .catch(err => console.error("Error loading main blocks:", err));
+}
+
+function goBack() {
+    history.back();
+    setTimeout(() => location.reload(), 100);
 }
