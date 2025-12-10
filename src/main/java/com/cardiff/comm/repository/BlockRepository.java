@@ -528,7 +528,6 @@ public class BlockRepository {
                 o.description,
                 pi.info_text,
                 pc.svg_data,
-                -- Fetch Links as JSON
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
@@ -540,7 +539,6 @@ public class BlockRepository {
                     FROM panel_link pl
                     WHERE pl.organisation_id = o.organisation_id
                 ) AS links,
-                -- Fetch Promos as JSON
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
