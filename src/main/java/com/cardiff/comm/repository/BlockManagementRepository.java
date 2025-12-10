@@ -96,15 +96,16 @@ public class BlockManagementRepository {
      * @param businessId  unique business identifier (position + name)
      * @param name        organisation display name
      * @param description brief description
+     * @param organiserId
      * @return true if insert succeeds, false otherwise
      */
-    public boolean insertOrganisationBlock(String businessId, String name, String description) {
+    public boolean insertOrganisationBlock(String businessId, String name, String description, Long organiserId) {
         String sql = """
-                INSERT INTO organisations (business_id, name, description)
-                VALUES (?, ?, ?)
+                INSERT INTO organisations (business_id, name, description, organiser_id)
+                VALUES (?, ?, ?,?)
                 """;
         try {
-            jdbc.update(sql, businessId, name, description);
+            jdbc.update(sql, businessId, name, description, organiserId);
             return true;
         } catch (DataAccessException e) {
             return false;

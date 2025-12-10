@@ -511,9 +511,11 @@ public class BlockRepository {
     }
 
     /**
-     * Find an Organisation's Details based on its ID
+     * Find organisation details by ID
      *
-     * @param organisationId Organisation ID
+     * Return the details of an organisation based on an ID
+     *
+     * @param organisationId ID of the organisation that gets its details returned
      * @return Organisation Details
      */
     public BlockDTO findOrganisationDetailsById(Long organisationId) {
@@ -583,6 +585,42 @@ public class BlockRepository {
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
+    }
+
+    /**
+     * Find organisation by Organiser ID
+     *
+     * Retrieves all organisation of a specific organiser
+     *
+     * @param organiserId ID of the organiser that has the organisation
+     * @return All organisations of an organiser
+     */
+    public List<BlockDTO> findOrganisationsByOrganiserId(Long organiserId) {
+        String sql = """
+           SELECT 
+               o.organisation_id,
+               o.name,
+               o.description,
+               pi.info_text AS address,
+               n.name AS street_name,
+               b.position AS full_code
+           FROM organisations o
+           LEFT JOIN panel_info pi ON o.organisation_id = pi.organisation_id
+           LEFT JOIN map_blocks b ON o.organisation_id = b.organisation_id
+           LEFT JOIN navigations n ON b.current_navigation_id = n.navigation_id
+           WHERE o.organiser_id = ?  -- This is the key filter
+           ORDER BY o.organisation_id ASC
+        """;
+
+        return jdbc.query(sql, (rs, rowNum) -> BlockDTO.builder()
+                        .blockId(rs.getLong("organisation_id"))
+                        .title(rs.getString("name"))
+                        .description(rs.getString("description"))
+                        .infoText(rs.getString("address"))
+                        .mainCategory(rs.getString("street_name"))
+                        .address(rs.getString("full_code"))
+                        .build(),
+                organiserId);
     }
 
     /**

@@ -74,7 +74,7 @@ public class BlockManagementService {
      * @throws BlockCreationException if any database insert fails
      */
     @Transactional
-    public void createOrganisationBlock(OrganisationBlockDTO dto, String navId) {
+    public void createOrganisationBlock(OrganisationBlockDTO dto, String navId, Long userId) {
         String title = dto.getTitle();
         String description = dto.getDescription();
         String svgData = dto.getSvgData();
@@ -89,7 +89,7 @@ public class BlockManagementService {
         String businessId = position + "-" + title.toLowerCase().replace(" ", "_");
 
         // core data INSERT
-        executeOrThrow(() -> blockRepository.insertOrganisationBlock(businessId, title, description), "insert organisation");
+        executeOrThrow(() -> blockRepository.insertOrganisationBlock(businessId, title, description, userId), "insert organisation");
         String orgId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve organisation ID"));
 
         executeOrThrow(() -> blockRepository.insertMapBlock("Organisation", navId, null, pos.getNs(), pos.getNr(), pos.getNl(), position, orgId), "insert map block");
