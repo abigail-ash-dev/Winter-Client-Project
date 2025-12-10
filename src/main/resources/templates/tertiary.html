@@ -17,7 +17,6 @@
     what their role is allowed to access.-->
 <div th:if="${role == 'RESIDENT'}" th:replace="fragments/header-resident :: header"></div>
 <div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
-<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
 
 <!-- Decorations -->
 <div class="sky-decoration-container">
@@ -129,7 +128,6 @@
             }
         </script>
     </div>
-
     </div>
 </main>
 <script src="/js/organisationPanel.js"></script>

@@ -192,13 +192,21 @@ document.addEventListener('DOMContentLoaded', function () {
             <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
             <path d="M -50 10 L 40 10 L 50 25 L 40 40 L -50 40 Z" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"/>
             <text x="0" y="30" font-family="serif" font-size="14" fill="#3E2723" text-anchor="middle" font-weight="bold">TEMPORARY_TITLE_SECTION</text>
+            <circle cx="175" cy="220" r="4" fill="#F1C40F"></circle>
+            <circle cx="150" cy="60" r="22" fill="#ff9800" opacity="0.7"></circle>
         </g>`,
         nav_arch: `<g id="store">
+            <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
+            <polygon points="40,100 150,10 260,100" fill="#d84315"></polygon>
+            <rect x="55" y="105" width="190" height="30" fill="#fff9c4" stroke="#d84315" stroke-width="1"></rect>
+            <text x="150" y="124" font-family="serif" font-size="15" fill="#5d4037" text-anchor="middle" font-weight="bold">TEMPORARY_TITLE_SECTION</text>
             <rect x="50" y="100" width="200" height="160" fill="#4CAF50"></rect>
             <polygon points="40,100 150,10 260,100" fill="#2E7D32"></polygon>
             <rect x="65" y="145" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"></rect>
             <rect x="195" y="145" width="40" height="45" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"></rect>
             <path d="M120 260 L120 200 Q150 160 180 200 L180 260 Z" fill="#5d4037"></path>
+            <circle cx="170" cy="220" r="4" fill="#F1C40F"></circle>
+            <circle cx="150" cy="60" r="22" fill="#ff9800" opacity="0.7"></circle>
             <circle cx="170" cy="220" r="4" fill="#FFEB3B"></circle>
             <rect x="60" y="245" width="30" height="15" fill="#8B4513"></rect>
             <ellipse cx="75" cy="240" rx="12" ry="8" fill="#228B22"></ellipse>
@@ -216,16 +224,24 @@ document.addEventListener('DOMContentLoaded', function () {
             <text x="0" y="30" font-family="serif" font-size="14" fill="#3E2723" text-anchor="middle" font-weight="bold">TEMPORARY_TITLE_SECTION</text>
         </g>`,
         nav_awning: `<g id="store">
+            <rect x="50" y="100" width="200" height="160" fill="#f57c00"></rect>
+            <polygon points="40,100 150,10 260,100" fill="#d84315"></polygon>
+            <rect x="55" y="105" width="190" height="30" fill="#fff9c4" stroke="#d84315" stroke-width="1"></rect>
+            <text x="150" y="124" font-family="serif" font-size="15" fill="#5d4037" text-anchor="middle" font-weight="bold">TEMPORARY_TITLE_SECTION</text>
+            <polygon points="55,140 85,130 115,140" fill="#d84315"></polygon>
             <rect x="50" y="100" width="200" height="160" fill="#4CAF50"></rect>
             <polygon points="40,100 150,10 260,100" fill="#2E7D32"></polygon>
             <polygon points="55,140 85,130 115,140" fill="#2E7D32"></polygon>
             <rect x="60" y="140" width="22" height="35" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"></rect>
             <rect x="88" y="140" width="22" height="35" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"></rect>
+            <polygon points="185,140 215,130 245,140" fill="#d84315"></polygon>
             <polygon points="185,140 215,130 245,140" fill="#2E7D32"></polygon>
             <rect x="190" y="140" width="22" height="35" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"></rect>
             <rect x="218" y="140" width="22" height="35" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="2"></rect>
             <rect x="120" y="180" width="60" height="80" fill="#5d4037"></rect>
             <rect x="125" y="185" width="43" height="70" fill="#B3E5FC"></rect>
+            <circle cx="175" cy="220" r="4" fill="#F1C40F"></circle>
+            <circle cx="150" cy="60" r="22" fill="#ff9800" opacity="0.7"></circle>
             <circle cx="175" cy="220" r="4" fill="#FFEB3B"></circle>
             <circle cx="150" cy="60" r="22" fill="#43A047" opacity="0.7"></circle>
             <g>
@@ -284,6 +300,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // handling all svgs when submitting
     document.querySelector('form').addEventListener('submit', function (e) {
+        //-------------------------------------------------------------------------------------------------------------
+        // ---  TO STORE NAME,STREETS AND NAV IDs FOR USE IN MOVEBLOCKORGANISER.JS ---
+        // Determine which prefix to use based on type
+        const selectedType = document.querySelector('input[name="typeChoice"]:checked').value;
+        const mainPrefix = selectedType === 'Navigation' ? 'nav' : 'org';
+        const blockTitleInput = document.getElementById(mainPrefix + 'Title');
+
+        const streetInfo = {
+            blockName: blockTitleInput ? blockTitleInput.value : '',
+            mainStreet: mainCategory.value,
+            subStreet: subCategory.value,
+            mainNavId: mainNavId.value,
+            subNavId: subNavId.value
+        };
+
+        // Persist to localStorage
+        localStorage.setItem('latestStreetInfo', JSON.stringify(streetInfo));
+        console.log('Street info saved to localStorage:', streetInfo);
+
+        // Update dropdowns immediately
+        if (typeof populateHiddenDropdowns === "function") {
+            populateHiddenDropdowns();
+        }
+        // --- END-----------------------------------------------------------------------------------------------------
+
         prefixes.forEach(prefix => {
             const selectedRadio = document.querySelector(`input[name="${prefix}SvgChoice"]:checked`);
             const svgDataInput = document.getElementById(prefix + 'SvgData');

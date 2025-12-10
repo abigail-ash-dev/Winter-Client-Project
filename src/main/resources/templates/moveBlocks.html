@@ -12,8 +12,6 @@
 
 <body>
 
-<!-- Header Fragment -->
-<div th:replace="fragments/header :: header"></div>
 
 <main class="container">
 
@@ -45,6 +43,7 @@
                 <option value="SECONDARY">Secondary Street</option>
                 <option value="TERTIARY">Tertiary Street</option>
             </select>
+            <div id="select-from-street-error" class="error-message"></div>
 
             <!-- Secondary Street Dropdown -->
             <select id="select-from-secondary-street" style="display:none;" onchange="onSecondaryStreetChange()">
@@ -53,6 +52,7 @@
                     <option th:value="${s.blockId}" th:text="${s.displayName}"></option>
                 </th:block>
             </select>
+            <div id="select-from-secondary-street-error" class="error-message"></div>
 
             <!-- Tertiary Street Dropdown -->
             <select id="select-from-tertiary-street" style="display:none;" onchange="onTertiaryStreetChange()">
@@ -61,16 +61,18 @@
                     <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
                 </th:block>
             </select>
+            <div id="select-from-tertiary-street-error" class="error-message"></div>
 
             <!-- Block Selection -->
             <label>Select Block:</label>
             <select id="select-block" onchange="setFromAddress()">
                 <option value="">--Select Block--</option>
             </select>
+            <div id="select-block-error" class="error-message"></div>
 
-            <!-- Destination Street Selection -->
-            <label>Move To Street:</label>
-            <select id="select-street" onchange="onStreetTypeChange()">
+            <!--Hidden Destination Street Selection -->
+            <label style="display:none;">Move To Street:</label>
+            <select id="select-street" style="display:none;" onchange="onStreetTypeChange()">
                 <option value="">--Select Destination Street--</option>
                 <option value="MAIN">Main Street</option>
                 <option value="SECONDARY">Secondary Street</option>
@@ -98,6 +100,8 @@
             <select id="select-address">
                 <option value="">--Select Address--</option>
             </select>
+            <!-- Error message placeholder -->
+            <div id="select-address-error" class="error-message"></div>
 
             <!-- Submit Button -->
             <button type="button" onclick="moveBlockToStreet()">Move Block</button>
@@ -131,6 +135,37 @@
     window.mainBlocks = /*[[${mainBlocks}]]*/ [];
     window.secondaryBlocks = /*[[${secondaryBlocks}]]*/ [];
     window.tertiaryBlocks = /*[[${tertiaryBlocks}]]*/ [];
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // List every select you want to track
+        const selects = [
+            "select-from-street",
+            "select-from-secondary-street",
+            "select-from-tertiary-street",
+            "select-block",
+            "select-street",
+            "select-secondary-street",
+            "select-tertiary-street",
+            "select-address"
+        ];
+
+        selects.forEach(id => {
+            const select = document.getElementById(id);
+            if (!select) return;
+
+            // Log the initial state
+            console.log(`[INIT] ${id} =`, select.value);
+
+            // Add change listener for logging
+            select.addEventListener("change", function() {
+                const text = this.options[this.selectedIndex]?.text || "";
+                const value = this.value;
+
+                console.log(`[CHANGE] ${id} → VALUE: ${value}, TEXT: ${text}`);
+            });
+        });
+    });
 </script>
 
 </body>

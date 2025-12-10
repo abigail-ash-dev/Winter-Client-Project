@@ -12,13 +12,17 @@ import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.MainStreetSlot;
 import com.cardiff.comm.model.NavigationBlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
+import com.cardiff.comm.repository.BlockManagementRepository;
 import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.service.BlockManagementService;
+import com.cardiff.comm.service.BlockMovementService;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -28,10 +32,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.*;
+
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,8 +55,10 @@ import java.util.stream.Collectors;
 public class BlockController {
     private final BlockService blockService;
     private final BlockRepository blockRepository;
+    private final BlockManagementRepository blockManagementRepository;
 
     private final BlockManagementService blockManagementService;
+    private final BlockMovementService blockMovementService;
 
     /**
      * Main page - Displays Main Street

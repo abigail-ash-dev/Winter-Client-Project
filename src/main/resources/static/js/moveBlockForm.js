@@ -2,6 +2,51 @@
                         SHARED HELPERS
 ================================================================*/
 
+
+/**
+ * Handle 'from-street' dropdown change and show relevant sub-street dropdowns
+ */
+function onFromStreetChange() {
+    const fromStreet = document.getElementById("select-from-street").value;
+    const secDropdown = document.getElementById("select-from-secondary-street");
+    const tertDropdown = document.getElementById("select-from-tertiary-street");
+    const blockSelect = document.getElementById("select-block");
+
+
+    // Reset block dropdown and from inputs
+    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
+    document.getElementById("fromStreet").value = "";
+    document.getElementById("fromAddress").value = "";
+
+    // Hide all secondary/tertiary dropdowns
+    secDropdown.style.display = "none";
+    tertDropdown.style.display = "none";
+
+    // Show relevant dropdown
+    if (fromStreet === "MAIN") {
+        loadFromMainStreetDropdown();
+        showMainStreetGrid();
+        document.getElementById("fromStreet").value = "MAIN";
+    } else if (fromStreet === "SECONDARY") {
+        secDropdown.style.display = "inline";
+        loadFromSecondaryStreetDropdown();
+        secDropdown.addEventListener("change", () => {
+            onSecondaryStreetChange();
+            syncDestinationDropdowns(); // sync when secondary changes
+        });
+    } else if (fromStreet === "TERTIARY") {
+        tertDropdown.style.display = "inline";
+        loadFromTertiaryStreetDropdown();
+        tertDropdown.addEventListener("change", () => {
+            onTertiaryStreetChange();
+            syncDestinationDropdowns(); // sync when tertiary changes
+        });
+    }
+
+    // Sync destination street dropdowns
+    syncDestinationDropdowns();
+}
+
 /**
  * Set the 'from' address and street based on selected block
  */
@@ -19,46 +64,6 @@ function setFromAddress() {
 }
 
 /**
- * Handle 'from-street' dropdown change and show relevant sub-street dropdowns
- */
-function onFromStreetChange() {
-    const fromStreet = document.getElementById("select-from-street").value;
-
-    const secDropdown = document.getElementById("select-from-secondary-street");
-    const tertDropdown = document.getElementById("select-from-tertiary-street");
-    const blockSelect = document.getElementById("select-block");
-
-    // Reset block dropdown and from inputs
-    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
-    document.getElementById("fromStreet").value = "";
-    document.getElementById("fromAddress").value = "";
-
-    // Hide all secondary/tertiary dropdowns
-    secDropdown.style.display = "none";
-    tertDropdown.style.display = "none";
-
-    // Hide all grids
-    document.getElementById("main-street-grid").innerHTML = "";
-    document.getElementById("secondary-street-grid").innerHTML = "";
-    document.getElementById("tertiary-street-grid").innerHTML = "";
-
-    // Show relevant dropdown and grid
-    if (fromStreet === "MAIN") {
-        loadFromMainStreetDropdown();
-        showMainStreetGrid();
-        document.getElementById("fromStreet").value = "MAIN";
-    } else if (fromStreet === "SECONDARY") {
-        secDropdown.style.display = "inline";
-        loadFromSecondaryStreetDropdown();
-        secDropdown.addEventListener("change", onSecondaryStreetChange);
-    } else if (fromStreet === "TERTIARY") {
-        tertDropdown.style.display = "inline";
-        loadFromTertiaryStreetDropdown();
-        tertDropdown.addEventListener("change", onTertiaryStreetChange);
-    }
-}
-
-/**
  * Shows the specified grid and hides the others.
  * @param {string} gridIdToShow - ID of the grid to display.
  */
@@ -68,6 +73,73 @@ function showOnlyGrid(gridIdToShow) {
         document.getElementById(id).style.display = (id === gridIdToShow) ? "block" : "none";
     });
 }
+
+/**
+ * Sync destination dropdowns to match the source dropdown selections
+ */
+function syncDestinationDropdowns() {
+    const fromStreet = document.getElementById("select-from-street").value;
+    const fromSecondary = document.getElementById("select-from-secondary-street").value;
+    const fromTertiary = document.getElementById("select-from-tertiary-street").value;
+
+    const destStreet = document.getElementById("select-street");
+    const destSecondary = document.getElementById("select-secondary-street");
+    const destTertiary = document.getElementById("select-tertiary-street");
+
+    if (destStreet) {
+        destStreet.value = fromStreet || "";
+        // Trigger any listener that populates secondary options
+        destStreet.dispatchEvent(new Event("change"));
+    }
+
+    // Mirror secondary after options are populated
+    if (destSecondary) {
+        // Wait for the options to be available
+        setTimeout(() => {
+            if (fromSecondary) {
+                destSecondary.value = fromSecondary;
+                destSecondary.dispatchEvent(new Event("change")); // trigger tertiary population if needed
+            }
+        }, 50); // delay ensures options exist
+    }
+
+    // Mirror tertiary after secondary is populated
+    if (destTertiary) {
+        setTimeout(() => {
+            if (fromTertiary) {
+                destTertiary.value = fromTertiary;
+                destTertiary.dispatchEvent(new Event("change"));
+            }
+        }, 100); // slightly longer to wait for secondary → tertiary population
+    }
+
+    // Keep hidden
+    if (destStreet) destStreet.style.display = "none";
+    if (destSecondary) destSecondary.style.display = "none";
+    if (destTertiary) destTertiary.style.display = "none";
+
+    // Only display main street grid if MAIN is selected ----
+    const mainGrid = document.getElementById("main-street-grid");
+    if (mainGrid) {
+        if (fromStreet === "MAIN") {
+            mainGrid.style.display = "block"; // show main street grid
+        } else {
+            mainGrid.style.display = "none"; // hide it otherwise
+        }
+    }
+
+    loadAvailableAddresses();
+
+    console.log("[SYNC] Mirrored values:", {
+        destStreet: destStreet?.value,
+        destSecondary: destSecondary?.value,
+        destTertiary: destTertiary?.value
+    });
+}
+
+
+
+
 
 /*==============================================================
                         DESTINATION STREET HANDLERS
@@ -147,6 +219,45 @@ function loadAvailableAddresses(street = null) {
  * Move block to selected street and address
  */
 async function moveBlockToStreet() {
+    // List of all dropdown IDs to validate
+    const dropdownIds = [
+        "select-from-street",
+        "select-from-secondary-street",
+        "select-from-tertiary-street",
+        "select-block",
+        "select-address"
+    ];
+
+    let hasError = false;
+
+    // Clear previous errors first
+    dropdownIds.forEach(id => {
+        const select = document.getElementById(id);
+        const errorDiv = document.getElementById(`${id}-error`);
+        if (select && errorDiv) {
+            errorDiv.style.display = "none";
+            select.style.borderColor = "";
+        }
+    });
+
+    // Validate visible dropdowns
+    for (const id of dropdownIds) {
+        const select = document.getElementById(id);
+        const errorDiv = document.getElementById(`${id}-error`);
+
+        if (select && errorDiv && select.offsetParent !== null) { // only validate visible
+            if (!select.value) {
+                errorDiv.textContent = "Please select an option.";
+                errorDiv.style.display = "block";
+                select.style.borderColor = "red";
+                if (!hasError) select.focus(); // focus first invalid field
+                hasError = true;
+            }
+        }
+    }
+
+    if (hasError) return; // Stop execution if any validation failed
+
     const blockSelect = document.getElementById("select-block");
     const streetSelect = document.getElementById("select-street");
     const addressSelect = document.getElementById("select-address");
@@ -250,6 +361,7 @@ function showMainStreetGrid() {
     const container = document.getElementById("main-street-grid");
     container.innerHTML = `
         <h2>Main Street Grid</h2>
+        <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
@@ -339,13 +451,13 @@ function dropMain(event) {
                     showMainStreetGrid();
                     loadFromMainStreetDropdown();
 
-                    // ✅ Update the "from" inputs
+                    //  Update the "from" inputs
                     const fromStreetInput = document.getElementById("fromStreet");
                     const fromAddressInput = document.getElementById("fromAddress");
                     if (fromStreetInput) fromStreetInput.value = "MAIN";
                     if (fromAddressInput) fromAddressInput.value = fromAddress;
 
-                    // ✅ Load available addresses explicitly for MAIN
+                    // Load available addresses explicitly for MAIN
                     loadAvailableAddresses("MAIN");
 
                     // Show notification
@@ -452,6 +564,7 @@ function showSecondaryStreetGrid(navId) {
 
     gridContainer.innerHTML = `
         <h2>Secondary Street Grid</h2>
+         <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
           <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
@@ -637,6 +750,7 @@ function showTertiaryStreetGrid(navId) {
 
     gridContainer.innerHTML = `
         <h2>Tertiary Street Grid</h2>
+         <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
           <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
