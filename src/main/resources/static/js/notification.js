@@ -34,3 +34,5 @@ document.addEventListener('DOMContentLoaded', () => {
     const notifications = JSON.parse(sessionStorage.getItem('notifications') || '[]');
     notifications.forEach(msg => showNotification(msg));
 });
+
+
