@@ -404,6 +404,23 @@ p {
 .editor-back-btn:hover {
     transform: translateY(-1px);
 }
+/* ==========================================================
+   FORM VALIDATION
+========================================================== */
+/* Error style for select dropdown */
+select.input-error {
+    border: 2px solid red; /* full border definition */
+    outline: none; /* optional to remove default focus outline */
+}
+
+
+.error-message {
+    color: red;
+    font-size: 0.9em;
+    margin-top: 5px;
+    display: block; /* Will be toggled by JS */
+}
+
 
 /* ==========================================================
    RESPONSIVE DESIGN

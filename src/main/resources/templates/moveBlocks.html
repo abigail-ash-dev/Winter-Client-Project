@@ -45,6 +45,7 @@
                 <option value="SECONDARY">Secondary Street</option>
                 <option value="TERTIARY">Tertiary Street</option>
             </select>
+            <div id="select-from-street-error" class="error-message"></div>
 
             <!-- Secondary Street Dropdown -->
             <select id="select-from-secondary-street" style="display:none;" onchange="onSecondaryStreetChange()">
@@ -53,6 +54,7 @@
                     <option th:value="${s.blockId}" th:text="${s.displayName}"></option>
                 </th:block>
             </select>
+            <div id="select-from-secondary-street-error" class="error-message"></div>
 
             <!-- Tertiary Street Dropdown -->
             <select id="select-from-tertiary-street" style="display:none;" onchange="onTertiaryStreetChange()">
@@ -61,12 +63,14 @@
                     <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
                 </th:block>
             </select>
+            <div id="select-from-tertiary-street-error" class="error-message"></div>
 
             <!-- Block Selection -->
             <label>Select Block:</label>
             <select id="select-block" onchange="setFromAddress()">
                 <option value="">--Select Block--</option>
             </select>
+            <div id="select-block-error" class="error-message"></div>
 
             <!-- Destination Street Selection -->
             <label style="display:none;">Move To Street:</label>
@@ -98,6 +102,8 @@
             <select id="select-address">
                 <option value="">--Select Address--</option>
             </select>
+            <!-- Error message placeholder -->
+            <div id="select-address-error" class="error-message"></div>
 
             <!-- Submit Button -->
             <button type="button" onclick="moveBlockToStreet()">Move Block</button>

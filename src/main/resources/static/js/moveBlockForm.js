@@ -176,25 +176,51 @@ function loadAvailableAddresses(street = null) {
  * Move block to selected street and address
  */
 async function moveBlockToStreet() {
+    // List of all dropdown IDs to validate
+    const dropdownIds = [
+        "select-from-street",
+        "select-from-secondary-street",
+        "select-from-tertiary-street",
+        "select-block",
+        "select-address"
+    ];
+
+    let hasError = false;
+
+    // Clear previous errors first
+    dropdownIds.forEach(id => {
+        const select = document.getElementById(id);
+        const errorDiv = document.getElementById(`${id}-error`);
+        if (select && errorDiv) {
+            errorDiv.style.display = "none";
+            select.style.borderColor = "";
+        }
+    });
+
+    // Validate visible dropdowns
+    for (const id of dropdownIds) {
+        const select = document.getElementById(id);
+        const errorDiv = document.getElementById(`${id}-error`);
+
+        if (select && errorDiv && select.offsetParent !== null) { // only validate visible
+            if (!select.value) {
+                errorDiv.textContent = "Please select an option.";
+                errorDiv.style.display = "block";
+                select.style.borderColor = "red";
+                if (!hasError) select.focus(); // focus first invalid field
+                hasError = true;
+            }
+        }
+    }
+
+    if (hasError) return; // Stop execution if any validation failed
+
     const blockSelect = document.getElementById("select-block");
     const streetSelect = document.getElementById("select-street");
     const addressSelect = document.getElementById("select-address");
     const fromStreetInput = document.getElementById("fromStreet");
     const fromAddressInput = document.getElementById("fromAddress");
-    const addressError = document.getElementById("address-error");
 
-    // Clear previous error
-    addressError.style.display = "none";
-    addressSelect.style.borderColor = "";
-
-    // Validation: make sure an address is selected
-    if (!addressSelect.value) {
-        addressError.textContent = "Please select an available address.";
-        addressError.style.display = "block";
-        addressSelect.style.borderColor = "red";
-        addressSelect.focus();
-        return; // Stop the function
-    }
 
     if (!blockSelect.value || !streetSelect.value || !addressSelect.value) return;
 
