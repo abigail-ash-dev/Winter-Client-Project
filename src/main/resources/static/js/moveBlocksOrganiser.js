@@ -172,19 +172,21 @@ function populateHiddenDropdowns() {
         return;
     }
 
-    const fromStreetSelect = document.getElementById("select-from-street"); // main street type
-    const streetSelect = document.getElementById("select-street"); // sync with fromStreetSelect
+    const fromStreetSelect = document.getElementById("select-from-street");
+    const streetSelect = document.getElementById("select-street");
     const blockSelect = document.getElementById("select-block");
     const secondarySelect = document.getElementById("select-secondary-street");
     const tertiarySelect = document.getElementById("select-tertiary-street");
+    const fromSecondarySelect = document.getElementById("select-from-secondary-street");
+    const fromTertiarySelect = document.getElementById("select-from-tertiary-street");
 
     // Clear previous options
-    [fromStreetSelect, streetSelect, blockSelect, secondarySelect, tertiarySelect].forEach(sel => {
+    [fromStreetSelect, streetSelect, blockSelect, secondarySelect, tertiarySelect, fromSecondarySelect, fromTertiarySelect].forEach(sel => {
         if (sel) sel.innerHTML = "";
     });
 
-    // ---------- FROM STREET LOGIC BASED ON MAIN/SUB NAV ID ----------
-    let fromStreetValue = "MAIN"; // default
+    // ---------- FROM STREET LOGIC ----------
+    let fromStreetValue = "MAIN";
     const mainNavId = parseInt(window.latestStreetInfo.mainNavId || '0', 10);
     const subNavId = parseInt(window.latestStreetInfo.subNavId || '0', 10);
 
@@ -210,7 +212,7 @@ function populateHiddenDropdowns() {
     // Sync select-street with select-from-street
     if (streetSelect) {
         const streetOption = document.createElement("option");
-        streetOption.value = fromStreetValue; // same value as fromStreetSelect
+        streetOption.value = fromStreetValue;
         streetOption.text = fromStreetValue === "MAIN" ? "Main Street" :
             fromStreetValue === "SECONDARY" ? "Secondary Street" :
                 "Tertiary Street";
@@ -245,6 +247,42 @@ function populateHiddenDropdowns() {
         }
     }
 
+    // ---------- FROM SECONDARY STREET ----------
+    if (fromSecondarySelect) {
+        const secOption = document.createElement("option");
+        secOption.value = mainNavId || '';
+        secOption.text = window.latestStreetInfo.mainStreet || '';
+        fromSecondarySelect.appendChild(secOption);
+        fromSecondarySelect.value = mainNavId || '';
+    }
+
+    // ---------- FROM TERTIARY STREET ----------
+    if (fromTertiarySelect) {
+        const terOption = document.createElement("option");
+        terOption.value = subNavId || '';
+        terOption.text = window.latestStreetInfo.mainStreet || '';
+        fromTertiarySelect.appendChild(terOption);
+        fromTertiarySelect.value = subNavId || '';
+    }
+
+    // ----- SYNC: secondary street -----
+    if (secondarySelect && fromSecondarySelect) {
+        const secOption = document.createElement("option");
+        secOption.value = fromSecondarySelect.value;
+        secOption.text = fromSecondarySelect.options[0].text; // same display name
+        secondarySelect.appendChild(secOption);
+        secondarySelect.value = fromSecondarySelect.value;
+    }
+
+    // ----- SYNC: tertiary street -----
+    if (tertiarySelect && fromTertiarySelect) {
+        const terOption = document.createElement("option");
+        terOption.value = fromTertiarySelect.value;
+        terOption.text = fromTertiarySelect.options[0].text; // same display name
+        tertiarySelect.appendChild(terOption);
+        tertiarySelect.value = fromTertiarySelect.value;
+    }
+
     // ---------- DEBUG LOG ----------
     const hiddenDropdowns = [
         "select-from-street",
@@ -267,6 +305,7 @@ function populateHiddenDropdowns() {
         console.log(`Dropdown "${id}":`, values);
     });
 }
+
 
 
 
