@@ -418,7 +418,7 @@ select.input-error {
     color: red;
     font-size: 0.9em;
     margin-top: 5px;
-    display: block; /* Will be toggled by JS */
+    display: none; /* Will be toggled by JS */
 }
 
 
