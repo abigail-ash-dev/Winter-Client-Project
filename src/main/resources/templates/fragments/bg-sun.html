@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sun</title>
+  <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
+</head>
+<body>
+<div class="sun-container" th:fragment="bg-sun">
+  <svg class="sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <defs>
+      <radialGradient id="sunGradient">
+        <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#FFA500;stop-opacity:1" />
+      </radialGradient>
+    </defs>
+    <circle cx="50" cy="50" r="40" fill="url(#sunGradient)">
+      <animate attributeName="r" values="40;42;40" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    <!-- Sun Light -->
+    <g opacity="0.6">
+      <line x1="50" y1="5" x2="50" y2="15" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="50" y1="85" x2="50" y2="95" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="5" y1="50" x2="15" y2="50" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="85" y1="50" x2="95" y2="50" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="15" y1="15" x2="22" y2="22" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="78" y1="78" x2="85" y2="85" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="15" y1="85" x2="22" y2="78" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+      <line x1="78" y1="22" x2="85" y2="15" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </svg>
+</div>
+</body>
+</html>
