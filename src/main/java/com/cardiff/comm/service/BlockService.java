@@ -219,7 +219,7 @@ public class BlockService {
         String nl = null;                              // NL not used for Main
         String position = ns;                          // Position = NS (as string)
 
-        // --- DEBUG BEFORE UPDATE ---
+        /** --- DEBUG BEFORE UPDATE ---
         System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
         System.out.println("Block ID: " + source.getBlockId());
         System.out.println("Block Name: " + blockName);
@@ -227,7 +227,7 @@ public class BlockService {
         System.out.println("Previous NR: " + source.getNr());
         System.out.println("Previous NL: " + source.getNl());
         System.out.println("Previous Position: " + source.getAddress());
-        System.out.println("===============================");
+        System.out.println("===============================");*/
 
         // Perform update
         int rows = blockRepository.updateFullNavigation(
@@ -320,7 +320,7 @@ public class BlockService {
         String nl = null;                                // Reset tertiary (NL) to null
         String position = ns + nr;                       // Position = new address
 
-        // --- DEBUG BEFORE UPDATE ---
+        /** --- DEBUG BEFORE UPDATE ---
         System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
         System.out.println("Block ID: " + source.getBlockId());
         System.out.println("Block Name: " + blockName);
@@ -328,7 +328,7 @@ public class BlockService {
         System.out.println("Previous NR: " + source.getNr());
         System.out.println("Previous NL: " + source.getNl());
         System.out.println("Previous Position: " + source.getAddress());
-        System.out.println("===============================");
+        System.out.println("===============================");*/
 
         // Perform update
         int rows = blockRepository.updateFullNavigation(
@@ -428,7 +428,7 @@ public class BlockService {
         String nl = String.format("%02d", toAddress);            // Update NL only
         String position = ns + nr + nl;                          // Position = NS + NR + NL
 
-        // --- DEBUG BEFORE UPDATE ---
+        /** --- DEBUG BEFORE UPDATE ---
         System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
         System.out.println("Block ID: " + source.getBlockId());
         System.out.println("Block Name: " + blockName);
@@ -436,7 +436,7 @@ public class BlockService {
         System.out.println("Previous NR: " + source.getNr());
         System.out.println("Previous NL: " + source.getNl());
         System.out.println("Previous Position: " + source.getAddress());
-        System.out.println("===============================");
+        System.out.println("===============================");*/
 
         // Perform update
         int rows = blockRepository.updateFullNavigation(
@@ -465,10 +465,10 @@ public class BlockService {
 
     /**===========MOVE BLOCKS ACROSS STREET =======*/
     @Transactional
-    public void moveBlockToStreet(Long blockId, String fromStreet, int fromAddress,
+    public void moveBlockInStreet(Long blockId, String fromStreet, int fromAddress,
                                   String toStreet, int toAddress, Long navigationId, String blockName) {
 
-        System.out.println("======= SERVICE: MOVE BLOCK DEBUG =======");
+        System.out.println("======= moveBlockInStreet: MOVE BLOCK DEBUG =======");
         System.out.println("Block ID: " + blockId);
         System.out.println("From Street: " + fromStreet);
         System.out.println("From Address: " + fromAddress);

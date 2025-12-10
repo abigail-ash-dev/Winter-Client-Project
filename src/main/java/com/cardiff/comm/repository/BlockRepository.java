@@ -4,6 +4,7 @@ import com.cardiff.comm.dto.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -775,7 +776,40 @@ public class BlockRepository {
     }
 
     public int updateFullNavigation(long blockId, String ns, String nr, String nl, String position) {
-        String sql = "UPDATE map_blocks SET NS = ?, NR = ?, NL = ?, position = ?, updated_at = NOW() WHERE block_id = ?";
-        return jdbc.update(sql, ns, nr, nl, position, blockId);
+        try {
+            // Debug: log block info before update
+            String beforeUpdate = jdbc.queryForObject(
+                    "SELECT block_id, NS, NR, NL, position FROM map_blocks WHERE block_id = ?",
+                    (rs, rowNum) -> "Block ID: " + rs.getLong("block_id") +
+                            ", NS: " + rs.getString("NS") +
+                            ", NR: " + rs.getString("NR") +
+                            ", NL: " + rs.getString("NL") +
+                            ", Position: " + rs.getString("position"),
+                    blockId
+            );
+            System.out.println("=== updateFullNavigation: MOVE DEBUG BEFORE UPDATE ===\n" + beforeUpdate);
+
+            // Perform the update
+            String sql = "UPDATE map_blocks SET NS = ?, NR = ?, NL = ?, position = ?, updated_at = NOW() WHERE block_id = ?";
+            int rowsAffected = jdbc.update(sql, ns, nr, nl, position, blockId);
+
+            // Debug: log block info after update
+            String afterUpdate = jdbc.queryForObject(
+                    "SELECT block_id, NS, NR, NL, position FROM map_blocks WHERE block_id = ?",
+                    (rs, rowNum) -> "Block ID: " + rs.getLong("block_id") +
+                            ", NS: " + rs.getString("NS") +
+                            ", NR: " + rs.getString("NR") +
+                            ", NL: " + rs.getString("NL") +
+                            ", Position: " + rs.getString("position"),
+                    blockId
+            );
+            System.out.println("=== updateFullNavigation: MOVE DEBUG AFTER UPDATE ===\n" + afterUpdate);
+
+            return rowsAffected;
+        } catch (DataAccessException e) {
+            e.printStackTrace();
+            return 0;
+        }
     }
+
 }

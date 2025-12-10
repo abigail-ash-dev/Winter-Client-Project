@@ -14,7 +14,6 @@ import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -502,7 +501,7 @@ public class BlockController {
                     : null;
             String blockName = body.get("blockName").toString();
 
-            blockService.moveBlockToStreet(blockId, fromStreet, fromAddress, toStreet, toAddress, navigationId, blockName);
+            blockService.moveBlockInStreet(blockId, fromStreet, fromAddress, toStreet, toAddress, navigationId, blockName);
 
             return ResponseEntity.ok("Block " + blockName + " moved to " + toStreet + " address " + toAddress);
         } catch (Exception e) {
@@ -617,7 +616,7 @@ public class BlockController {
 
 
 
-    /**=======================ADMIN MOVEBLOCK======================*****/
+    /**=======================ADMINISTRATOR MOVEBLOCK======================*****/
     @GetMapping("/move-blocks")
     public ModelAndView moveBlocksPage(
             @RequestParam(value = "navigationId", required = false) Long navigationId) {
@@ -658,7 +657,7 @@ public class BlockController {
         return mav;
     }
 
-    /**=======================ADMIN MOVEBLOCK======================*****/
+    /**=======================ORGANISER MOVEBLOCK======================*****/
     @GetMapping("/move-blocks-organiser")
     public ModelAndView moveBlocksOrganiser(
             @RequestParam(value = "navigationId", required = false) Long navigationId) {
