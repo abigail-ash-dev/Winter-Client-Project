@@ -1,0 +1,59 @@
+/* Container for all notifications */
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    background: #f9f9f9; /* light background for clarity */
+    padding: 14px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    z-index: 9999;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Notification list inside container */
+.notification-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Individual messages */
+.notification-list li {
+    background: #28a745; /* vibrant green */
+    color: #ffffff; /* white text */
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    word-wrap: break-word;
+    font-size: 1rem; /* slightly larger */
+    line-height: 1.4;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Optional: hide animation for removing messages */
+.notification-list li.hide {
+    opacity: 0;
+    transform: translateX(100%);
+}
+
+/* Scrollbar styling (optional) */
+.notification-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notification-container::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+}
+.notification-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 0 0 8px 0;
+    color: #222; /* dark text */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
