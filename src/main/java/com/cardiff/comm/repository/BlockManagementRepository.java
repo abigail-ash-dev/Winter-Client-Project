@@ -66,10 +66,25 @@ public class BlockManagementRepository {
             String id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", String.class);
             return Optional.ofNullable(id);
         } catch (DataAccessException e) {
+            e.printStackTrace(); // print exception
             return Optional.empty();
         }
     }
 
+    /**fetch the most recent block ID from the blocks table as a fallback if the last-inserted ID isn’t available.*/
+    public Optional<String> getLatestBlockIdFallback() {
+        try {
+            String id = jdbc.queryForObject(
+                    "SELECT block_id FROM blocks ORDER BY block_id DESC LIMIT 1",
+                    String.class
+            );
+            System.out.println("DEBUG: Fallback latest block_id -> " + id);
+            return Optional.ofNullable(id);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Optional.empty();
+        }
+    }
     /**
      * Inserts a new navigation record
      *

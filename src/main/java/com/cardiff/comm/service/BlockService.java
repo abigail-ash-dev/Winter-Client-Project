@@ -4,6 +4,7 @@ import com.cardiff.comm.dto.BlockDTO;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.NavigationBlockModel;
 import com.cardiff.comm.model.OrganisationBlockModel;
+import com.cardiff.comm.repository.BlockMovementRepository;
 import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.model.MainStreetSlot;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class BlockService {
     private final BlockRepository blockRepository;
+    private final BlockMovementRepository blockMovementRepository;
 
     /**
      * Fetches and transforms all Main Street blocks
@@ -145,7 +147,7 @@ public class BlockService {
 
     public List<MainStreetSlot> generateMainStreetMap() {
         List<BlockDTO> mainBlocks = blockRepository.findMainStreetBlocks();
-        int maxAddress = blockRepository.getMaxMainAddress();
+        int maxAddress = blockMovementRepository.getMaxMainAddress();
 
         // Ensure Organisation and Navigation blocks have displayName set
         for (BlockDTO b : mainBlocks) {
@@ -198,17 +200,17 @@ public class BlockService {
             throw new IllegalArgumentException("Source and target addresses are the same");
 
         // --- FIND SOURCE BLOCK ---
-        BlockDTO source = blockRepository.getBlockByMainAddress(fromAddress);
+        BlockDTO source = blockMovementRepository.getBlockByMainAddress(fromAddress);
         if (source == null)
             throw new IllegalStateException("No block found at address: " + fromAddress);
 
         // Check if target address is occupied
-        BlockDTO targetOccupant = blockRepository.getBlockByMainAddress(toAddress);
+        BlockDTO targetOccupant = blockMovementRepository.getBlockByMainAddress(toAddress);
         if (targetOccupant != null)
             throw new IllegalStateException("Target address is occupied: " + toAddress);
 
         // Validate allowed range
-        int maxAddress = blockRepository.getMaxMainAddress();
+        int maxAddress = blockMovementRepository.getMaxMainAddress();
         int allowedAfter = maxAddress + 1;
         if (!(toAddress <= maxAddress || toAddress == allowedAfter))
             throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
@@ -230,7 +232,7 @@ public class BlockService {
         System.out.println("===============================");
 
         // Perform update
-        int rows = blockRepository.updateFullNavigation(
+        int rows = blockMovementRepository.updateFullNavigation(
                 source.getBlockId(),
                 ns,
                 nr,
@@ -296,7 +298,7 @@ public class BlockService {
             throw new IllegalArgumentException("Source and target addresses are the same");
 
         // Get the source block by secondary address and navigationId
-        BlockDTO source = blockRepository.getBlockBySecondaryAddress(fromAddress, navigationId);
+        BlockDTO source = blockMovementRepository.getBlockBySecondaryAddress(fromAddress, navigationId);
         if (source == null)
             throw new IllegalStateException("No block found at address: " + fromAddress);
 
@@ -305,11 +307,11 @@ public class BlockService {
             throw new IllegalStateException("Cannot move label blocks");
 
         // Check if destination is occupied
-        if (blockRepository.isSecondaryAddressOccupied(toAddress, navigationId))
+        if (blockMovementRepository.isSecondaryAddressOccupied(toAddress, navigationId))
             throw new IllegalStateException("Target address is occupied: " + toAddress);
 
         // Validate address within allowed range
-        int maxAddress = blockRepository.getMaxSecondaryAddress(navigationId);
+        int maxAddress = blockMovementRepository.getMaxSecondaryAddress(navigationId);
         int allowedAfter = maxAddress + 1;
         if (!(toAddress <= maxAddress || toAddress == allowedAfter))
             throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
@@ -331,7 +333,7 @@ public class BlockService {
         System.out.println("===============================");
 
         // Perform update
-        int rows = blockRepository.updateFullNavigation(
+        int rows = blockMovementRepository.updateFullNavigation(
                 source.getBlockId(),
                 ns,
                 nr,
@@ -404,7 +406,7 @@ public class BlockService {
             throw new IllegalArgumentException("Source and target addresses are the same");
 
         // Get the source block by NL (tertiary) and navigationId
-        BlockDTO source = blockRepository.getBlockByTertiaryAddress(fromAddress, navigationId);
+        BlockDTO source = blockMovementRepository.getBlockByTertiaryAddress(fromAddress, navigationId);
         if (source == null)
             throw new IllegalStateException("No block found at tertiary address: " + fromAddress);
 
@@ -413,11 +415,11 @@ public class BlockService {
             throw new IllegalStateException("Cannot move label blocks");
 
         // Check if target tertiary address is occupied
-        if (blockRepository.isTertiaryAddressOccupied(toAddress, navigationId))
+        if (blockMovementRepository.isTertiaryAddressOccupied(toAddress, navigationId))
             throw new IllegalStateException("Target tertiary address is occupied: " + toAddress);
 
         // Validate allowed ranges
-        int maxAddress = blockRepository.getMaxTertiaryAddress(navigationId);
+        int maxAddress = blockMovementRepository.getMaxTertiaryAddress(navigationId);
         int allowedAfter = maxAddress + 1;
         if (!(toAddress <= maxAddress || toAddress == allowedAfter))
             throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
@@ -439,7 +441,7 @@ public class BlockService {
         System.out.println("===============================");
 
         // Perform update
-        int rows = blockRepository.updateFullNavigation(
+        int rows = blockMovementRepository.updateFullNavigation(
                 source.getBlockId(),
                 ns,
                 nr,
@@ -506,11 +508,11 @@ public class BlockService {
     }
 
     public List<BlockDTO> getAllSecondaryStreets() {
-        return blockRepository.findAllSecondaryStreets();
+        return blockMovementRepository.findAllSecondaryStreets();
     }
 
     public List<BlockDTO> getAllTertiaryStreets() {
-        return blockRepository.findAllTertiaryStreets();
+        return blockMovementRepository.findAllTertiaryStreets();
     }
 
 }
