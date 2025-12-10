@@ -348,6 +348,20 @@ async function moveBlockToStreet() {
     const addressSelect = document.getElementById("select-address");
     const fromStreetInput = document.getElementById("fromStreet");
     const fromAddressInput = document.getElementById("fromAddress");
+    const addressError = document.getElementById("address-error");
+
+    // Clear previous error
+    addressError.style.display = "none";
+    addressSelect.style.borderColor = "";
+
+    // Validation: make sure an address is selected
+    if (!addressSelect.value) {
+        addressError.textContent = "Please select an available address.";
+        addressError.style.display = "block";
+        addressSelect.style.borderColor = "red";
+        addressSelect.focus();
+        return; // Stop the function
+    }
 
     if (!blockSelect.value || !streetSelect.value || !addressSelect.value) {
         console.warn("One or more required fields are empty.");
