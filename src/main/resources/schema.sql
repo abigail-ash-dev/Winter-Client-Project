@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS organisations (
     business_id VARCHAR(50) UNIQUE COMMENT 'Business ID/business block ID',
     name VARCHAR(100) NOT NULL COMMENT 'Organisation name',
     description TEXT COMMENT 'Organisation description',
-    organiser_id BIGINT,
+    organiser_id BIGINT COMMENT 'Organiser (Owner) ID',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (organiser_id) REFERENCES users(user_id) ON DELETE CASCADE
