@@ -511,8 +511,10 @@ public class BlockRepository {
     }
 
     /**
-     * Finds full details for an Organisation by its Organisation ID.
-     * Used for the View/Edit pages when coming from the Directory.
+     * Find an Organisation's Details based on its ID
+     *
+     * @param organisationId Organisation ID
+     * @return Organisation Details
      */
     public BlockDTO findOrganisationDetailsById(Long organisationId) {
         String sql = """
@@ -524,7 +526,6 @@ public class BlockRepository {
                 o.description,
                 pi.info_text,
                 pc.svg_data,
-                -- Fetch Links as JSON
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
@@ -536,7 +537,6 @@ public class BlockRepository {
                     FROM panel_link pl
                     WHERE pl.organisation_id = o.organisation_id
                 ) AS links,
-                -- Fetch Promos as JSON
                 (
                     SELECT JSON_ARRAYAGG(
                         JSON_OBJECT(
@@ -557,7 +557,7 @@ public class BlockRepository {
         try {
             return jdbc.queryForObject(sql, (rs, rowNum) -> {
                 BlockDTO dto = BlockDTO.builder()
-                        .blockId(rs.getLong("organisation_id")) // Keep using Org ID for the view/edit flow
+                        .blockId(rs.getLong("organisation_id"))
                         .title(rs.getString("title"))
                         .description(rs.getString("description"))
                         .infoText(rs.getString("info_text"))
@@ -565,7 +565,6 @@ public class BlockRepository {
                         .blockType("Organisation")
                         .build();
 
-                // Parse JSON arrays for links and promos
                 try {
                     String linksJson = rs.getString("links");
                     if (linksJson != null && !linksJson.equals("null")) {

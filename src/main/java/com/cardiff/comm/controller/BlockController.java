@@ -9,9 +9,11 @@ import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.service.BlockManagementService;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -114,6 +116,14 @@ public class BlockController {
         return mav;
     }
 
+    /**
+     * edit Organisation
+     *
+     * Retrieves the organisation block information and returns it so they get displayed in the edit page
+     *
+     * @param id Organisation Block ID
+     * @return Organisation Details
+     */
     @GetMapping("/organisation/edit/{id}")
     public ModelAndView editOrganisation(@PathVariable("id") Long id) {
         ModelAndView mav = new ModelAndView("editOrgDetails");
@@ -126,10 +136,12 @@ public class BlockController {
         if (block.getLinks() != null) {
             instagram = block.getLinks().stream()
                     .filter(l -> "Instagram".equalsIgnoreCase(l.getLinkType()))
-                    .map(LinkDTO::getUrl).findFirst().orElse("");
+                    .map(l -> (l.getUrl() != null && !l.getUrl().isEmpty()) ? l.getUrl() : l.getDescription())
+                    .findFirst().orElse("");
             facebook = block.getLinks().stream()
                     .filter(l -> "Facebook".equalsIgnoreCase(l.getLinkType()))
-                    .map(LinkDTO::getUrl).findFirst().orElse("");
+                    .map(l -> (l.getUrl() != null && !l.getUrl().isEmpty()) ? l.getUrl() : l.getDescription())
+                    .findFirst().orElse("");
         }
         mav.addObject("instagramVal", instagram);
         mav.addObject("facebookVal", facebook);
@@ -150,6 +162,12 @@ public class BlockController {
         return mav;
     }
 
+    /**
+     * Update Organisation Details
+     *
+     * Updates Organisation Details based on the User's new input. The change happens only if it
+     * passes the validation.
+     */
     @PostMapping("/organisation/update")
     public ModelAndView updateOrganisation(
             @RequestParam("blockId") Long blockId,
@@ -162,6 +180,29 @@ public class BlockController {
             @RequestParam(value = "dailyPromo", required = false) String dailyPromo,
             RedirectAttributes redirectAttributes
     ) {
+        if (title == null || title.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Organisation Name is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+        if (title.length() < 2 || title.length() > 100) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Name must be between 2 and 100 characters.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Description is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+        if (description.length() < 10) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Description must be at least 10 characters.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
+        if (address == null || address.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Address is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
         try {
             blockManagementService.updateOrganisationBlock(
                     blockId, title, description, address,
@@ -173,7 +214,7 @@ public class BlockController {
 
         } catch (Exception e) {
             log.error("Update failed", e);
-            redirectAttributes.addFlashAttribute("errorMessage", "Error: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Database Error: " + e.getMessage());
             return new ModelAndView("redirect:/organisation/edit/" + blockId);
         }
     }

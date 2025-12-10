@@ -162,6 +162,20 @@ public class BlockManagementService {
         return String.format("%02d", Integer.parseInt(value) + 1);
     }
 
+    /**
+     * Update Organisation's Details
+     *
+     * Updates the Organisation's Details based on the new information inputted by the user at the edit page.
+     *
+     * @param orgId Organisation ID
+     * @param title Organisation Name
+     * @param description Organisation Description
+     * @param address Organisation Address
+     * @param instagram Organisation Instagram
+     * @param facebook Organisation Facebook
+     * @param weeklyPromo Organisation Weekly Promo
+     * @param dailyPromo Organisation Daily Promo
+     */
     @Transactional
     public void updateOrganisationBlock(Long orgId, String title, String description, String address,
                                          String instagram, String facebook,

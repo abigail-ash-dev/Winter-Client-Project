@@ -194,7 +194,6 @@ public class BlockManagementRepository {
     /**
      * Inserts panel content (SVG icon and main text) for an organisation
      *
-     * @param svgData     SVG markup for the block icon
      * @param title       main text title
      * @param description main text content
      * @param orgId       organisation ID
@@ -242,7 +241,6 @@ public class BlockManagementRepository {
      * @return true if insert succeeds, false otherwise
      */
     public boolean insertPanelLink(String type, String content, String orgId) {
-        // We standardized on 'link_url' to fix the inconsistency
         String sql = "INSERT INTO panel_link (organisation_id, link_type, link_url) VALUES (?, ?, ?)";
         try {
             jdbc.update(sql, orgId, type, content);
@@ -273,20 +271,40 @@ public class BlockManagementRepository {
         }
     }
 
+    /**
+     * Updates Organisation Details (Name, Description)
+     *
+     * @param orgId Organisation ID
+     * @param name Organisation Name
+     * @param description Organisation Description
+     */
     public void updateOrganisation(Long orgId, String name, String description) {
         String sql = "UPDATE organisations SET name = ?, description = ? WHERE organisation_id = ?";
         jdbc.update(sql, name, description, orgId);
     }
 
+    /**
+     * Updates Organisation's Panel Content Details
+     *
+     * @param orgId Organisation ID
+     * @param title Organisation Name
+     * @param content Organisation Info Panel Contents
+     */
     public void updatePanelContent(Long orgId, String title, String content) {
         String sql = "UPDATE panel_content SET main_text_title = ?, main_text_content = ? WHERE organisation_id = ?";
-        int updated = jdbc.update(sql, title, content, orgId);
+        int updated = jdbc.update(sql,title, content, orgId);
 
         if (updated == 0) {
             insertPanelContent(title, content, String.valueOf(orgId));
         }
     }
 
+    /**
+     * Updates Organisation's Text Field
+     *
+     * @param orgId Organisation ID
+     * @param infoText Organisation Info Text Field
+     */
     public void updatePanelInfo(Long orgId, String infoText) {
         String sql = "UPDATE panel_info SET info_text = ? WHERE organisation_id = ?";
         int updated = jdbc.update(sql, infoText, orgId);
@@ -296,10 +314,20 @@ public class BlockManagementRepository {
         }
     }
 
+    /**
+     * Deletes the Organisation's Links
+     *
+     * @param orgId Organisation ID
+     */
     public void deletePanelLinks(Long orgId) {
         jdbc.update("DELETE FROM panel_link WHERE organisation_id = ?", orgId);
     }
 
+    /**
+     * Deletes the Organisation's Promos
+     *
+     * @param orgId Organisation ID
+     */
     public void deletePanelPromos(Long orgId) {
         jdbc.update("DELETE FROM panel_promos WHERE organisation_id = ?", orgId);
     }

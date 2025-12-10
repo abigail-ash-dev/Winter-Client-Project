@@ -39,6 +39,18 @@
             border-radius: 4px;
             border: 1px solid #f5c6cb;
         }
+
+        .validation-err {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+        input.field-error, textarea.field-error {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
     </style>
 </head>
 <body>
@@ -62,18 +74,18 @@
         <h2 class="section-title">General Information</h2>
 
         <div class="form-group">
-            <label class="editor-label">Organisation Name</label>
-            <input type="text" class="editor-input" name="title" th:value="${block.title}" required>
+            <label class="editor-label required">Organisation Name</label>
+            <input type="text" class="editor-input" name="title" th:value="${block.title}">
         </div>
 
         <div class="form-group">
-            <label class="editor-label">Description</label>
-            <textarea class="editor-input" name="description" required th:text="${block.description}"></textarea>
+            <label class="editor-label required">Description</label>
+            <textarea class="editor-input" name="description" th:text="${block.description}"></textarea>
         </div>
 
         <div class="form-group">
-            <label class="editor-label">Address / Location Info</label>
-            <input type="text" class="editor-input" name="address" th:value="${block.infoText}" required>
+            <label class="editor-label required">Address / Location Info</label>
+            <input type="text" class="editor-input" name="address" th:value="${block.infoText}">
         </div>
 
         <h2 class="section-title">Social Media</h2>
