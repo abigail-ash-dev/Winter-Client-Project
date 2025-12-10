@@ -2,6 +2,48 @@
                         SHARED HELPERS
 ================================================================*/
 
+
+/**
+ * Handle 'from-street' dropdown change and show relevant sub-street dropdowns
+ */
+function onFromStreetChange() {
+    const fromStreet = document.getElementById("select-from-street").value;
+    const secDropdown = document.getElementById("select-from-secondary-street");
+    const tertDropdown = document.getElementById("select-from-tertiary-street");
+    const blockSelect = document.getElementById("select-block");
+
+    // Reset
+    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
+    document.getElementById("fromStreet").value = "";
+    document.getElementById("fromAddress").value = "";
+    secDropdown.style.display = "none";
+    tertDropdown.style.display = "none";
+
+    // Show relevant dropdown
+    if (fromStreet === "MAIN") {
+        loadFromMainStreetDropdown();
+        showMainStreetGrid();
+        document.getElementById("fromStreet").value = "MAIN";
+    } else if (fromStreet === "SECONDARY") {
+        secDropdown.style.display = "inline";
+        loadFromSecondaryStreetDropdown();
+        secDropdown.addEventListener("change", () => {
+            onSecondaryStreetChange();
+            syncDestinationDropdowns(); // sync when secondary changes
+        });
+    } else if (fromStreet === "TERTIARY") {
+        tertDropdown.style.display = "inline";
+        loadFromTertiaryStreetDropdown();
+        tertDropdown.addEventListener("change", () => {
+            onTertiaryStreetChange();
+            syncDestinationDropdowns(); // sync when tertiary changes
+        });
+    }
+
+    // Sync destination street dropdowns
+    syncDestinationDropdowns();
+}
+
 /**
  * Set the 'from' address and street based on selected block
  */
@@ -19,46 +61,6 @@ function setFromAddress() {
 }
 
 /**
- * Handle 'from-street' dropdown change and show relevant sub-street dropdowns
- */
-function onFromStreetChange() {
-    const fromStreet = document.getElementById("select-from-street").value;
-
-    const secDropdown = document.getElementById("select-from-secondary-street");
-    const tertDropdown = document.getElementById("select-from-tertiary-street");
-    const blockSelect = document.getElementById("select-block");
-
-    // Reset block dropdown and from inputs
-    blockSelect.innerHTML = '<option value="">--Select Block--</option>';
-    document.getElementById("fromStreet").value = "";
-    document.getElementById("fromAddress").value = "";
-
-    // Hide all secondary/tertiary dropdowns
-    secDropdown.style.display = "none";
-    tertDropdown.style.display = "none";
-
-    // Hide all grids
-    document.getElementById("main-street-grid").innerHTML = "";
-    document.getElementById("secondary-street-grid").innerHTML = "";
-    document.getElementById("tertiary-street-grid").innerHTML = "";
-
-    // Show relevant dropdown and grid
-    if (fromStreet === "MAIN") {
-        loadFromMainStreetDropdown();
-        showMainStreetGrid();
-        document.getElementById("fromStreet").value = "MAIN";
-    } else if (fromStreet === "SECONDARY") {
-        secDropdown.style.display = "inline";
-        loadFromSecondaryStreetDropdown();
-        secDropdown.addEventListener("change", onSecondaryStreetChange);
-    } else if (fromStreet === "TERTIARY") {
-        tertDropdown.style.display = "inline";
-        loadFromTertiaryStreetDropdown();
-        tertDropdown.addEventListener("change", onTertiaryStreetChange);
-    }
-}
-
-/**
  * Shows the specified grid and hides the others.
  * @param {string} gridIdToShow - ID of the grid to display.
  */
@@ -68,6 +70,33 @@ function showOnlyGrid(gridIdToShow) {
         document.getElementById(id).style.display = (id === gridIdToShow) ? "block" : "none";
     });
 }
+
+/**
+ * Sync destination dropdowns to match the source dropdown selections
+ */
+function syncDestinationDropdowns() {
+    const fromStreet = document.getElementById("select-from-street").value;
+    const fromSecondary = document.getElementById("select-from-secondary-street").value;
+    const fromTertiary = document.getElementById("select-from-tertiary-street").value;
+
+    // Destination dropdowns
+    const destStreet = document.getElementById("select-street");
+    const destSecondary = document.getElementById("select-secondary-street");
+    const destTertiary = document.getElementById("select-tertiary-street");
+
+    if (destStreet) destStreet.value = fromStreet || "";
+    if (destSecondary) destSecondary.value = fromSecondary || "";
+    if (destTertiary) destTertiary.value = fromTertiary || "";
+
+    // Still keep them hidden
+    if (destStreet) destStreet.style.display = "none";
+    if (destSecondary) destSecondary.style.display = "none";
+    if (destTertiary) destTertiary.style.display = "none";
+    
+    // Load available addresses for the synced destination
+    loadAvailableAddresses();
+}
+
 
 /*==============================================================
                         DESTINATION STREET HANDLERS
