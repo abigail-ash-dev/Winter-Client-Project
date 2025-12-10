@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>View Organisation</title>
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
+    <link rel="stylesheet" href="/css/BlockEditorStyle.css">
+    <style>
+        .view-field {
+            background: #f9f9f9;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            color: #333;
+            min-height: 20px;
+        }
+        .section-header {
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        /* Updated Button Style */
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+            padding: 8px 20px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+        .btn-edit:hover { background-color: #1976D2; }
+
+        .editor-back-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
+<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
+
+<div class="editor-container">
+
+    <div class="editor-back-wrapper">
+        <h1 class="editor-title" style="margin: 0;">Organisation Details</h1>
+
+        <div class="header-controls">
+
+            <a th:if="${session.role == 'ADMIN'}"
+               th:href="@{/ViewAllOrgs}"
+               class="editor-back-btn">← Back to Directory</a>
+
+            <a th:if="${session.role == 'ORGANISER'}"
+               th:href="@{/viewOrgBlocks_Organiser}"
+               class="editor-back-btn">← Back to Directory</a>
+
+            <a th:href="@{/organisation/edit/{id}(id=${block.blockId})}" class="btn-edit">
+                Edit
+            </a>
+        </div>
+    </div>
+
+    <h2 class="section-header">General Information</h2>
+
+    <label class="editor-label">Name</label>
+    <div class="view-field" th:text="${block.title}">Organisation Name</div>
+
+    <label class="editor-label">Description</label>
+    <div class="view-field" th:text="${block.description}">Description text...</div>
+
+    <label class="editor-label">Address</label>
+    <div class="view-field" th:text="${block.infoText}">Address info</div>
+
+    <div th:if="${block.links != null}">
+        <h2 class="section-header">Social Media</h2>
+        <div th:each="link : ${block.links}">
+            <label class="editor-label" th:text="${link.linkType}">Link Type</label>
+            <div class="view-field"
+                 th:text="${link.description != null and !link.description.isEmpty() ? link.description : link.url}">
+                Link Text
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${block.promos != null}">
+        <h2 class="section-header">Active Promotions</h2>
+        <div th:each="promo : ${block.promos}">
+            <label class="editor-label" th:text="${promo.type}">Promo Type</label>
+            <div class="view-field" th:text="${promo.text}">Promo Text</div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

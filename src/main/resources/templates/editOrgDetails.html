@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Organisation</title>
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
+    <link rel="stylesheet" href="/css/BlockEditorStyle.css">
+    <style>
+        .editor-container { max-width: 800px; margin: 40px auto; }
+        .form-group { margin-bottom: 20px; }
+        .section-title {
+            color: #2c3e50;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 8px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .btn-save {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .btn-save:hover { background-color: #218838; }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .validation-err {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+        input.field-error, textarea.field-error {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+    </style>
+</head>
+<body>
+
+<div th:if="${session.role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
+<div th:if="${session.role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
+
+<div class="editor-container">
+
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+    <form method="post" action="/organisation/update">
+
+        <div class="editor-back-wrapper">
+            <h1 class="editor-title" style="margin: 0;">Edit Organisation</h1>
+            <a th:href="@{/organisation/view/{id}(id=${block.blockId})}" class="editor-back-btn">Cancel</a>
+        </div>
+
+        <input type="hidden" name="blockId" th:value="${block.blockId}">
+
+        <h2 class="section-title">General Information</h2>
+
+        <div class="form-group">
+            <label class="editor-label required">Organisation Name</label>
+            <input type="text" class="editor-input" name="title" th:value="${block.title}">
+        </div>
+
+        <div class="form-group">
+            <label class="editor-label required">Description</label>
+            <textarea class="editor-input" name="description" th:text="${block.description}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="editor-label required">Address / Location Info</label>
+            <input type="text" class="editor-input" name="address" th:value="${block.infoText}">
+        </div>
+
+        <h2 class="section-title">Social Media</h2>
+
+        <div class="form-group">
+            <label class="editor-label">Instagram URL</label>
+            <input type="text" class="editor-input" name="instagram" th:value="${instagramVal}">
+        </div>
+
+        <div class="form-group">
+            <label class="editor-label">Facebook URL</label>
+            <input type="text" class="editor-input" name="facebook" th:value="${facebookVal}">
+        </div>
+
+        <h2 class="section-title">Promotions</h2>
+
+        <div class="form-group">
+            <label class="editor-label">Weekly Promo</label>
+            <input type="text" class="editor-input" name="weeklyPromo" th:value="${weeklyVal}">
+        </div>
+
+        <div class="form-group">
+            <label class="editor-label">Daily Promo</label>
+            <input type="text" class="editor-input" name="dailyPromo" th:value="${dailyVal}">
+        </div>
+
+        <button type="submit" class="btn-save">Save Changes</button>
+    </form>
+</div>
+
+</body>
+</html>
