@@ -6,6 +6,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
+ *  EditOrgForm File
+ *
+ *  Sets the Springboot validation Criteria for the Edit Organisation Details Form.
  *
  */
 @Data
