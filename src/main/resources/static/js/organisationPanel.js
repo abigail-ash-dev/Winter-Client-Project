@@ -24,9 +24,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+function toggleSection(sectionId, content) {
+    const section = document.getElementById(sectionId);
+    if (!content || content.trim() === "") {
+        section.style.display = "none";
+    } else {
+        section.style.display = "block";
+    }
+}
+
 /**Fetch and show information panel*/
 function loadOrganisationPanel(blockId) {
-    //fetch organisation block data from backend
     fetch(`/organisation/${blockId}`)
         .then(response => response.json())
         .then(data => {
@@ -49,6 +57,38 @@ function loadOrganisationPanel(blockId) {
             (data.links || []).forEach(l => {
                 linksDiv.innerHTML += `<strong>${l.linkType}:</strong> ${l.description}<br>`;
             });
+
+            // Helper function
+            function toggleSection(sectionId, hasContent) {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.style.display = hasContent ? "block" : "none";
+                }
+            }
+
+            // Description
+            toggleSection(
+                "section-description",
+                data.description && data.description.trim() !== ""
+            );
+
+            // Additional Info
+            toggleSection(
+                "section-infoText",
+                data.infoText && data.infoText.trim() !== ""
+            );
+
+            // Promotions
+            toggleSection(
+                "section-promos",
+                (data.promos || []).length > 0
+            );
+
+            // Links
+            toggleSection(
+                "section-links",
+                (data.links || []).length > 0
+            );
 
             //Show information panel
             document.getElementById("info-panel").classList.remove("hidden");
