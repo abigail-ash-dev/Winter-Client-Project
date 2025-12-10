@@ -246,7 +246,6 @@ public class BlockRepository {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-
             return dto;
         }, navigationId);
     }

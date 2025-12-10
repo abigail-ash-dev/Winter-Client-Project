@@ -6,6 +6,8 @@ import com.cardiff.comm.dto.NavigationBlockDTO;
 import com.cardiff.comm.dto.OrganisationBlockDTO;
 import com.cardiff.comm.exception.BlockCreationException;
 import com.cardiff.comm.model.BlockHierarchyModel;
+import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.dto.MoveRequest;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.MainStreetSlot;
 import com.cardiff.comm.model.NavigationBlockModel;
@@ -19,6 +21,7 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -31,10 +34,15 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
 
+
+import java.util.ArrayList;
+import java.util.HashMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.stream.Collectors;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Controller for handling block-related web requests

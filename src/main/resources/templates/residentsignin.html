@@ -34,20 +34,6 @@
 </form>
 </body>
 <script>
-    // Client-side validations for the Access Code
-    function validate(){
-        var pass = true;
-        var confirmedcode = "CaRdiff*r0ck25$"
-        var accesscode = document.getElementById("resident_access_code").value
-
-        if (confirmedcode == accesscode){
-            return true;
-        }
-        else{
-            alert("Please enter the right access code to login")
-            return false;
-        }
-    }
     //Function to show the Access Code to the user by changing it from a password to a text type when clicking
     // the check-box (and vice-vera)
     function showFunction(){

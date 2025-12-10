@@ -12,10 +12,13 @@ function onFromStreetChange() {
     const tertDropdown = document.getElementById("select-from-tertiary-street");
     const blockSelect = document.getElementById("select-block");
 
-    // Reset
+
+    // Reset block dropdown and from inputs
     blockSelect.innerHTML = '<option value="">--Select Block--</option>';
     document.getElementById("fromStreet").value = "";
     document.getElementById("fromAddress").value = "";
+
+    // Hide all secondary/tertiary dropdowns
     secDropdown.style.display = "none";
     tertDropdown.style.display = "none";
 
@@ -261,7 +264,6 @@ async function moveBlockToStreet() {
     const fromStreetInput = document.getElementById("fromStreet");
     const fromAddressInput = document.getElementById("fromAddress");
 
-
     if (!blockSelect.value || !streetSelect.value || !addressSelect.value) return;
 
     // Get the navigationId based on destination street
@@ -287,9 +289,6 @@ async function moveBlockToStreet() {
         toAddress: addressSelect.value,
         navigationId
     };
-
-    // Debug: log all values before sending
-    console.log("Form values to send:", body);
 
     try {
         const res = await fetch("/move-block-cross-street", {
