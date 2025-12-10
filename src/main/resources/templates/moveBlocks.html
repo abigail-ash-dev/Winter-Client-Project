@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Move Blocks</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/moveBlocks.css">
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
+
+</head>
+
+<body>
+
+<!-- Header Fragment -->
+<div th:replace="fragments/header :: header"></div>
+
+<main class="container">
+
+    <!-- FLEX WRAPPER FOR FORM + NOTIFICATION-->
+    <div class="flex-wrapper">
+
+        <!-- ---------------- Move Block Form ---------------- -->
+        <div class="move-block-form">
+
+            <!-- TITLE + BACK BUTTON -->
+            <div class="editor-back-wrapper">
+                <h1 class="editor-title">Manage a Block</h1>
+                <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+            </div>
+
+            <!-- Description -->
+            <p>Select a source street and block, then choose a destination street and address.</p>
+
+            <!-- Hidden Inputs for tracking selections -->
+            <input type="hidden" id="fromStreet">
+            <input type="hidden" id="fromAddress">
+            <input type="hidden" id="navigationId">
+
+            <!-- From Street Selection -->
+            <label>From Street:</label>
+            <select id="select-from-street" onchange="onFromStreetChange()">
+                <option value="">--Select Source Street--</option>
+                <option value="MAIN">Main Street</option>
+                <option value="SECONDARY">Secondary Street</option>
+                <option value="TERTIARY">Tertiary Street</option>
+            </select>
+
+            <!-- Secondary Street Dropdown -->
+            <select id="select-from-secondary-street" style="display:none;" onchange="onSecondaryStreetChange()">
+                <option value="">--Select Secondary Street--</option>
+                <th:block th:each="s : ${secondaryStreets}">
+                    <option th:value="${s.blockId}" th:text="${s.displayName}"></option>
+                </th:block>
+            </select>
+
+            <!-- Tertiary Street Dropdown -->
+            <select id="select-from-tertiary-street" style="display:none;" onchange="onTertiaryStreetChange()">
+                <option value="">--Select Tertiary Street--</option>
+                <th:block th:each="t : ${tertiaryBlocks}">
+                    <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
+                </th:block>
+            </select>
+
+            <!-- Block Selection -->
+            <label>Select Block:</label>
+            <select id="select-block" onchange="setFromAddress()">
+                <option value="">--Select Block--</option>
+            </select>
+
+            <!-- Destination Street Selection -->
+            <label>Move To Street:</label>
+            <select id="select-street" onchange="onStreetTypeChange()">
+                <option value="">--Select Destination Street--</option>
+                <option value="MAIN">Main Street</option>
+                <option value="SECONDARY">Secondary Street</option>
+                <option value="TERTIARY">Tertiary Street</option>
+            </select>
+
+            <!-- Destination Secondary Street Dropdown -->
+            <select id="select-secondary-street" style="display:none;" onchange="onSecondaryStreetDestinationChange(this.value)">
+                <option value="">--Select Secondary Street--</option>
+                <th:block th:each="nav : ${secondaryStreets}">
+                    <option th:value="${nav.blockId}" th:text="${nav.displayName}"></option>
+                </th:block>
+            </select>
+
+            <!-- Destination Tertiary Street Dropdown -->
+            <select id="select-tertiary-street" style="display:none;" onchange="onTertiaryStreetDestinationChange(this.value)">
+                <option value="">--Select Tertiary Street--</option>
+                <th:block th:each="t : ${tertiaryBlocks}">
+                    <option th:value="${t.targetNavigationId}" th:text="${t.displayName}"></option>
+                </th:block>
+            </select>
+
+            <!-- Available Address Selection -->
+            <label>Available Slot:</label>
+            <select id="select-address">
+                <option value="">--Select Address--</option>
+            </select>
+
+            <!-- Submit Button -->
+            <button type="button" onclick="moveBlockToStreet()">Move Block</button>
+
+        </div> <!-- end of move-block-form -->
+
+        <!-- ---------------- Notification Box ---------------- -->
+        <div class="notification-container" id="notification-container">
+            <h1 class="notification-title">ALERT: ADDRESS CHANGES</h1>
+            <ul class="notification-list" id="notification-list">
+                <!-- JS will inject notifications here -->
+            </ul>
+        </div>
+
+    </div> <!-- end of flex-wrapper -->
+
+    <!-- ---------------- Street Grids Container ---------------- -->
+    <div id="street-grids-container" style="position: relative; min-height: 200px;">
+        <div id="main-street-grid" class="street-wrapper"></div>
+        <div id="secondary-street-grid" class="street-wrapper"></div>
+        <div id="tertiary-street-grid" class="street-wrapper"></div>
+    </div>
+
+</main>
+
+<!-- Scripts -->
+<script th:src="@{/js/notification.js}"></script>
+<script th:src="@{/js/moveBlockForm.js}"></script>
+
+<script th:inline="javascript">
+    window.mainBlocks = /*[[${mainBlocks}]]*/ [];
+    window.secondaryBlocks = /*[[${secondaryBlocks}]]*/ [];
+    window.tertiaryBlocks = /*[[${tertiaryBlocks}]]*/ [];
+</script>
+
+</body>
+</html>

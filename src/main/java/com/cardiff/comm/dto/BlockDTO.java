@@ -43,6 +43,13 @@ public class BlockDTO {
     private List<PromoDTO> promos;
     private String displayName;
 
+    public Long getTargetNavigationId() {
+        return targetNavigationId;
+    }
+
+    public void setTargetNavigationId(Long targetNavigationId) {
+        this.targetNavigationId = targetNavigationId;
+    }
     /**
      * Checks if this is an organisation block
      * @return true if it is an organisation block

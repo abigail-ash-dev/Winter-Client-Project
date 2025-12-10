@@ -19,6 +19,8 @@
 <div th:if="${role == 'RESIDENT'}" th:replace="fragments/header-resident :: header"></div>
 <div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
 <div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
+<div th:replace="fragments/header :: header"></div>
+
 
 <!-- Decorations -->
 <div class="sky-decoration-container">
@@ -95,5 +97,6 @@
 <script src="/js/organisationPanel.js"></script>
 <script src="/js/road-length.js"></script>
 <script src="/js/pagination.js"></script>
+<script src="/js/moveBlockForm.js"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/PaginationStyle.css">
 </head>
 <body>
+<div th:replace="fragments/header :: header"></div>
 
 <!--Role Based Header-->
 <!--The correct header is displayed based on the User Role during this session so the user can only access
@@ -119,11 +120,13 @@
                 if (url) window.location.href = url;
             }
         </script>
-        
+    </div>
+
     </div>
 </main>
 <script src="/js/organisationPanel.js"></script>
 <script src="/js/road-length.js"></script>
 <script src="/js/pagination.js"></script>
+<script src="/js/moveBlockForm.js"></script>
 </body>
 </html>
