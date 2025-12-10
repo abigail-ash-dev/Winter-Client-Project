@@ -1,11 +1,8 @@
 package com.cardiff.comm.controller;
 
-import com.cardiff.comm.dto.NavigationBlockDTO;
-import com.cardiff.comm.dto.OrganisationBlockDTO;
+import com.cardiff.comm.dto.*;
 import com.cardiff.comm.exception.BlockCreationException;
 import com.cardiff.comm.model.BlockHierarchyModel;
-import com.cardiff.comm.dto.BlockDTO;
-import com.cardiff.comm.dto.MoveRequest;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.MainStreetSlot;
 import com.cardiff.comm.model.NavigationBlockModel;
@@ -593,6 +590,34 @@ public class BlockController {
                     return ResponseEntity.status(HttpStatus.NOT_FOUND).body("");
                 });
     }
+
+    @GetMapping("/api/blocks/latest-address")
+    public ResponseEntity<String> getLatestBlockAddress(@RequestParam String navId) {
+        BlockPositionDTO lastBlock = blockManagementRepository.findLastBlockPosition(navId);
+
+        System.out.println("Debug: lastBlock retrieved from DB -> " + lastBlock);
+
+        if (lastBlock != null) {
+            String ns = lastBlock.getNs();              // always non-null
+            String nr = lastBlock.getNr();              // can be null
+            String nl = lastBlock.getNl();              // can be null, but only if NR is null
+
+            // Combine NS, NR, NL safely
+            String latestAddress;
+            if (nr == null) {
+                latestAddress = ns;                     // only NS
+            } else {
+                latestAddress = ns + nr + (nl != null ? nl : "");
+            }
+
+            System.out.println("Returning latest address: " + latestAddress);
+            return ResponseEntity.ok(latestAddress);
+        } else {
+            System.out.println("No blocks found for navId: " + navId + ", returning empty string");
+            return ResponseEntity.ok(""); // Street is empty
+        }
+    }
+
 
 
     /**=======================ADMIN MOVEBLOCK======================*****/

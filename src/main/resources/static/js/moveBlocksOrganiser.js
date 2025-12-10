@@ -142,6 +142,9 @@ function loadAvailableAddresses(street = null) {
 /**
  * Move block to selected street and address
  */
+/**
+ * Move block to selected street and address
+ */
 async function moveBlockToStreet() {
     const blockSelect = document.getElementById("select-block");
     const streetSelect = document.getElementById("select-street");
@@ -149,21 +152,41 @@ async function moveBlockToStreet() {
     const fromStreetInput = document.getElementById("fromStreet");
     const fromAddressInput = document.getElementById("fromAddress");
 
-    if (!blockSelect.value || !streetSelect.value || !addressSelect.value) return;
+    if (!blockSelect.value || !streetSelect.value || !addressSelect.value) {
+        console.warn("One or more required fields are empty.");
+        return;
+    }
 
     // Get the navigationId based on destination street
     let navigationId = null;
     if (streetSelect.value === "SECONDARY") {
-        navigationId = document.getElementById("select-secondary-street").value;
-        if (!navigationId) return;
+        navigationId = document.getElementById("select-secondary-street")?.value;
+        if (!navigationId) {
+            console.warn("Secondary street navigationId is missing");
+            return;
+        }
     } else if (streetSelect.value === "TERTIARY") {
-        navigationId = document.getElementById("select-tertiary-street").value;
-        if (!navigationId) return;
+        navigationId = document.getElementById("select-tertiary-street")?.value;
+        if (!navigationId) {
+            console.warn("Tertiary street navigationId is missing");
+            return;
+        }
     }
 
-    const blockName = blockSelect.options[blockSelect.selectedIndex].text;
-    const fromStreet = fromStreetInput.value;
-    const fromAddress = fromAddressInput.value;
+    const blockName = blockSelect.options[blockSelect.selectedIndex]?.text;
+    const fromStreet = fromStreetInput?.value;
+    const fromAddress = fromAddressInput?.value;
+
+    // --- DEBUG: log all values before sending ---
+    console.log("=== MOVE BLOCK DEBUG ===");
+    console.log("blockId:", blockSelect.value);
+    console.log("blockName:", blockName);
+    console.log("fromStreet:", fromStreet);
+    console.log("fromAddress:", fromAddress);
+    console.log("toStreet:", streetSelect.value);
+    console.log("toAddress:", addressSelect.value);
+    console.log("navigationId:", navigationId);
+    console.log("========================");
 
     const body = {
         blockId: blockSelect.value,
@@ -181,7 +204,15 @@ async function moveBlockToStreet() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body)
         });
-        if (!res.ok) throw new Error("Move failed");
+
+        // --- DEBUG: log raw response ---
+        console.log("Server response:", res);
+
+        if (!res.ok) {
+            const errText = await res.text();
+            console.error("Move failed. Server response text:", errText);
+            throw new Error(`Move failed: ${errText}`);
+        }
 
         // Refresh grids and dropdowns based on destination street
         if (streetSelect.value === "SECONDARY") {
@@ -195,8 +226,8 @@ async function moveBlockToStreet() {
             loadAvailableAddresses();
         }
 
-        //Show notification for dropdown move
-        showNotification(`Block ${blockName} moved from address ${fromAddress} to address ${addressSelect.value} `);
+        // Show notification for dropdown move
+        showNotification(`Block ${blockName} moved from address ${fromAddress} to address ${addressSelect.value}`);
 
         // Reset selection
         blockSelect.value = "";
@@ -205,9 +236,10 @@ async function moveBlockToStreet() {
         fromAddressInput.value = "";
 
     } catch (err) {
-        console.error(err);
+        console.error("Error during moveBlockToStreet:", err);
     }
 }
+
 
 
 /*==============================================================
@@ -648,12 +680,15 @@ function dropTertiary(event) {
 
 /**
  * Populate all hidden dropdowns from localStorage/latestStreetInfo
- * and auto-fill the "from" inputs.
+ * and autofill the "from" inputs.
  */
 function populateHiddenDropdowns() {
     // Load latestStreetInfo from localStorage
     window.latestStreetInfo = JSON.parse(localStorage.getItem('latestStreetInfo') || "{}");
-    if (!window.latestStreetInfo) return;
+    if (!window.latestStreetInfo) {
+        console.warn("No latestStreetInfo found in localStorage.");
+        return;
+    }
 
     // DOM references
     const selects = {
@@ -664,6 +699,7 @@ function populateHiddenDropdowns() {
         tertiary: document.getElementById("select-tertiary-street"),
         fromSecondary: document.getElementById("select-from-secondary-street"),
         fromTertiary: document.getElementById("select-from-tertiary-street"),
+        fromAddress: document.getElementById("fromAddress")
     };
 
     // Clear previous options
@@ -693,19 +729,47 @@ function populateHiddenDropdowns() {
         selects.toStreet.value = fromStreetValue;
     }
 
+    // ---------- POPULATE FROM ADDRESS ----------
+    // Only fetch if mainNavId or subNavId is set
+    const navIdForAddress = (fromStreetValue === "MAIN") ? mainNavId : subNavId;
+    if (selects.fromAddress && navIdForAddress) {
+        fetch(`/api/blocks/latest-address?navId=${navIdForAddress}`)
+            .then(r => r.text())
+            .then(address => {
+                selects.fromAddress.value = address || "";
+                console.log("Fetched latest fromAddress:", address);
+            })
+            .catch(err => console.error("Failed to fetch latest fromAddress:", err));
+    }
+
+
     // ---------- POPULATE BLOCK ----------
     if (selects.block && window.latestStreetInfo.blockName) {
+        selects.block.innerHTML = "";
+
         fetch("/api/blocks/latest-id")
             .then(r => r.text())
             .then(blockId => {
-                const opt = new Option(window.latestStreetInfo.blockName, blockId || "");
+                if (!blockId || blockId === "0") {
+                    console.warn("Invalid blockId fetched:", blockId);
+                    return;
+                }
+
+                const opt = new Option(window.latestStreetInfo.blockName, blockId);
                 opt.setAttribute("data-address", window.latestStreetInfo.address || "");
                 selects.block.add(opt);
-                selects.block.value = blockId || "";
+                selects.block.value = blockId;
 
-                // Auto-fill FROM inputs
-                fillFromFields();
-            });
+                fillFromFields(); // auto-fill other FROM fields
+
+                console.log("Block option loaded:", {
+                    blockName: window.latestStreetInfo.blockName,
+                    blockId,
+                    fromStreet: fromStreetValue,
+                    fromAddress: window.latestStreetInfo.address
+                });
+            })
+            .catch(err => console.error("Failed to fetch latest block ID:", err));
     }
 
     // ---------- POPULATE SECONDARY / TERTIARY STREETS ----------
@@ -734,7 +798,7 @@ function populateHiddenDropdowns() {
         selects.fromTertiary.value = subNavId || "";
     }
 
-    // Sync secondary/tertiary dropdowns
+    // ---------- SYNC SECONDARY / TERTIARY ----------
     if (selects.secondary && selects.fromSecondary) {
         const opt = new Option(selects.fromSecondary.options[0].text, selects.fromSecondary.value);
         selects.secondary.add(opt);
@@ -746,14 +810,12 @@ function populateHiddenDropdowns() {
         selects.tertiary.value = selects.fromTertiary.value;
     }
 
-    // ---------- LOAD AVAILABLE ADDRESSES FOR DESTINATION ----------
+    // ---------- LOAD ADDRESSES ----------
     const toStreet = selects.toStreet?.value;
-    if (toStreet) {
-        loadAvailableAddresses(toStreet);
-    }
+    if (toStreet) loadAvailableAddresses(toStreet);
 
-    // ---------- SHOW GRID BASED ON TO STREET ----------
-    switch(toStreet) {
+    // ---------- SHOW GRID ----------
+    switch (toStreet) {
         case "MAIN":
             showMainStreetGrid();
             break;
@@ -768,8 +830,9 @@ function populateHiddenDropdowns() {
     }
 }
 
+
 /**
- * Auto-fill FROM inputs using selected block / street info
+ * Autofill FROM inputs using selected block / street info
  */
 function fillFromFields() {
     const blockSelect = document.getElementById("select-block");
