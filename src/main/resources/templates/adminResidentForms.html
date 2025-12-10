@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resident Requests</title>
+    <link rel="stylesheet" href="/css/AdminViewResidentReq.css">
+</head>
+
+<body>
+    <!-- Header for the Form -->
+    <div th:replace="fragments/header-admin :: header"></div>
+    <div id="residentTable">
+        <!-- Table Title -->
+        <h2 id="titleTable">Resident Request's to the Local Administrator</h2>
+            <table>
+                <!--Table Headers  -->
+                <thead>
+                <tr>
+                    <th>Resident Names</th>
+                    <th>Resident Emails</th>
+                    <th>Resident Comment</th>
+                </tr>
+                </thead>
+                <!-- The table data from the database about residents comments -->
+                <tbody id="residentTableBody">
+                <tr>
+                    <tr th:each="resident_review : ${residents_reviews}">
+                    <td th:text="${resident_review.reviewName}"></td>
+                    <td th:text="${resident_review.reviewEmail}"></td>
+                    <td th:text="${resident_review.reviewComment}"></td>
+                </tr>
+                </tbody>
+            </table>
+    </div>
+</body>
+</html>

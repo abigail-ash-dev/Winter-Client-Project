@@ -1,9 +1,11 @@
 package com.cardiff.comm.controller;
 
 import com.cardiff.comm.dto.OrgSignInDTO;
+import com.cardiff.comm.dto.ReviewDTO;
 import com.cardiff.comm.dto.UserSignInDTO;
 import com.cardiff.comm.model.UserModel;
 import com.cardiff.comm.repository.LoginRepository;
+import com.cardiff.comm.repository.ReviewRespository;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -14,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.ui.Model;
 
+import java.util.List;
+
+
 @Controller
 @RequestMapping("/")
 @RequiredArgsConstructor
@@ -21,6 +26,7 @@ public class LoginController {
 
     private final LoginRepository loginRepository;
     private final BlockService blockService;
+    private final ReviewRespository reviewRespository;
 
     /** Starting Page - Displays the Residents Login
      * @GET "/"
@@ -30,6 +36,54 @@ public class LoginController {
     public ModelAndView residentLogin(){
         ModelAndView mav = new ModelAndView("residentsignin");
         mav.addObject("residentsignin", new UserSignInDTO());
+        return mav;
+    }
+
+    /** This is the form submission page where a resident could contact the local administrator
+     *
+     * @return The resident fills in the form
+     */
+    @GetMapping("/formsubmission")
+    public ModelAndView formsubmission(){
+        ModelAndView mav = new ModelAndView("residentContactForm");
+        mav.addObject("adminForm", new ReviewDTO());
+        return mav;
+    }
+
+    /**Sends off the form submission
+     *
+     * @param adminForm  Form data bound to the Review Object (in DTO's)
+     * @param bindingResult Contain the validation results of the form
+     * @param model Passing the model to view the residentsContactForm page (if there is a problem)
+     * @return  redirects the user back to Main Street or back to the  Resident Contact Form page (with errors associated)
+     */
+    @PostMapping("/submitAdminForm")
+    public ModelAndView ReviewFormSubmission(
+            @Valid @ModelAttribute ("adminForm") ReviewDTO adminForm,
+            BindingResult bindingResult,
+            Model model
+    ){
+        if (bindingResult.hasErrors()) {
+        ModelAndView mav = new ModelAndView("residentContactForm");
+        System.out.println(" Validation Errors Occurred within the Form");
+        return mav;
+    }
+    else {
+        reviewRespository.saveReview(adminForm);
+        return new ModelAndView("redirect:/main");
+        }
+    }
+
+    /** Admin user able to see resident comments
+     * @GET "/adminResidentForms"
+     * @return a page with residents comments using the reviews DTO
+     */
+
+    @GetMapping("/adminResidentForms")
+    public ModelAndView adminResidentForms(){
+        ModelAndView mav = new ModelAndView("adminResidentForms");
+        List<ReviewDTO> reviews = reviewRespository.getAllReviews();
+        mav.addObject("residents_reviews", reviews);
         return mav;
     }
 
@@ -188,5 +242,13 @@ public class LoginController {
         return new ModelAndView("redirect:/main");
     }
 
-
+    /** Loggining Out Page - When a user want to log out
+     *
+     * @return it returns the logout html page  when a user no longer want to use the Community Connect
+     */
+    @GetMapping("/logout")
+    public ModelAndView logout(){
+        ModelAndView mav = new ModelAndView("Logout");
+        return mav;
+    }
 }

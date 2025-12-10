@@ -8,33 +8,33 @@
     <link rel="stylesheet" href="/css/OrganiserLogin.css">
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
+<!-- Navigation Area to other Login Pages -->
+<div th:replace="fragments/header-login :: header"></div>
 <!-- Decorations -->
 <div class="sky-decoration-container">
     <div th:replace="fragments/bg-sun :: bg-sun"></div>
     <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
 </div>
-<!-- Navigation Area to other Login Pages -->
-<a href="/" class="Login_inButtons">Resident Login</a>
-<a href="/admin_login" class="Login_inButtons">Local Admin Login</a>
 <!-- Organiser Login Form -->
-<h2 id="organiserLogInHeader"> Organiser Login</h2>
 <form action="/OrganiserCodeSubmission" method="post" th:object="${organiserlogin}" id="organiserLoginForm">
-    <label name="OrganiserUserName">
-        <input type="text"  class="organiser_input-fields" placeholder="Enter your Organiser Username" required="required" th:field="*{organiser_username} " maxlength="100"/>
-        <div th:errors="*{organiser_username}" th:if="${#fields.hasErrors('organiser_username')}">Username Error</div>
-    </label><br>
-    <label name="Access_code">
-        <input type="password"  class="organiser_input-fields" placeholder="Enter your Organiser Access Code" required="required" th:field="*{organiser_access_code} " maxlength="20"/>
-        <div th:errors="*{organiser_access_code}" th:if="${#fields.hasErrors('organiser_access_code')}">Access Code Error</div>
-    </label><br>
-    <!-- Button for showing the Access Code -->
-    <div class="show_organiser_code">
-        <input type="checkbox" onclick="showFunction()">
-        <label>Show Access Code</label>
+    <div id="formcontainer">
+        <h2 id="organiserLogInHeader"> Organiser Login</h2>
+        <label name="OrganiserUserName">
+            <input type="text"  class="organiser_input-fields" placeholder="Enter your Organiser Username" required="required" th:field="*{organiser_username} " maxlength="100"/>
+            <div th:errors="*{organiser_username}" th:if="${#fields.hasErrors('organiser_username')}">Username Error</div>
+        </label><br>
+        <label name="Access_code">
+            <input type="password"  class="organiser_input-fields" placeholder="Enter your Organiser Access Code" required="required" th:field="*{organiser_access_code} " maxlength="20"/>
+            <div th:errors="*{organiser_access_code}" th:if="${#fields.hasErrors('organiser_access_code')}">Access Code Error</div>
+        </label><br>
+        <!-- Button for showing the Access Code -->
+        <div class="show_organiser_code">
+            <input type="checkbox" onclick="showFunction()">
+            <label>Show Access Code</label>
+        </div>
+        <br>
+        <button type="submit" id="login_submit_button">Log in</button>
     </div>
-    <br>
-    <button type="submit" id="login_submit_button">Log in</button>
 </form>
 </body>
 <script>
