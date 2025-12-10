@@ -8,7 +8,7 @@ DROP TABLE IF EXISTS map_blocks;
 DROP TABLE IF EXISTS navigations;
 DROP TABLE IF EXISTS organisations;
 DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS customer_login;
+DROP TABLE IF EXISTS review_table;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -108,7 +108,10 @@ CREATE TABLE IF NOT EXISTS panel_promos (
     INDEX idx_organisation (organisation_id)
 ) ENGINE=InnoDB;
 
--- Resident LoginIn Table
-Create Table if not exists customer_login(
-    access_code varchar(20) comment 'The Access Code is CaRdiff*r0ck25$'
+-- Review from Residents Table
+CREATE TABLE IF NOT EXISTS review_table(
+    review_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    review_name VARCHAR(100) COMMENT 'Review Name',
+    review_email VARCHAR(200) COMMENT 'Review Email',
+    review_comment TEXT COMMENT 'Review Comment'
 ) ENGINE=InnoDB;

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resident Contact Form</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/ResidentQuery.css">
+</head>
+<body>
+    <!-- Header for the Form -->
+    <div th:replace="fragments/header-resident :: header"></div>
+    <!-- Decorations -->
+    <div class="sky-decoration-container">
+        <div th:replace="fragments/bg-sun :: bg-sun"></div>
+        <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+    </div>
+    <!--Title of the form-->
+    <!--Review Form (Name, Email and Comment)-->
+    <form method="post" th:action="@{/submitAdminForm}" th:object="${adminForm}" onsubmit="return validate()" id="BigAdminForm" >
+        <div id="SmallAdminForm">
+            <!--Title of the form-->
+            <h2 id="Form_Header">Administrator Contact Form</h2>
+            <label> Name <br>
+                <input type="text" th:field="*{reviewName}" class="review_inputs" placeholder="Enter your Name">
+                <div th:errors="*{reviewName}" th:if="${#fields.hasErrors('reviewName')}">Review Name Error</div>
+            </label> <br>
+            <label> Email <br>
+                <input type="text" th:field="*{reviewEmail}" class="review_inputs" placeholder="Enter your Email">
+                <div th:errors="*{reviewEmail}" th:if="${#fields.hasErrors('reviewEmail')}">Review Email Error</div>
+            </label> <br>
+            <label> Review comment (Minimum of 20 words please) <br>
+                <textarea rows="15" cols="60" th:field="*{reviewComment}" id="reviewComment" placeholder="Please write your comment here"></textarea>
+                <div th:errors="*{reviewComment}" th:if="${#fields.hasErrors('reviewComment')}">Review Comment Error</div>
+            </label> <br>
+            <button type="submit" id="review_submit_button">Submit</button>
+        </div>
+    </form>
+</body>
+</html>
+<script>
+    function validate() {
+        var pass = true;
+        const Name = document.getElementById('reviewName').value.trim();
+        const Email = document.getElementById('reviewEmail').value.trim();
+        const Comment = document.getElementById('reviewComment').value.trim();
+        const words = Comment.split(/\s+/);
+        const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+        // Validation if any input are empty
+        if(!Name){
+            alert("Please enter a name for the review please, Thank you!");
+            return false;
+        }
+        if(!Email){
+            alert("Please enter an Email for the review please, Thank you!");
+            return false;
+        }
+        if(!words){
+            alert("Please enter a Comment for the review please, Thank you!");
+            return false;
+        }
+        // Validation if the email address is in an invalid format
+        if(!emailPattern.test(Email)){
+            alert("Please enter a valid Email Address please, Thank you!");
+            return false;
+        }
+        // Validation if the comment is less than 20 words
+        if(words<=19){
+            alert("Please enter a Comment that is equal or more than 20 words please, Thank you!");
+            return false;
+        }
+        // If all validations pass
+        alert('Form submitted successfully!');
+        this.submit();
+
+    }
+</script>
