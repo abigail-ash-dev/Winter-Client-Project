@@ -24,7 +24,7 @@ DELETE
 FROM users
 WHERE 1 = 1;
 DELETE
-FROM customer_login
+FROM review_table
 WHERE 1=1;
 
 ALTER TABLE navigations AUTO_INCREMENT = 1;
@@ -35,7 +35,7 @@ ALTER TABLE panel_link AUTO_INCREMENT = 1;
 ALTER TABLE panel_info AUTO_INCREMENT = 1;
 ALTER TABLE panel_promos AUTO_INCREMENT = 1;
 ALTER TABLE users AUTO_INCREMENT = 1;
-ALTER TABLE customer_login AUTO_INCREMENT = 1;
+ALTER TABLE review_table AUTO_INCREMENT = 1;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -1280,10 +1280,13 @@ INSERT INTO panel_promos (organisation_id, promo_text, promo_type)
 VALUES (@org_id, '"Tea Time Tuesday": Traditional afternoon tea for 2 at £25.', 'weekly'),
        (@org_id, '"Vintage Vibes": Free scone with any pot of tea 2-4 PM.', 'daily');
 
-insert into customer_login (access_code) values ('CaRdiff*r0ck25$') ;
-
 INSERT INTO users (username, access_code, role)
 VALUES
     (null,'CaRdiff*r0ck25$', 'RESIDENT'),
     ('Org1','Org12345', 'ORGANISER'),
     ('Admin1','Admin12345', 'ADMIN');
+INSERT INTO review_table (review_name, review_email, review_comment)
+VALUES
+    ('Alice Johnson', 'alice.j@example.com', 'I recently used the service and was thoroughly impressed by the speed and efficiency of the response team. The platform is very intuitive and easy to navigate, making the entire process seamless from start to finish. I would highly recommend this to anyone needing a reliable solution.'),
+    ('Bob Smith', 'bob.smith.reviews@webmail.com', 'While the core product is excellent and functions exactly as advertised, I believe the user interface could benefit from a slight redesign to improve accessibility for colorblind users. Overall, it is a very solid piece of software that provides great value for the price point.'),
+    ('Charlie Brown', 'charlie.b@company.org', 'The customer support I received after facing a small configuration issue was exceptional. The representative was patient, knowledgeable, and guided me through the troubleshooting steps until the problem was completely resolved. This level of dedication is truly commendable and appreciated by a long-time user.');
