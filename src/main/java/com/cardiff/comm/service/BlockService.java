@@ -400,66 +400,42 @@ public class BlockService {
 
     @Transactional
     public void moveTertiaryBlock(int fromAddress, int toAddress, Long navigationId, String blockName) {
-        if (fromAddress == toAddress)
+
+        int fromNL = fromAddress % 100;   // extract last 2 digits
+        int toNL   = toAddress % 100;     // extract last 2 digits
+
+        if (fromNL == toNL)
             throw new IllegalArgumentException("Source and target addresses are the same");
 
-        // Get the source block by NL (tertiary) and navigationId
-        BlockDTO source = blockRepository.getBlockByTertiaryAddress(fromAddress, navigationId);
+        // Get the source block using NL only
+        BlockDTO source = blockRepository.getBlockByTertiaryAddress(fromNL, navigationId);
         if (source == null)
-            throw new IllegalStateException("No block found at tertiary address: " + fromAddress);
+            throw new IllegalStateException("No block found at tertiary address (NL): " + fromNL);
 
-        // Prevent moving label blocks
         if ("Label".equals(source.getBlockType()))
             throw new IllegalStateException("Cannot move label blocks");
 
-        // Check if target tertiary address is occupied
-        if (blockRepository.isTertiaryAddressOccupied(toAddress, navigationId))
-            throw new IllegalStateException("Target tertiary address is occupied: " + toAddress);
+        // Check if target slot (NL) is occupied
+        if (blockRepository.isTertiaryAddressOccupied(toNL, navigationId))
+            throw new IllegalStateException("Target tertiary address is occupied (NL): " + toNL);
 
-        // Validate allowed ranges
-        int maxAddress = blockRepository.getMaxTertiaryAddress(navigationId);
-        int allowedAfter = maxAddress + 1;
-        if (!(toAddress <= maxAddress || toAddress == allowedAfter))
-            throw new IllegalStateException("Invalid move: cannot move to address " + toAddress);
+        int maxNL = blockRepository.getMaxTertiaryAddress(navigationId);
+        int allowedAfter = maxNL + 1;
 
-        // Prepare navigation values
-        String ns = source.getNs();                               // Keep NS the same
-        String nr = source.getNr();                               // Keep NR the same
-        String nl = String.format("%02d", toAddress);            // Update NL only
-        String position = ns + nr + nl;                          // Position = NS + NR + NL
+        if (!(toNL <= maxNL || toNL == allowedAfter))
+            throw new IllegalStateException("Invalid move: cannot move to NL " + toNL);
 
-        /** --- DEBUG BEFORE UPDATE ---
-        System.out.println("=== MOVE DEBUG BEFORE UPDATE ===");
-        System.out.println("Block ID: " + source.getBlockId());
-        System.out.println("Block Name: " + blockName);
-        System.out.println("Previous NS: " + source.getNs());
-        System.out.println("Previous NR: " + source.getNr());
-        System.out.println("Previous NL: " + source.getNl());
-        System.out.println("Previous Position: " + source.getAddress());
-        System.out.println("===============================");*/
+        String ns = source.getNs();
+        String nr = source.getNr();
+        String nl = String.format("%02d", toNL);   // final NL
+        String position = ns + nr + nl;
 
-        // Perform update
-        int rows = blockRepository.updateFullNavigation(
+        blockRepository.updateFullNavigation(
                 source.getBlockId(),
-                ns,
-                nr,
-                nl,
-                position
+                ns, nr, nl, position
         );
-
-        if (rows != 1)
-            throw new IllegalStateException("Failed to update tertiary block address");
-
-        // --- DEBUG AFTER UPDATE ---
-        System.out.println("=== MOVE DEBUG AFTER UPDATE ===");
-        System.out.println("Block ID: " + source.getBlockId());
-        System.out.println("Block Name: " + blockName);
-        System.out.println("Updated NS: " + ns);
-        System.out.println("Updated NR: " + nr);
-        System.out.println("Updated NL: " + nl);
-        System.out.println("Updated Position: " + position + " (NS+NR+NL = " + ns + nr + nl + ")");
-        System.out.println("================================");
     }
+
 
 
 

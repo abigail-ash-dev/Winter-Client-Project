@@ -362,7 +362,7 @@ function onSecondaryStreetDestinationChange(navId) {
     loadAvailableAddresses();
 }
 
-/* Show secondary street grid */
+
 /* Show secondary street grid */
 function showSecondaryStreetGrid(navId) {
     showOnlyGrid("secondary-street-grid");
@@ -485,37 +485,49 @@ function onTertiaryStreetDestinationChange(navId) {
     loadAvailableAddresses();
 }
 
+
+/* Show tertiary street grid */
 /* Show tertiary street grid */
 function showTertiaryStreetGrid(navId) {
     showOnlyGrid("tertiary-street-grid");
-    const gridContainer = document.getElementById("tertiary-street-grid");
-    if (!navId) { gridContainer.innerHTML = ""; return; }
+    const container = document.getElementById("tertiary-street-grid");
 
-    // CLEAR everything first
-    gridContainer.innerHTML = '';
+    if (!navId) {
+        container.innerHTML = "";
+        return;
+    }
 
-    gridContainer.innerHTML = `
+    // Clear container and add header + back button + inner grid container
+    container.innerHTML = `
         <h2>Tertiary Street Grid</h2>
-          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <div class="street-grid" id="tertiary-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
+
+    const gridContainer = document.getElementById("tertiary-grid-inner");
 
     fetch(`/tertiary-blocks?navigationId=${navId}`)
         .then(res => res.json())
         .then(slots => {
-            if (!slots.length) { gridContainer.innerHTML += "<p>No blocks found.</p>"; return; }
+            if (!slots.length) {
+                gridContainer.innerHTML = "<p>No blocks found.</p>";
+                return;
+            }
 
             const lastOccupiedIndex = slots.reduce((last, slot, idx) => slot.block ? idx : last, -1);
-            let html = '<div class="street-grid">';
+            let html = '';
 
             slots.forEach((slot, idx) => {
-                const address = slot.address;
+                const address = slot.address || `label-${slot.block?.blockId}`;
                 const isOccupied = !!slot.block;
+
+                // Prevent empty slots beyond the last occupied slot
                 if (!isOccupied && idx > lastOccupiedIndex + 1) return;
 
                 const extraClass = isOccupied ? ' occupied' : ' empty';
                 const displayName = isOccupied ? slot.block.displayName : 'Empty';
 
-                html += `<div class="slot${extraClass}" data-address="${address}">`;
+                html += `<div class="slot${extraClass}" data-address="${address}" style="flex: 0 0 auto;">`;
                 html += `<div class="slot-index">${address}</div>`;
 
                 if (isOccupied) {
@@ -537,13 +549,10 @@ function showTertiaryStreetGrid(navId) {
                 html += `</div>`;
             });
 
-            html += '</div>';
-            gridContainer.innerHTML += html;
-        });
+            gridContainer.innerHTML = html;
+        })
+        .catch(err => console.error("Error rendering tertiary street grid:", err));
 }
-
-
-
 
 
 /*==============================================================
