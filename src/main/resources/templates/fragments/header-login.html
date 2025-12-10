@@ -1,0 +1,93 @@
+<!-- Login Header-->
+<div th:fragment="header">
+
+    <style>
+        .site-header {
+            font-family: -apple-system, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 5%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .header_logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .header_logo img {
+            height: 75px;
+            width: auto;
+            display: block;
+        }
+
+        .header_navbar ul {
+            list-style: none;
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .header_navbar a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 650;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .header_navbar a:hover {
+            color: #000;
+        }
+        .header_bttn {
+            padding: 0.6rem 1.4rem;
+            background-color: #111;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            display: none;
+        }
+
+        .header_bttn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            display: none;
+        }
+
+    </style>
+    <!--Header to show while login-->
+    <header class="site-header">
+        <!--  Logo  -->
+        <a th:href="@{/}" class="header_logo">
+            <img th:src="@{/images/logo.png}" alt="Community Connect Logo" />
+        </a>
+
+        <!--  Navigation Links  -->
+        <nav class="header_navbar" id="navbar">
+            <ul>
+                <li><a th:href="@{/}">Resident Login</a></li>
+                <li><a th:href="@{/organiser_login}">Organiser Login</a></li>
+                <li><a th:href="@{/admin_login}">Local Administrator Login</a></li>
+            </ul>
+        </nav>
+        <!--  Logout Button  -->
+        <div class="header-right" style="display:flex; align-items:center; gap:1.5rem;">
+            <div class="header-actions">
+                <a th:href="@{/}" class="header_bttn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+</div>
