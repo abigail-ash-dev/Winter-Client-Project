@@ -360,22 +360,26 @@ function populateMainStreetBlocks() {
 function showMainStreetGrid() {
     showOnlyGrid("main-street-grid");
     const container = document.getElementById("main-street-grid");
+
+    // Clear container
     container.innerHTML = `
         <h2>Main Street Grid</h2>
-        <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
-         <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <div class="street-grid" id="main-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
+
+    const gridContainer = document.getElementById("main-grid-inner");
 
     fetch("/main-blocks")
         .then(res => res.json())
         .then(slots => {
             if (!slots.length) {
-                container.innerHTML += "<p>No blocks found.</p>";
+                gridContainer.innerHTML = "<p>No blocks found.</p>";
                 return;
             }
 
             const lastOccupiedIndex = slots.reduce((last, slot, idx) => slot.block ? idx : last, -1);
-            let gridHtml = '<div class="street-grid">';
+            let gridHtml = '';
 
             slots.forEach((slot, idx) => {
                 const address = slot.address;
@@ -406,11 +410,11 @@ function showMainStreetGrid() {
                 gridHtml += '</div>';
             });
 
-            gridHtml += '</div>';
-            container.innerHTML += gridHtml;
+            gridContainer.innerHTML = gridHtml;
         })
         .catch(err => console.error("Error rendering main street grid:", err));
 }
+
 
 /*==============================================================
                     MAIN STREET DRAG & DROP

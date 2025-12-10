@@ -1,8 +1,13 @@
 package com.cardiff.comm.controller;
 
 import com.cardiff.comm.dto.*;
+import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.dto.NavigationBlockDTO;
+import com.cardiff.comm.dto.OrganisationBlockDTO;
 import com.cardiff.comm.exception.BlockCreationException;
 import com.cardiff.comm.model.BlockHierarchyModel;
+import com.cardiff.comm.dto.BlockDTO;
+import com.cardiff.comm.dto.MoveRequest;
 import com.cardiff.comm.model.BlockModel;
 import com.cardiff.comm.model.MainStreetSlot;
 import com.cardiff.comm.model.NavigationBlockModel;
@@ -13,11 +18,14 @@ import com.cardiff.comm.service.BlockManagementService;
 import com.cardiff.comm.service.BlockMovementService;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,8 +34,14 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
 
+
+import java.util.ArrayList;
+import java.util.HashMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -114,6 +128,28 @@ public class BlockController {
     }
 
     /**
+     * View All Organisation (Organiser Version)
+     *
+     * Retrieves all organisations of an organiser
+     *
+     * @param session Used to get the ID and the Role
+     * @return All Organisation of an organiser
+     */
+    @GetMapping("/viewOrgBlocks_Organiser")
+    public ModelAndView viewOrgBlocksOrganiser(HttpSession session) {
+        ModelAndView mav = new ModelAndView("viewOrgBlocks_Organiser"); // Points to the simplified HTML file
+        Long userId = (Long) session.getAttribute("userId");
+        String role = (String) session.getAttribute("role");
+
+        if (userId != null && "ORGANISER".equals(role)) {
+            mav.addObject("organisations", blockRepository.findOrganisationsByOrganiserId(userId));
+        } else {
+            return new ModelAndView("redirect:/organiserLogin");
+        }
+        return mav;
+    }
+
+    /**
      * Editing Organisation Block page - Add and Modify organisation blocks
      * GET /block-editor
      */
@@ -123,20 +159,6 @@ public class BlockController {
         List<BlockHierarchyModel> hierarchyList = blockManagementService.getBlockHierarchyList();
         mav.addObject("hierarchyList", hierarchyList);
         return mav;
-    }
-
-    /**
-     * Delete Organisation
-     *
-     * Deletes an organisation based on its block ID
-     *
-     * @param blockId ID of the block to be deleted
-     * @return Redirects back to the ViewAllOrgs.html page
-     */
-    @PostMapping("/organisation/delete")
-    public String deleteOrganisation(@RequestParam("blockId") Long blockId) {
-        blockRepository.deleteOrganisationById(blockId);
-        return "redirect:/ViewAllOrgs";
     }
 
     /**
@@ -169,7 +191,8 @@ public class BlockController {
             @RequestParam(value = "secondOrg.weeklyPromo", required = false) String secondOrgWeeklyPromo,
             @RequestParam(value = "secondOrg.dailyPromo", required = false) String secondOrgDailyPromo,
 
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpSession session
     ) {
         String navDescription = (subNavId == null || subNavId.isEmpty())
                 ? navTitle + " category"
@@ -183,6 +206,7 @@ public class BlockController {
 
         String currentNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
         String targetId;
+        Long userId = (Long) session.getAttribute("userId");
 
         try {
             targetId = blockManagementService.createNavigationBlock(navDto, currentNavId);
@@ -207,7 +231,7 @@ public class BlockController {
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(firstOrg, targetId);
+            blockManagementService.createOrganisationBlock(firstOrg, targetId,userId);
             redirectAttributes.addFlashAttribute("successMessage", "First Organisation Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -229,7 +253,7 @@ public class BlockController {
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(secondOrg, targetId);
+            blockManagementService.createOrganisationBlock(secondOrg, targetId, userId);
             redirectAttributes.addFlashAttribute("successMessage", "Second Organisation Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -258,7 +282,8 @@ public class BlockController {
             @RequestParam(value = "org.facebook", required = false) String facebook,
             @RequestParam(value = "org.weeklyPromo", required = false) String weeklyPromo,
             @RequestParam(value = "org.dailyPromo", required = false) String dailyPromo,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpSession session
     ) {
         OrganisationBlockDTO orgData = OrganisationBlockDTO.builder()
                 .title(title)
@@ -272,9 +297,10 @@ public class BlockController {
                 .build();
 
         String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
+        Long userId = (Long) session.getAttribute("userId");
 
         try {
-            blockManagementService.createOrganisationBlock(orgData, finalNavId);
+            blockManagementService.createOrganisationBlock(orgData, finalNavId,userId);
             redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -287,6 +313,138 @@ public class BlockController {
         return new ModelAndView("redirect:/main");
     }
 
+    /**
+     * View organisation
+     *
+     * Shows the organisation details on a page based on the block ID
+     *
+     * @param id Block ID
+     * @return Organisation Details based on an id
+     */
+    @GetMapping("/organisation/view/{id}")
+    public ModelAndView viewOrganisation(@PathVariable("id") Long id) {
+        ModelAndView mav = new ModelAndView("viewOrgDetails");
+        BlockDTO block = blockRepository.findOrganisationDetailsById(id);
+        mav.addObject("block", block);
+        return mav;
+    }
+
+    /**
+     * edit Organisation
+     *
+     * Retrieves the organisation block information and returns it so they get displayed in the edit page
+     *
+     * @param id Organisation Block ID
+     * @return Organisation Details
+     */
+    @GetMapping("/organisation/edit/{id}")
+    public ModelAndView editOrganisation(@PathVariable("id") Long id) {
+        ModelAndView mav = new ModelAndView("editOrgDetails");
+        BlockDTO block = blockRepository.findOrganisationDetailsById(id);
+        mav.addObject("block", block);
+
+        String instagram = "";
+        String facebook = "";
+
+        if (block.getLinks() != null) {
+            instagram = block.getLinks().stream()
+                    .filter(l -> "Instagram".equalsIgnoreCase(l.getLinkType()))
+                    .map(l -> (l.getUrl() != null && !l.getUrl().isEmpty()) ? l.getUrl() : l.getDescription())
+                    .findFirst().orElse("");
+            facebook = block.getLinks().stream()
+                    .filter(l -> "Facebook".equalsIgnoreCase(l.getLinkType()))
+                    .map(l -> (l.getUrl() != null && !l.getUrl().isEmpty()) ? l.getUrl() : l.getDescription())
+                    .findFirst().orElse("");
+        }
+        mav.addObject("instagramVal", instagram);
+        mav.addObject("facebookVal", facebook);
+
+        String weekly = "";
+        String daily = "";
+        if (block.getPromos() != null) {
+            weekly = block.getPromos().stream()
+                    .filter(p -> "weekly".equalsIgnoreCase(p.getType()))
+                    .map(PromoDTO::getText).findFirst().orElse("");
+            daily = block.getPromos().stream()
+                    .filter(p -> "daily".equalsIgnoreCase(p.getType()))
+                    .map(PromoDTO::getText).findFirst().orElse("");
+        }
+        mav.addObject("weeklyVal", weekly);
+        mav.addObject("dailyVal", daily);
+
+        return mav;
+    }
+
+    /**
+     * Update Organisation Details
+     *
+     * Updates Organisation Details based on the User's new input. The change happens only if it
+     * passes the validation.
+     */
+    @PostMapping("/organisation/update")
+    public ModelAndView updateOrganisation(
+            @RequestParam("blockId") Long blockId,
+            @RequestParam("title") String title,
+            @RequestParam("description") String description,
+            @RequestParam("address") String address,
+            @RequestParam(value = "instagram", required = false) String instagram,
+            @RequestParam(value = "facebook", required = false) String facebook,
+            @RequestParam(value = "weeklyPromo", required = false) String weeklyPromo,
+            @RequestParam(value = "dailyPromo", required = false) String dailyPromo,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (title == null || title.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Organisation Name is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+        if (title.length() < 2 || title.length() > 100) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Name must be between 2 and 100 characters.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Description is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+        if (description.length() < 10) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Description must be at least 10 characters.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
+        if (address == null || address.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Address is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
+        try {
+            blockManagementService.updateOrganisationBlock(
+                    blockId, title, description, address,
+                    instagram, facebook, weeklyPromo, dailyPromo
+            );
+
+            redirectAttributes.addFlashAttribute("successMessage", "Organisation updated successfully!");
+            return new ModelAndView("redirect:/organisation/view/" + blockId);
+
+        } catch (Exception e) {
+            log.error("Update failed", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Database Error: " + e.getMessage());
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+    }
+
+    /**
+     * Delete Organisation
+     *
+     * Deletes an organisation based on its block ID
+     *
+     * @param blockId ID of the block to be deleted
+     * @return Redirects back to the ViewAllOrgs.html page
+     */
+    @PostMapping("/organisation/delete")
+    public String deleteOrganisation(@RequestParam("blockId") Long blockId) {
+        blockRepository.deleteOrganisationById(blockId);
+        return "redirect:/ViewAllOrgs";
+    }
 
 }
 

@@ -74,7 +74,7 @@ public class BlockManagementService {
      * @throws BlockCreationException if any database insert fails
      */
     @Transactional
-    public void createOrganisationBlock(OrganisationBlockDTO dto, String navId) {
+    public void createOrganisationBlock(OrganisationBlockDTO dto, String navId, Long userId) {
         String title = dto.getTitle();
         String description = dto.getDescription();
         String svgData = dto.getSvgData();
@@ -89,7 +89,7 @@ public class BlockManagementService {
         String businessId = position + "-" + title.toLowerCase().replace(" ", "_");
 
         // core data INSERT
-        executeOrThrow(() -> blockRepository.insertOrganisationBlock(businessId, title, description), "insert organisation");
+        executeOrThrow(() -> blockRepository.insertOrganisationBlock(businessId, title, description, userId), "insert organisation");
         String orgId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve organisation ID"));
 
         executeOrThrow(() -> blockRepository.insertMapBlock("Organisation", navId, null, pos.getNs(), pos.getNr(), pos.getNl(), position, orgId), "insert map block");
@@ -162,4 +162,35 @@ public class BlockManagementService {
         return String.format("%02d", Integer.parseInt(value) + 1);
     }
 
+    /**
+     * Update Organisation's Details
+     *
+     * Updates the Organisation's Details based on the new information inputted by the user at the edit page.
+     *
+     * @param orgId Organisation ID
+     * @param title Organisation Name
+     * @param description Organisation Description
+     * @param address Organisation Address
+     * @param instagram Organisation Instagram
+     * @param facebook Organisation Facebook
+     * @param weeklyPromo Organisation Weekly Promo
+     * @param dailyPromo Organisation Daily Promo
+     */
+    @Transactional
+    public void updateOrganisationBlock(Long orgId, String title, String description, String address,
+                                         String instagram, String facebook,
+                                        String weeklyPromo, String dailyPromo) {
+
+        blockRepository.updateOrganisation(orgId, title, description);
+        blockRepository.updatePanelContent(orgId, title, description);
+        blockRepository.updatePanelInfo(orgId, address);
+
+        blockRepository.deletePanelLinks(orgId);
+        executeIfPresent(instagram, () -> blockRepository.insertPanelLink("Instagram", instagram, String.valueOf(orgId)), "update Instagram");
+        executeIfPresent(facebook, () -> blockRepository.insertPanelLink("Facebook", facebook, String.valueOf(orgId)), "update Facebook");
+
+        blockRepository.deletePanelPromos(orgId);
+        executeIfPresent(weeklyPromo, () -> blockRepository.insertPanelPromo("weekly", weeklyPromo, String.valueOf(orgId)), "update Weekly");
+        executeIfPresent(dailyPromo, () -> blockRepository.insertPanelPromo("daily", dailyPromo, String.valueOf(orgId)), "update Daily");
+    }
 }

@@ -53,9 +53,6 @@ function loadOrganisationPanel(blockId) {
                 }
             });
 
-
-
-
             //Show information panel
             document.getElementById("info-panel").classList.remove("hidden");
         })

@@ -1,0 +1,52 @@
+#residentLogInHeader{
+    text-align: center;
+    font-family: "Copperplate Gothic Bold";
+    padding-top: 120px;
+    padding-bottom: 50px;
+    font-size: 50px;
+}
+#residentSignInForm{
+    display: block;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    padding-left: 25%;
+    padding-right: 25%;
+}
+#formcontainer{
+    background-color: white;
+    opacity: 0.9;
+    border-radius: 10px;
+}
+#resident_access_code{
+    width: 50%;
+    padding: 15px;
+    box-sizing: border-box;
+    border: 2px solid black;
+    border-radius: 8px;
+    text-align: center;
+}
+.show_resident_code{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font-family: "Copperplate Gothic Bold";
+}
+#login_submit_button{
+    background-color: purple;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 18px;
+    font-family: "Courier New", Courier, monospace;
+    color: white;
+    padding: 20px;
+    margin-left: 10px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+#login_submit_button:hover{
+    box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
+}
