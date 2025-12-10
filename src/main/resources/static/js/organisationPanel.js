@@ -43,12 +43,18 @@ function loadOrganisationPanel(blockId) {
                 promoDiv.innerHTML += `<div class="promo">${p.text}</div>`;
             });
 
-            //Display links
+            // Display links
             const linksDiv = document.getElementById("panel-links");
             linksDiv.innerHTML = "";
             (data.links || []).forEach(l => {
-                linksDiv.innerHTML += `<strong>${l.linkType}:</strong> ${l.description}<br>`;
+                if (l.url) {
+                    const linkText = l.description || l.url; // use description if exists, otherwise use URL
+                    linksDiv.innerHTML += `<strong>${l.linkType}:</strong> <a href="${l.url}" target="_blank">${linkText}</a><br>`;
+                }
             });
+
+
+
 
             //Show information panel
             document.getElementById("info-panel").classList.remove("hidden");
