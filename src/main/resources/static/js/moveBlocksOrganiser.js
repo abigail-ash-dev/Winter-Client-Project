@@ -363,6 +363,7 @@ function onSecondaryStreetDestinationChange(navId) {
 }
 
 /* Show secondary street grid */
+/* Show secondary street grid */
 function showSecondaryStreetGrid(navId) {
     showOnlyGrid("secondary-street-grid");
     const container = document.getElementById("secondary-street-grid");
@@ -395,12 +396,14 @@ function showSecondaryStreetGrid(navId) {
             slots.forEach((slot, idx) => {
                 const address = slot.address || `label-${slot.block?.blockId}`;
                 const isOccupied = !!slot.block;
+
+                // Prevent empty slots beyond the last occupied slot
                 if (!isOccupied && idx > lastOccupiedIndex + 1) return;
 
                 const extraClass = isOccupied ? ' occupied' : ' empty';
                 const displayName = isOccupied ? slot.block.displayName : 'Empty';
 
-                html += `<div class="slot${extraClass}" data-address="${address}">`;
+                html += `<div class="slot${extraClass}" data-address="${address}" style="flex: 0 0 auto;">`;
                 html += `<div class="slot-index">${address}</div>`;
 
                 if (isOccupied) {
@@ -426,6 +429,7 @@ function showSecondaryStreetGrid(navId) {
         })
         .catch(err => console.error("Error rendering secondary street grid:", err));
 }
+
 
 
 /*==============================================================
@@ -537,6 +541,10 @@ function showTertiaryStreetGrid(navId) {
             gridContainer.innerHTML += html;
         });
 }
+
+
+
+
 
 /*==============================================================
                         SHARED HELPERS
