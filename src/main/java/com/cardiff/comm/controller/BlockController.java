@@ -29,6 +29,7 @@ import java.util.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.stream.Collectors;
+import java.util.List;
 
 /**
  * Controller for handling block-related web requests

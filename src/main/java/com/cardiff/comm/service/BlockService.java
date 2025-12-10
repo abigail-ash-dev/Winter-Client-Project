@@ -140,8 +140,7 @@ public class BlockService {
                 blocks.add(OrganisationBlockModel.fromDTO(dto));
             }
         }
+
         return blocks;
     }
-
-
 }

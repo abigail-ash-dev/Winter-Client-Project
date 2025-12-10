@@ -43,6 +43,7 @@ public abstract class BlockModel {
      */
     public abstract String getDisplayName();
 
+
     public boolean isLabel() {
         return "Label".equalsIgnoreCase(this.blockType);
     }

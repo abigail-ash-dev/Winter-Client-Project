@@ -64,7 +64,6 @@ public class BlockManagementRepository {
     public Optional<String> retrieveLastInsertId() {
         try {
             String id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", String.class);
-            System.out.println("DEBUG: LAST_INSERT_ID() -> " + id);
             return Optional.ofNullable(id);
         } catch (DataAccessException e) {
             e.printStackTrace(); // print exception

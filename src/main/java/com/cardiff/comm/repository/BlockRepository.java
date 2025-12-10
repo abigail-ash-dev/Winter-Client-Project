@@ -470,7 +470,6 @@ public class BlockRepository {
                             .svgData(rs.getString("svg_data"))
                             .build();
 
-                    //System.out.println("My navigation ID" + navigationId);
                     //setting target navigation if available
                     long targetNavId = rs.getLong("target_navigation_id");
                     if (!rs.wasNull()) {
@@ -484,7 +483,6 @@ public class BlockRepository {
                     } else if ("Organisation".equals(dto.getBlockType())) {
                         dto.setDisplayName(dto.getTitle() != null ? dto.getTitle() : "Organisation");
                     }
-
                     // Parse JSON arrays for links and promos
                     try {
                         String linksJson = rs.getString("links");
@@ -565,6 +563,4 @@ public class BlockRepository {
             return dto;
         }
     }
-
-
 }
