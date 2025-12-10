@@ -1,0 +1,438 @@
+/* ==========================================================
+   MOVE BLOCKS CSS
+   Description: Styles for Move Blocks page, including
+                form, main/secondary/tertiary street grids,
+                slots, blocks, drag-and-drop, notification box.
+========================================================== */
+
+/* ---------------- Global Styles ---------------- */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 24px;
+    color: #222;
+    background: #f9f9f9;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+h1 {
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 28px;
+}
+
+p {
+    margin-bottom: 20px;
+    color: #555;
+    font-size: 14px;
+}
+
+/* ==========================================================
+   FLEX WRAPPER FOR FORM + NOTIFICATION
+========================================================== */
+.flex-wrapper {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    align-items: stretch; /* make children same height */
+    flex-wrap: wrap;      /* wrap on small screens */
+}
+
+/* ---------------- Move Block Form ---------------- */
+.move-block-form {
+    flex: 4; /* take 4 parts of available space */
+    max-width: 80%; /* reduce form width to ~80% */
+    background: #fdfdfd;
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+    margin-top: 30px;
+}
+
+/* Form Elements */
+.move-block-form label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.move-block-form select,
+.move-block-form button {
+    padding: 10px 12px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    transition: all 0.2s ease;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.move-block-form select:focus {
+    outline: none;
+    border-color: #784ba2;
+    box-shadow: 0 0 5px rgba(63,81,181,0.3);
+}
+
+.move-block-form button {
+    background-color: #784ba2;
+    color: white;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.move-block-form button:hover {
+    background-color: #784ba2;
+    transform: translateY(-2px);
+}
+
+/* ---------------- Notification Box ---------------- */
+.notification-container {
+    flex: 1; /* 1 part of available space */
+    max-width: 20%; /* restrict width to match reduced form */
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    padding: 16px;
+    border-radius: 10px;
+    color: #856404;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    margin-top: 30px;
+}
+
+/* Notification Title */
+.notification-container .notification-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+/* Notification List */
+.notification-container .notification-list {
+    list-style-type: disc;
+    padding-left: 20px;
+    margin: 0;
+}
+
+/* ==========================================================
+   STREET WRAPPER BASE
+========================================================== */
+.street-wrapper {
+    overflow-x: auto;
+    padding: 16px 8px;
+    border: 1px solid #e6e6e6;
+    background: #fafafa;
+    margin-bottom: 30px;
+    border-radius: 8px;
+}
+
+/* Grid inside street wrapper */
+.street-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 140px;
+    align-items: start;
+    gap: 18px;
+    padding: 12px;
+    min-height: 160px;
+}
+
+/* ---------------- Slot Base ---------------- */
+.slot {
+    min-width: 120px;
+    border-radius: 8px;
+    padding: 8px;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.slot-index {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+/* ---------------- Block Styling ---------------- */
+.block-card {
+    width: 100%;
+    height: 100px;
+    border-radius: 6px;
+    padding: 10px;
+    background: linear-gradient(180deg, #fff, #f7f7ff);
+    border: 1px solid #dcdcff;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.block-card.dragging { opacity: 0.6; }
+
+/* ---------------- Empty Slots ---------------- */
+.empty-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+}
+
+.empty-indicator { opacity: 0.95; }
+.empty-indicator.disabled { opacity: 0.45; filter: grayscale(0.7); }
+
+.empty-indicator-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.drop-label {
+    font-size: 7px;
+    color: #2e7d32;
+    margin-top: 2px;
+    text-align: center;
+}
+
+/* ---------------- Slot States ---------------- */
+.slot.occupied { border: 1px solid #cfe3ff; }
+.slot.empty { border: 1px dashed #e0e0e0; }
+
+.slot.dragging { outline: 2px dashed #3f51b5; opacity: 0.5; }
+.slot.drop-target { box-shadow: 0 0 0 3px rgba(46,125,50,0.12); transform: scale(1.02); }
+
+/* ==========================================================
+   SECONDARY STREET GRID OVERRIDES
+========================================================== */
+#secondary-street-grid {
+    background: #fdfdfd;
+}
+
+#secondary-street-grid .slot {
+    min-width: 120px;
+    border-radius: 8px;
+    padding: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+#secondary-street-grid .slot.occupied { border: 1px solid #90caf9; }
+#secondary-street-grid .slot.empty { border: 1px dashed #cfd8dc; }
+
+#secondary-street-grid .slot.dragging {
+    outline: 2px dashed #1976d2;
+    opacity: 0.7;
+}
+
+#secondary-street-grid .slot.drop-target {
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.3);
+    transform: scale(1.05);
+}
+
+#secondary-street-grid .block-title {
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#secondary-street-grid .empty-indicator-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#secondary-street-grid .drop-label {
+    font-size: 8px;
+    purple: #784ba2;
+}
+
+/* ==========================================================
+   TERTIARY STREET GRID STYLES
+========================================================== */
+.tertiary-street-wrapper {
+    overflow-x: auto;
+    padding: 12px 8px;
+    border: 1px solid #e6e6e6;
+    background: #fcfcfc;
+    margin-bottom: 30px;
+    border-radius: 8px;
+}
+
+.tertiary-street-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 120px;
+    align-items: start;
+    gap: 14px;
+    padding: 10px;
+    min-height: 120px;
+}
+
+.tertiary-slot {
+    min-width: 100px;
+    border-radius: 6px;
+    padding: 6px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tertiary-slot.occupied { border: 1px solid #cfe3ff; }
+.tertiary-slot.empty { border: 1px dashed #e0e0e0; }
+
+.tertiary-slot.dragging { outline: 2px dashed #7b1fa2; }
+.tertiary-slot.drop-target { box-shadow: 0 0 0 3px rgba(123,31,162,0.15); transform: scale(1.02); }
+
+.tertiary-block-card {
+    width: 100%;
+    height: 80px;
+    border-radius: 5px;
+    padding: 8px;
+    background: linear-gradient(180deg, #fff, #f6f6ff);
+    border: 1px solid #dcdcff;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tertiary-block-card.dragging { opacity: 0.6; }
+
+.tertiary-empty-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+}
+
+.tertiary-empty-indicator { opacity: 0.9; }
+.tertiary-empty-indicator.disabled { opacity: 0.4; filter: grayscale(0.7); }
+
+.tertiary-empty-indicator-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.tertiary-drop-label {
+    font-size: 7px;
+    color: #7b1fa2;
+    margin-top: 2px;
+    text-align: center;
+}
+/* Make all grids overlap each other and occupy same spot */
+#street-grids-container .street-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin-bottom: 0; /* remove extra spacing */
+}
+
+/* Hide grids by default if needed */
+#secondary-street-grid,
+#tertiary-street-grid {
+    display: none;
+}
+
+/* ----------------------------------------------------------
+   FLEX WRAPPER FOR TITLE + BACK BUTTON
+   Aligns the title on the left and back button on the right
+----------------------------------------------------------- */
+.editor-back-wrapper {
+    display: flex;
+    justify-content: space-between; /* title left, button right */
+    align-items: center;
+    margin-bottom: 20px; /* spacing below */
+}
+
+
+.editor-title {
+    flex: 3; /* 3 parts of available space */
+    font-size: 40px;
+    font-weight: 600;
+    color: #333;
+}
+
+.editor-back-btn {
+    flex: 1;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    text-align: center;
+}
+
+.editor-back-btn:hover {
+    transform: translateY(-1px);
+}
+/* ==========================================================
+   FORM VALIDATION
+========================================================== */
+/* Error style for select dropdown */
+select.input-error {
+    border: 2px solid red; /* full border definition */
+    outline: none; /* optional to remove default focus outline */
+}
+
+
+.error-message {
+    color: red;
+    font-size: 0.9em;
+    margin-top: 5px;
+    display: none; /* Will be toggled by JS */
+}
+
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+========================================================== */
+@media screen and (max-width: 900px) {
+    .flex-wrapper {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .move-block-form,
+    .notification-container {
+        width: 100%;
+    }
+}

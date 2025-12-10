@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Main Street</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
+    <link rel="stylesheet" href="/css/BlockStyle.css">
+    <link rel="stylesheet" th:href="@{/css/LocationStyle.css}">
+    <link rel="stylesheet" href="/css/PaginationStyle.css">
+</head>
+
+<body>
+
+<!--Role Based Header-->
+<!--The correct header is displayed based on the User Role during this session so the user can only access
+    what their role is allowed to access.-->
+<div th:if="${role == 'RESIDENT'}" th:replace="fragments/header-resident :: header"></div>
+<div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
+<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
+<div th:replace="fragments/header :: header"></div>
+
+
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
+<!-- Pagination -->
+<div th:replace="~{fragments/pagination :: pagination(${mainBlocks.size() - 1})}"></div>
+
+<!-- Location Box -->
+<div class="location-container">
+    <div th:replace="~{fragments/location_box :: banner(${mainBlocks})}"></div>
+</div>
+
+<!-- Blocks -->
+<main class="block-container">
+    <div class="street">
+        <!-- Label block -->
+        <div th:with="labelBlock=${mainBlocks.first}">
+            <a th:if="${labelBlock != null}" class="first-block">
+                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                    <g th:utext="${labelBlock.getSvgData()}"></g>
+                </svg>
+                <div class="block-name" th:text="${labelBlock.displayName}">Main</div>
+            </a>
+        </div>
+
+        <!-- Regular Blocks (Paginated) -->
+        <!-- Navigation -->
+        <a th:each="block, iterStat : ${mainBlocks}"
+           th:if="${iterStat.index > 0 and block.blockType == 'Navigation'}"
+           th:href="@{/secondary(navigationId=${block.targetNavigationId})}"
+           class="block-link paginated-block">
+            <div class="block">
+                <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                    <g th:utext="${block.svgData}"></g>
+                </svg>
+                <div class="block-name" th:text="${block.displayName}">Main</div>
+            </div>
+        </a>
+
+        <!-- Organisation -->
+        <a th:each="block, iterStat : ${mainBlocks}"
+           th:if="${iterStat.index > 0 and block.blockType == 'Organisation'}"
+           th:attr="data-id=${block.blockId}"
+           class="block-link paginated-block organisation-block">
+            <div class="block">
+                <svg th:if="${block.svgData != null and block.svgData != 'temp'}"
+                     xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 300 260">
+                    <g th:utext="${block.svgData}"></g>
+                </svg>
+
+                <!-- TODO: NEED TO DISCUSS -->
+                <!-- TODO: temp code by Hanseul for handling cases where SVG data is missing in database -->
+                <div th:if="${block.svgData == null or block.svgData == 'temp' or block.svgData == ''}">
+                    <div th:replace="~{fragments/svg-organisation :: svg-organisation(${block})}"></div>
+                </div>
+
+                <div class="block-name" th:text="${block.displayName}">Main</div>
+            </div>
+        </a>
+    </div>
+
+    <div id="info-panel" class="info-panel hidden">
+        <button id="close-panel">X</button>
+        <h2 id="panel-title"></h2>
+        <p id="panel-description"></p>
+        <p id="panel-infoText"></p>
+        <div id="panel-promos"></div>
+        <div id="panel-links"></div>
+    </div>
+
+</main>
+<script src="/js/organisationPanel.js"></script>
+<script src="/js/road-length.js"></script>
+<script src="/js/pagination.js"></script>
+<script src="/js/moveBlockForm.js"></script>
+</body>
+</html>
