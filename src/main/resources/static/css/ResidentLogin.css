@@ -10,12 +10,17 @@
     justify-content: center;
     text-align: center;
     align-items: center;
-    padding: 25px;
-    width: 100%;
+    padding-left: 25%;
+    padding-right: 25%;
+}
+#formcontainer{
+    background-color: white;
+    opacity: 0.9;
+    border-radius: 10px;
 }
 #resident_access_code{
-    width: 25%;
-    padding: 12px;
+    width: 50%;
+    padding: 15px;
     box-sizing: border-box;
     border: 2px solid black;
     border-radius: 8px;
@@ -43,28 +48,4 @@
 }
 #login_submit_button:hover{
     box-shadow: 0px 0px 12px 4px rgba(0,0,0,0.74);
-}
-.Login_inButtons {
-    font-size:20px;
-    font-family:"Comic Sans MS";
-    width:150px;
-    height:200px;
-    border-width:20px;
-    color:white;
-    border-color:blue;
-    font-weight:bold;
-    border-top-left-radius:20px;
-    border-top-right-radius:20px;
-    border-bottom-left-radius:20px;
-    border-bottom-right-radius:20px;
-    background:blue;
-    align-items: end;
-    padding: 20px;
-    position: relative;
-    top: 30px;
-}
-
-.Login_inButtons:hover {
-    background: linear-gradient(#87CEEB, #4682B4);
-    box-shadow: 0px 0px 12px 4px rgba(0, 0, 0, 0.74);
 }

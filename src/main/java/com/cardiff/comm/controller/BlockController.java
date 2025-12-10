@@ -1,5 +1,7 @@
 package com.cardiff.comm.controller;
 
+import com.cardiff.comm.dto.*;
+import com.cardiff.comm.dto.BlockDTO;
 import com.cardiff.comm.dto.NavigationBlockDTO;
 import com.cardiff.comm.dto.OrganisationBlockDTO;
 import com.cardiff.comm.exception.BlockCreationException;
@@ -14,10 +16,12 @@ import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.service.BlockManagementService;
 import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -114,6 +118,28 @@ public class BlockController {
     }
 
     /**
+     * View All Organisation (Organiser Version)
+     *
+     * Retrieves all organisations of an organiser
+     *
+     * @param session Used to get the ID and the Role
+     * @return All Organisation of an organiser
+     */
+    @GetMapping("/viewOrgBlocks_Organiser")
+    public ModelAndView viewOrgBlocksOrganiser(HttpSession session) {
+        ModelAndView mav = new ModelAndView("viewOrgBlocks_Organiser"); // Points to the simplified HTML file
+        Long userId = (Long) session.getAttribute("userId");
+        String role = (String) session.getAttribute("role");
+
+        if (userId != null && "ORGANISER".equals(role)) {
+            mav.addObject("organisations", blockRepository.findOrganisationsByOrganiserId(userId));
+        } else {
+            return new ModelAndView("redirect:/organiserLogin");
+        }
+        return mav;
+    }
+
+    /**
      * Editing Organisation Block page - Add and Modify organisation blocks
      * GET /block-editor
      */
@@ -123,20 +149,6 @@ public class BlockController {
         List<BlockHierarchyModel> hierarchyList = blockManagementService.getBlockHierarchyList();
         mav.addObject("hierarchyList", hierarchyList);
         return mav;
-    }
-
-    /**
-     * Delete Organisation
-     *
-     * Deletes an organisation based on its block ID
-     *
-     * @param blockId ID of the block to be deleted
-     * @return Redirects back to the ViewAllOrgs.html page
-     */
-    @PostMapping("/organisation/delete")
-    public String deleteOrganisation(@RequestParam("blockId") Long blockId) {
-        blockRepository.deleteOrganisationById(blockId);
-        return "redirect:/ViewAllOrgs";
     }
 
     /**
@@ -169,7 +181,8 @@ public class BlockController {
             @RequestParam(value = "secondOrg.weeklyPromo", required = false) String secondOrgWeeklyPromo,
             @RequestParam(value = "secondOrg.dailyPromo", required = false) String secondOrgDailyPromo,
 
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpSession session
     ) {
         String navDescription = (subNavId == null || subNavId.isEmpty())
                 ? navTitle + " category"
@@ -183,6 +196,7 @@ public class BlockController {
 
         String currentNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
         String targetId;
+        Long userId = (Long) session.getAttribute("userId");
 
         try {
             targetId = blockManagementService.createNavigationBlock(navDto, currentNavId);
@@ -207,7 +221,7 @@ public class BlockController {
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(firstOrg, targetId);
+            blockManagementService.createOrganisationBlock(firstOrg, targetId,userId);
             redirectAttributes.addFlashAttribute("successMessage", "First Organisation Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -229,7 +243,7 @@ public class BlockController {
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(secondOrg, targetId);
+            blockManagementService.createOrganisationBlock(secondOrg, targetId, userId);
             redirectAttributes.addFlashAttribute("successMessage", "Second Organisation Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -258,7 +272,8 @@ public class BlockController {
             @RequestParam(value = "org.facebook", required = false) String facebook,
             @RequestParam(value = "org.weeklyPromo", required = false) String weeklyPromo,
             @RequestParam(value = "org.dailyPromo", required = false) String dailyPromo,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpSession session
     ) {
         OrganisationBlockDTO orgData = OrganisationBlockDTO.builder()
                 .title(title)
@@ -272,9 +287,10 @@ public class BlockController {
                 .build();
 
         String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
+        Long userId = (Long) session.getAttribute("userId");
 
         try {
-            blockManagementService.createOrganisationBlock(orgData, finalNavId);
+            blockManagementService.createOrganisationBlock(orgData, finalNavId,userId);
             redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
@@ -287,337 +303,138 @@ public class BlockController {
         return new ModelAndView("redirect:/main");
     }
 
+    /**
+     * View organisation
+     *
+     * Shows the organisation details on a page based on the block ID
+     *
+     * @param id Block ID
+     * @return Organisation Details based on an id
+     */
+    @GetMapping("/organisation/view/{id}")
+    public ModelAndView viewOrganisation(@PathVariable("id") Long id) {
+        ModelAndView mav = new ModelAndView("viewOrgDetails");
+        BlockDTO block = blockRepository.findOrganisationDetailsById(id);
+        mav.addObject("block", block);
+        return mav;
+    }
 
+    /**
+     * edit Organisation
+     *
+     * Retrieves the organisation block information and returns it so they get displayed in the edit page
+     *
+     * @param id Organisation Block ID
+     * @return Organisation Details
+     */
+    @GetMapping("/organisation/edit/{id}")
+    public ModelAndView editOrganisation(@PathVariable("id") Long id) {
+        ModelAndView mav = new ModelAndView("editOrgDetails");
+        BlockDTO block = blockRepository.findOrganisationDetailsById(id);
+        mav.addObject("block", block);
 
-    @GetMapping("/mainstreet")
-    public ModelAndView mainStreet() {
-        ModelAndView mav = new ModelAndView("mainstreet-map");
+        String instagram = "";
+        String facebook = "";
 
-        List<MainStreetSlot> streetMap = blockService.generateMainStreetMap();
-        List<BlockModel> mainBlocks = blockService.getMainBlocks();
+        if (block.getLinks() != null) {
+            instagram = block.getLinks().stream()
+                    .filter(l -> "Instagram".equalsIgnoreCase(l.getLinkType()))
+                    .map(l -> (l.getUrl() != null && !l.getUrl().isEmpty()) ? l.getUrl() : l.getDescription())
+                    .findFirst().orElse("");
+            facebook = block.getLinks().stream()
+                    .filter(l -> "Facebook".equalsIgnoreCase(l.getLinkType()))
+                    .map(l -> (l.getUrl() != null && !l.getUrl().isEmpty()) ? l.getUrl() : l.getDescription())
+                    .findFirst().orElse("");
+        }
+        mav.addObject("instagramVal", instagram);
+        mav.addObject("facebookVal", facebook);
 
-        // Fetch all secondary streets (navigation blocks)
-        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null).stream()
-                .filter(b -> b instanceof NavigationBlockModel)
-                .map(b -> (NavigationBlockModel) b)
-                .collect(Collectors.toList());
-
-        mav.addObject("streetMap", streetMap);
-        mav.addObject("mainBlocks", mainBlocks);
-        mav.addObject("secondaryStreets", secondaryStreets);
+        String weekly = "";
+        String daily = "";
+        if (block.getPromos() != null) {
+            weekly = block.getPromos().stream()
+                    .filter(p -> "weekly".equalsIgnoreCase(p.getType()))
+                    .map(PromoDTO::getText).findFirst().orElse("");
+            daily = block.getPromos().stream()
+                    .filter(p -> "daily".equalsIgnoreCase(p.getType()))
+                    .map(PromoDTO::getText).findFirst().orElse("");
+        }
+        mav.addObject("weeklyVal", weekly);
+        mav.addObject("dailyVal", daily);
 
         return mav;
     }
 
-
-
     /**
-     * Endpoint to move a block via AJAX
-     * Works for both drag/drop and dropdown form
+     * Update Organisation Details
+     *
+     * Updates Organisation Details based on the User's new input. The change happens only if it
+     * passes the validation.
      */
-    @PostMapping("/move-block")
-    @ResponseBody
-    public ResponseEntity<String> moveBlock(@RequestBody MoveRequest req) {
-        try {
-            // Call service with blockName for proper logging/debugging
-            blockService.moveBlock(req.getFrom(), req.getTo(), req.getBlockName());
-
-            // Response message with block display name
-            String message = req.getBlockName() + " has been moved from address "
-                    + req.getFrom() + " to address " + req.getTo();
-
-            return ResponseEntity.ok(message);
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Unexpected error");
+    @PostMapping("/organisation/update")
+    public ModelAndView updateOrganisation(
+            @RequestParam("blockId") Long blockId,
+            @RequestParam("title") String title,
+            @RequestParam("description") String description,
+            @RequestParam("address") String address,
+            @RequestParam(value = "instagram", required = false) String instagram,
+            @RequestParam(value = "facebook", required = false) String facebook,
+            @RequestParam(value = "weeklyPromo", required = false) String weeklyPromo,
+            @RequestParam(value = "dailyPromo", required = false) String dailyPromo,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (title == null || title.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Organisation Name is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
         }
-    }
-    @GetMapping("/main-blocks")
-    @ResponseBody
-    public List<MainStreetSlot> getMainBlocksForDropdown() {
-        return blockService.generateMainStreetMap();
-    }
+        if (title.length() < 2 || title.length() > 100) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Name must be between 2 and 100 characters.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
 
+        if (description == null || description.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Description is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+        if (description.length() < 10) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Description must be at least 10 characters.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
 
-    /**
-     * Endpoint to move a block inside Main Street via AJAX (drag & drop or form)
-     */
-    @PostMapping("/move-main-block")
-    @ResponseBody
-    public ResponseEntity<String> moveMainBlock(@RequestBody MoveRequest req) {
+        if (address == null || address.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error: Address is required.");
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
+        }
+
         try {
-            // Call service method for moving main street block
-            blockService.moveBlock(
-                    req.getFrom(),
-                    req.getTo(),
-                    req.getBlockName()
+            blockManagementService.updateOrganisationBlock(
+                    blockId, title, description, address,
+                    instagram, facebook, weeklyPromo, dailyPromo
             );
 
-            // Response message
-            String message = req.getBlockName() + " moved from address "
-                    + req.getFrom() + " to address " + req.getTo();
+            redirectAttributes.addFlashAttribute("successMessage", "Organisation updated successfully!");
+            return new ModelAndView("redirect:/organisation/view/" + blockId);
 
-            return ResponseEntity.ok(message);
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
-        }
-    }
-    /** ===================== SECONDARY STREET ===================== */
-
-    /**
-     * Secondary street page - move blocks
-     */
-    @GetMapping("/secondarystreet")
-    public ModelAndView secondaryStreet(@RequestParam(value = "navigationId", required = false) Long navigationId) {
-        ModelAndView mav = new ModelAndView("secondarystreet-map");
-
-        Long navId = (navigationId != null) ? navigationId : 1L;
-
-        // Generate slots for the selected secondary street
-        List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(navId);
-
-        // Fetch all secondary streets for dropdown
-        List<NavigationBlockModel> secondaryStreets = blockService.getSecondaryBlocksByNavigationId(null)
-                .stream()
-                .filter(b -> b instanceof NavigationBlockModel)
-                .map(b -> (NavigationBlockModel) b)
-                .collect(Collectors.toList());
-
-        mav.addObject("secondaryBlocks", secondaryBlocks);
-        mav.addObject("secondaryStreets", secondaryStreets);
-        mav.addObject("navigationId", navId);
-
-        return mav;
-    }
-
-    /**
-     * Returns all secondary blocks for a navigationId (JSON)
-     * Used by the secondary street grid
-     */
-    @GetMapping("/secondary-blocks")
-    @ResponseBody
-    public List<MainStreetSlot> getSecondaryBlocks(@RequestParam Long navigationId) {
-        // Return the slot objects, not just the block DTO
-        return blockService.generateSecondaryStreetMap(navigationId);
-    }
-
-
-    /**
-     * Move a block inside secondary street or to another street
-     */
-    @PostMapping("/move-secondary-block")
-    @ResponseBody
-    public ResponseEntity<String> moveSecondaryBlock(@RequestBody MoveRequest req) {
-        try {
-            blockService.moveSecondaryBlock(req.getFrom(), req.getTo(), req.getNavigationId(), req.getBlockName());
-            String message = req.getBlockName() + " moved from " + req.getFrom() + " to " + req.getTo();
-            return ResponseEntity.ok(message);
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Unexpected error: " + e.getMessage());
+            log.error("Update failed", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Database Error: " + e.getMessage());
+            return new ModelAndView("redirect:/organisation/edit/" + blockId);
         }
     }
 
     /**
-     * Returns all blocks that belong to a specific tertiary street (navigationId)
-     * Used for the dropdown that lists blocks inside a selected tertiary street
+     * Delete Organisation
+     *
+     * Deletes an organisation based on its block ID
+     *
+     * @param blockId ID of the block to be deleted
+     * @return Redirects back to the ViewAllOrgs.html page
      */
-    @GetMapping("/tertiary-blocks")
-    @ResponseBody
-    public List<MainStreetSlot> getTertiaryBlocks(@RequestParam Long navigationId) {
-        return blockService.generateTertiaryStreetMap(navigationId);
+    @PostMapping("/organisation/delete")
+    public String deleteOrganisation(@RequestParam("blockId") Long blockId) {
+        blockRepository.deleteOrganisationById(blockId);
+        return "redirect:/ViewAllOrgs";
     }
-
-
-    /**
-     * TERTIARY STREET PAGE FOR MOVING BLOCKS
-     */
-    @GetMapping("/tertiarystreet")
-    public ModelAndView tertiaryStreet(@RequestParam(value = "navigationId", required = false) Long navigationId) {
-        ModelAndView mav = new ModelAndView("tertiarystreet-map");
-
-        // Use provided navigationId or fallback to default
-        Long navId = (navigationId != null) ? navigationId : 1L;
-
-        // Use service method to generate MainStreetSlot objects with BlockDTO inside
-        List<MainStreetSlot> streetMap = blockService.generateTertiaryStreetMap(navId);
-
-        mav.addObject("tertiaryBlocks", streetMap);
-        mav.addObject("navigationId", navId);
-
-        return mav;
-    }
-
-    /**
-     * Dealing with moving tertiary blocks
-     */
-    @PostMapping("/move-tertiary-block")
-    @ResponseBody
-    public ResponseEntity<String> moveTertiaryBlock(@RequestBody MoveRequest req) {
-        System.out.println("DEBUG: moveTertiaryBlock called with navigationId = "
-                + req.getNavigationId()
-                + ", from=" + req.getFrom()
-                + ", to=" + req.getTo()
-                + ", blockName=" + req.getBlockName());
-
-        try {
-            // Call service
-            blockService.moveTertiaryBlock(
-                    req.getFrom(),
-                    req.getTo(),
-                    req.getNavigationId(),
-                    req.getBlockName()
-            );
-
-            String message = req.getBlockName()
-                    + " moved from " + req.getFrom()
-                    + " to " + req.getTo();
-
-            return ResponseEntity.ok(message);
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            e.printStackTrace();  // Log stack trace for debugging
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            e.printStackTrace();  // Log full exception for debugging
-            return ResponseEntity.internalServerError().body("Unexpected error: " + e.getMessage());
-        }
-    }
-
-    @PostMapping("/move-block-cross-street")
-    public ResponseEntity<String> moveBlockCrossStreet(@RequestBody Map<String, Object> body) {
-        try {
-            Long blockId = Long.valueOf(body.get("blockId").toString());
-            String fromStreet = body.get("fromStreet").toString();
-            int fromAddress = Integer.parseInt(body.get("fromAddress").toString());
-            String toStreet = body.get("toStreet").toString();
-            int toAddress = Integer.parseInt(body.get("toAddress").toString());
-            Long navigationId = body.get("navigationId") != null
-                    ? Long.valueOf(body.get("navigationId").toString())
-                    : null;
-            String blockName = body.get("blockName").toString();
-
-            blockService.moveBlockToStreet(blockId, fromStreet, fromAddress, toStreet, toAddress, navigationId, blockName);
-
-            return ResponseEntity.ok("Block " + blockName + " moved to " + toStreet + " address " + toAddress);
-        } catch (Exception e) {
-            return ResponseEntity.status(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(e.getMessage());
-        }
-    }
-
-    @GetMapping("/available-slots")
-    @ResponseBody
-    public List<Map<String, Object>> getAvailableSlots(@RequestParam String street,
-                                                       @RequestParam(required = false) Long navigationId) {
-        List<Map<String, Object>> result = new ArrayList<>();
-
-        switch (street.toUpperCase()) {
-            case "MAIN":
-                blockService.generateMainStreetMap().forEach(slot -> {
-                    if (slot.isValidMove()) {
-                        Map<String, Object> s = new HashMap<>();
-                        s.put("address", slot.getAddress());
-                        result.add(s);
-                    }
-                });
-                break;
-
-            case "SECONDARY":
-                if (navigationId == null) throw new IllegalArgumentException("navigationId is required for Secondary Street");
-                blockService.generateSecondaryStreetMap(navigationId).forEach(slot -> {
-                    if (slot.isValidMove()) {
-                        Map<String, Object> s = new HashMap<>();
-                        s.put("address", slot.getAddress());
-                        result.add(s);
-                    }
-                });
-                break;
-
-            case "TERTIARY":
-                if (navigationId == null) throw new IllegalArgumentException("navigationId is required for Tertiary Street");
-                blockService.generateTertiaryStreetMap(navigationId).forEach(slot -> {
-                    if (slot.isValidMove()) {
-                        Map<String, Object> s = new HashMap<>();
-                        s.put("address", slot.getAddress());
-                        result.add(s);
-                    }
-                });
-                break;
-
-            default:
-                throw new IllegalArgumentException("Unknown street: " + street);
-        }
-
-        return result;
-    }
-
-    @GetMapping("/secondary-streets")
-    @ResponseBody
-    public List<BlockDTO> secondaryStreets() {
-        return blockService.getAllSecondaryStreets();
-    }
-
-    @GetMapping("/tertiary-streets")
-    @ResponseBody
-    public List<BlockDTO> tertiaryStreets() {
-        return blockService.getAllTertiaryStreets();
-    }
-
-    @GetMapping("/secondary-street-slots")
-    @ResponseBody
-    public List<MainStreetSlot> getSecondaryStreetSlots(@RequestParam Long navigationId) {
-        return blockService.generateSecondaryStreetMap(navigationId);
-    }
-
-
-    /**=======================MAIN MOVEBLOCK======================*****/
-    @GetMapping("/move-blocks")
-    public ModelAndView moveBlocksPage(
-            @RequestParam(value = "navigationId", required = false) Long navigationId) {
-
-        ModelAndView mav = new ModelAndView("moveBlocks");
-
-        // MAIN STREET
-        List<MainStreetSlot> mainStreetMap = blockService.generateMainStreetMap();
-        List<BlockModel> mainBlocks = blockService.getMainBlocks();
-
-        // Use default navId if none provided
-        Long navId = (navigationId != null) ? navigationId : 1L;
-
-        // SECONDARY STREET (REAL DATA)
-        List<MainStreetSlot> secondaryBlocks = blockService.generateSecondaryStreetMap(navId);
-
-        List<NavigationBlockModel> secondaryStreets =
-                blockService.getSecondaryBlocksByNavigationId(null)
-                        .stream()
-                        .map(b -> (NavigationBlockModel) b)
-                        .collect(Collectors.toList());
-
-        // TERTIARY STREET - now mirrors secondary street format
-        List<MainStreetSlot> tertiaryBlocks = blockService.generateTertiaryStreetMap(navId);
-
-        List<BlockDTO> tertiaryStreets = blockService.getAllTertiaryStreets(); // for dropdown
-
-        mav.addObject("mainBlocks", mainBlocks);
-        mav.addObject("streetMap", mainStreetMap);
-
-        mav.addObject("secondaryBlocks", secondaryBlocks);
-        mav.addObject("secondaryStreets", secondaryStreets);
-        mav.addObject("navigationId", navId);
-
-        mav.addObject("tertiaryBlocks", tertiaryBlocks); // for grid display
-        mav.addObject("tertiaryStreets", tertiaryStreets); // for dropdown
-
-        return mav;
-    }
-
 
 }
 
