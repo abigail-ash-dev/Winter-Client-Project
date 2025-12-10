@@ -484,32 +484,24 @@ function onTertiaryStreetDestinationChange(navId) {
 /* Show tertiary street grid */
 function showTertiaryStreetGrid(navId) {
     showOnlyGrid("tertiary-street-grid");
-    const container = document.getElementById("tertiary-street-grid");
+    const gridContainer = document.getElementById("tertiary-street-grid");
+    if (!navId) { gridContainer.innerHTML = ""; return; }
 
-    if (!navId) {
-        container.innerHTML = "";
-        return;
-    }
+    // CLEAR everything first
+    gridContainer.innerHTML = '';
 
-    // Clear container and add header + back button + inner grid container
-    container.innerHTML = `
+    gridContainer.innerHTML = `
         <h2>Tertiary Street Grid</h2>
-        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
-        <div class="street-grid" id="tertiary-grid-inner"></div>
+          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
-
-    const gridContainer = document.getElementById("tertiary-grid-inner");
 
     fetch(`/tertiary-blocks?navigationId=${navId}`)
         .then(res => res.json())
         .then(slots => {
-            if (!slots.length) {
-                gridContainer.innerHTML = "<p>No blocks found.</p>";
-                return;
-            }
+            if (!slots.length) { gridContainer.innerHTML += "<p>No blocks found.</p>"; return; }
 
             const lastOccupiedIndex = slots.reduce((last, slot, idx) => slot.block ? idx : last, -1);
-            let html = '';
+            let html = '<div class="street-grid">';
 
             slots.forEach((slot, idx) => {
                 const address = slot.address;
@@ -541,9 +533,9 @@ function showTertiaryStreetGrid(navId) {
                 html += `</div>`;
             });
 
-            gridContainer.innerHTML = html;
-        })
-        .catch(err => console.error("Error rendering tertiary street grid:", err));
+            html += '</div>';
+            gridContainer.innerHTML += html;
+        });
 }
 
 /*==============================================================
