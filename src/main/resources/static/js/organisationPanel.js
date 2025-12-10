@@ -24,38 +24,50 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-/**Fetch and show information panel*/
+/**Fetch and show information panel. In case of a null link or promo block, the entire block (title + info) is hidden*/
 function loadOrganisationPanel(blockId) {
-    //fetch organisation block data from backend
     fetch(`/organisation/${blockId}`)
         .then(response => response.json())
         .then(data => {
-            //Fill user interface with loaded data
-            console.log("Data loaded:", data); // THIS SHOWS FETCHED DATA
+            // Fill user interface with loaded data
+            console.log("Data loaded:", data);
             document.getElementById("panel-title").innerText = data.title || "No Title";
             document.getElementById("panel-description").innerText = data.description || "";
             document.getElementById("panel-infoText").innerText = data.infoText || "";
 
-            //Display promos
+            // Filter promos with actual content
+            const realPromos = (data.promos || []).filter(p => p.text && p.text.trim() !== "");
             const promoDiv = document.getElementById("panel-promos");
             promoDiv.innerHTML = "";
-            (data.promos || []).forEach(p => {
+            realPromos.forEach(p => {
                 promoDiv.innerHTML += `<div class="promo">${p.text}</div>`;
             });
 
-            // Display links
+            // Filter links with valid URL
+            const realLinks = (data.links || []).filter(l => l.url && l.url.trim() !== "");
             const linksDiv = document.getElementById("panel-links");
             linksDiv.innerHTML = "";
-            (data.links || []).forEach(l => {
-                if (l.url) {
-                    const linkText = l.description || l.url; // use description if exists, otherwise use URL
-                    linksDiv.innerHTML += `<strong>${l.linkType}:</strong> <a href="${l.url}" target="_blank">${linkText}</a><br>`;
-                }
+            realLinks.forEach(l => {
+                const linkText = l.description || l.url;
+                linksDiv.innerHTML += `<strong>${l.linkType}:</strong> <a href="${l.url}" target="_blank">${linkText}</a><br>`;
             });
 
-            //Show information panel
+            // Helper function to hide/show sections
+            function toggleSection(sectionId, hasContent) {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.style.display = hasContent ? "block" : "none";
+                }
+            }
+
+            // Show/hide sections based on actual content
+            toggleSection("section-description", data.description && data.description.trim() !== "");
+            toggleSection("section-infoText", data.infoText && data.infoText.trim() !== "");
+            toggleSection("section-promos", realPromos.length > 0);
+            toggleSection("section-links", realLinks.length > 0);
+
+            // Show information panel
             document.getElementById("info-panel").classList.remove("hidden");
         })
-        //Handle errors
         .catch(err => console.error("Error loading panel:", err));
 }
