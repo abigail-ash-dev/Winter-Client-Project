@@ -511,8 +511,12 @@ public class BlockRepository {
     }
 
     /**
-     * Finds full details for an Organisation by its Organisation ID.
-     * Used for the View/Edit pages when coming from the Directory.
+     * Find organisation details by ID
+     *
+     * Return the details of an organisation based on an ID
+     *
+     * @param organisationId ID of the organisation that gets its details returned
+     * @return Organisation Details
      */
     public BlockDTO findOrganisationDetailsById(Long organisationId) {
         String sql = """
@@ -557,7 +561,7 @@ public class BlockRepository {
         try {
             return jdbc.queryForObject(sql, (rs, rowNum) -> {
                 BlockDTO dto = BlockDTO.builder()
-                        .blockId(rs.getLong("organisation_id")) // Keep using Org ID for the view/edit flow
+                        .blockId(rs.getLong("organisation_id"))
                         .title(rs.getString("title"))
                         .description(rs.getString("description"))
                         .infoText(rs.getString("info_text"))
@@ -565,7 +569,6 @@ public class BlockRepository {
                         .blockType("Organisation")
                         .build();
 
-                // Parse JSON arrays for links and promos
                 try {
                     String linksJson = rs.getString("links");
                     if (linksJson != null && !linksJson.equals("null")) {
@@ -587,8 +590,12 @@ public class BlockRepository {
     }
 
     /**
-     * Finds all organisations belonging to a specific Organiser (User).
-     * Used for the Organiser's dashboard view.
+     * Find organisation by Organiser ID
+     *
+     * Retrieves all organisation of a specific organiser
+     *
+     * @param organiserId ID of the organiser that has the organisation
+     * @return All organisations of an organiser
      */
     public List<BlockDTO> findOrganisationsByOrganiserId(Long organiserId) {
         String sql = """

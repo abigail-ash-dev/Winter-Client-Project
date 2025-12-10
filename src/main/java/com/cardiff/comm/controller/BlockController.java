@@ -105,8 +105,12 @@ public class BlockController {
     }
 
     /**
-     * Organiser Dashboard: View My Organisations
-     * URL: /viewOrgBlocks_Organiser
+     * View All Organisation (Organiser Version)
+     *
+     * Retrieves all organisations of an organiser
+     *
+     * @param session Used to get the ID and the Role
+     * @return All Organisation of an organiser
      */
     @GetMapping("/viewOrgBlocks_Organiser")
     public ModelAndView viewOrgBlocksOrganiser(HttpSession session) {
@@ -134,6 +138,14 @@ public class BlockController {
         return mav;
     }
 
+    /**
+     * View organisation
+     *
+     * Shows the organisation details on a page based on the block ID
+     *
+     * @param id Block ID
+     * @return Organisation Details based on an id
+     */
     @GetMapping("/organisation/view/{id}")
     public ModelAndView viewOrganisation(@PathVariable("id") Long id) {
         ModelAndView mav = new ModelAndView("viewOrgDetails");
