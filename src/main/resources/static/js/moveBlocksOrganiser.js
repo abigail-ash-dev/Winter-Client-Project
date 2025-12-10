@@ -159,7 +159,9 @@ async function moveBlockToStreet() {
 
     // Get the navigationId based on destination street
     let navigationId = null;
-    if (streetSelect.value === "SECONDARY") {
+    if (streetSelect.value === "MAIN") {
+        navigationId = window.latestStreetInfo.mainNavId || 1; // fallback if missing
+    } else if (streetSelect.value === "SECONDARY") {
         navigationId = document.getElementById("select-secondary-street")?.value;
         if (!navigationId) {
             console.warn("Secondary street navigationId is missing");
@@ -226,6 +228,8 @@ async function moveBlockToStreet() {
             loadAvailableAddresses();
         }
 
+        // Refresh dropdowns to reflect updated block location
+        populateHiddenDropdowns();
         // Show notification for dropdown move
         showNotification(`Block ${blockName} moved from address ${fromAddress} to address ${addressSelect.value}`);
 
@@ -729,48 +733,77 @@ function populateHiddenDropdowns() {
         selects.toStreet.value = fromStreetValue;
     }
 
-    // ---------- POPULATE FROM ADDRESS ----------
-    // Only fetch if mainNavId or subNavId is set
-    const navIdForAddress = (fromStreetValue === "MAIN") ? mainNavId : subNavId;
-    if (selects.fromAddress && navIdForAddress) {
-        fetch(`/api/blocks/latest-address?navId=${navIdForAddress}`)
-            .then(r => r.text())
-            .then(address => {
-                selects.fromAddress.value = address || "";
-                console.log("Fetched latest fromAddress:", address);
-            })
-            .catch(err => console.error("Failed to fetch latest fromAddress:", err));
-    }
-
-
-    // ---------- POPULATE BLOCK ----------
+    // ---------- POPULATE BLOCK & FROM ADDRESS ----------
     if (selects.block && window.latestStreetInfo.blockName) {
         selects.block.innerHTML = "";
+        const blockSelect = selects.block;
+        const storedBlockId = window.latestStreetInfo.blockId;
 
-        fetch("/api/blocks/latest-id")
-            .then(r => r.text())
-            .then(blockId => {
-                if (!blockId || blockId === "0") {
-                    console.warn("Invalid blockId fetched:", blockId);
-                    return;
-                }
+        // Helper to add option and fill FROM fields
+        const addOptionAndFill = (blockId, address) => {
+            const opt = new Option(window.latestStreetInfo.blockName, blockId);
+            opt.setAttribute("data-address", address || window.latestStreetInfo.address || "");
+            blockSelect.add(opt);
+            blockSelect.value = blockId;
 
-                const opt = new Option(window.latestStreetInfo.blockName, blockId);
-                opt.setAttribute("data-address", window.latestStreetInfo.address || "");
-                selects.block.add(opt);
-                selects.block.value = blockId;
+            // Update latestStreetInfo address if provided
+            if (address) window.latestStreetInfo.address = address;
 
-                fillFromFields(); // auto-fill other FROM fields
+            // Now fill FROM fields safely
+            fillFromFields();
 
-                console.log("Block option loaded:", {
-                    blockName: window.latestStreetInfo.blockName,
-                    blockId,
-                    fromStreet: fromStreetValue,
-                    fromAddress: window.latestStreetInfo.address
+            console.log("Block option loaded:", {
+                blockName: window.latestStreetInfo.blockName,
+                blockId,
+                fromStreet: fromStreetValue,
+                fromAddress: window.latestStreetInfo.address
+            });
+        };
+
+        // Function to fetch latest address based on street type
+        const fetchLatestAddress = () => {
+            const navIdForAddress = (fromStreetValue === "MAIN") ? mainNavId : subNavId;
+            if (!navIdForAddress) return Promise.resolve(""); // nothing to fetch
+
+            return fetch(`/api/blocks/latest-address?navId=${navIdForAddress}`)
+                .then(r => r.ok ? r.text() : "")
+                .catch(err => {
+                    console.error("Failed to fetch latest fromAddress:", err);
+                    return "";
                 });
-            })
-            .catch(err => console.error("Failed to fetch latest block ID:", err));
+        };
+
+        // If storedBlockId exists, use it
+        if (storedBlockId && storedBlockId !== "0") {
+            fetchLatestAddress().then(address => addOptionAndFill(storedBlockId, address));
+        } else {
+            // Otherwise fetch latest block ID first
+            fetch("/api/blocks/latest-id")
+                .then(r => r.ok ? r.text() : "")
+                .then(blockId => {
+                    if (!blockId || blockId === "0") {
+                        console.warn("Invalid blockId fetched from server:", blockId);
+
+                        if (storedBlockId && storedBlockId !== "0") {
+                            console.log("Falling back to stored blockId:", storedBlockId);
+                            fetchLatestAddress().then(address => addOptionAndFill(storedBlockId, address));
+                        } else {
+                            console.error("No valid blockId available at all.");
+                        }
+                        return;
+                    }
+
+                    // Store new blockId
+                    window.latestStreetInfo.blockId = blockId;
+                    localStorage.setItem("latestStreetInfo", JSON.stringify(window.latestStreetInfo));
+
+                    // Fetch latest address and then add option
+                    fetchLatestAddress().then(address => addOptionAndFill(blockId, address));
+                })
+                .catch(err => console.error("Failed to fetch latest block ID:", err));
+        }
     }
+
 
     // ---------- POPULATE SECONDARY / TERTIARY STREETS ----------
     if (window.latestStreetInfo.subStreet) {

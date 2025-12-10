@@ -14,6 +14,7 @@ import com.cardiff.comm.service.BlockService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -578,44 +579,40 @@ public class BlockController {
     public ResponseEntity<String> getLatestBlockId() {
         Optional<String> lastId = blockManagementRepository.retrieveLastInsertId();
 
-        System.out.println("Debug: lastId retrieved from DB -> " + lastId);
+        if (lastId.isEmpty() || "0".equals(lastId.get())) {
+            System.out.println("LAST_INSERT_ID() returned null or 0, using fallback.");
+            Optional<String> fallbackId = blockManagementRepository.getLatestBlockIdFallback();
+            return fallbackId.map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(""));
+        }
 
-        return lastId
-                .map(id -> {
-                    System.out.println("Returning ID: " + id);
-                    return ResponseEntity.ok(id);
-                })
-                .orElseGet(() -> {
-                    System.out.println("No ID found, returning 404");
-                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body("");
-                });
+        return ResponseEntity.ok(lastId.get());
     }
 
     @GetMapping("/api/blocks/latest-address")
     public ResponseEntity<String> getLatestBlockAddress(@RequestParam String navId) {
+
         BlockPositionDTO lastBlock = blockManagementRepository.findLastBlockPosition(navId);
 
         System.out.println("Debug: lastBlock retrieved from DB -> " + lastBlock);
 
-        if (lastBlock != null) {
-            String ns = lastBlock.getNs();              // always non-null
-            String nr = lastBlock.getNr();              // can be null
-            String nl = lastBlock.getNl();              // can be null, but only if NR is null
-
-            // Combine NS, NR, NL safely
-            String latestAddress;
-            if (nr == null) {
-                latestAddress = ns;                     // only NS
-            } else {
-                latestAddress = ns + nr + (nl != null ? nl : "");
-            }
-
-            System.out.println("Returning latest address: " + latestAddress);
-            return ResponseEntity.ok(latestAddress);
-        } else {
+        if (lastBlock == null) {
             System.out.println("No blocks found for navId: " + navId + ", returning empty string");
-            return ResponseEntity.ok(""); // Street is empty
+            return ResponseEntity.ok("");
         }
+
+        StringBuilder address = new StringBuilder();
+        address.append(lastBlock.getNs());
+
+        if (lastBlock.getNr() != null) {
+            address.append(lastBlock.getNr());
+            if (lastBlock.getNl() != null) {
+                address.append(lastBlock.getNl());
+            }
+        }
+
+        System.out.println("Returning latest address: " + address.toString());
+        return ResponseEntity.ok(address.toString());
     }
 
 
