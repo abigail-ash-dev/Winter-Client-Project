@@ -12,13 +12,10 @@ function onFromStreetChange() {
     const tertDropdown = document.getElementById("select-from-tertiary-street");
     const blockSelect = document.getElementById("select-block");
 
-
-    // Reset block dropdown and from inputs
+    // Reset
     blockSelect.innerHTML = '<option value="">--Select Block--</option>';
     document.getElementById("fromStreet").value = "";
     document.getElementById("fromAddress").value = "";
-
-    // Hide all secondary/tertiary dropdowns
     secDropdown.style.display = "none";
     tertDropdown.style.display = "none";
 
@@ -264,6 +261,7 @@ async function moveBlockToStreet() {
     const fromStreetInput = document.getElementById("fromStreet");
     const fromAddressInput = document.getElementById("fromAddress");
 
+
     if (!blockSelect.value || !streetSelect.value || !addressSelect.value) return;
 
     // Get the navigationId based on destination street
@@ -289,6 +287,9 @@ async function moveBlockToStreet() {
         toAddress: addressSelect.value,
         navigationId
     };
+
+    // Debug: log all values before sending
+    console.log("Form values to send:", body);
 
     try {
         const res = await fetch("/move-block-cross-street", {
@@ -359,22 +360,26 @@ function populateMainStreetBlocks() {
 function showMainStreetGrid() {
     showOnlyGrid("main-street-grid");
     const container = document.getElementById("main-street-grid");
+
+    // Clear container
     container.innerHTML = `
         <h2>Main Street Grid</h2>
-        <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
-         <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <a href="/main"><button type="button">Back to Home</button></a>
+        <div class="street-grid" id="main-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
+
+    const gridContainer = document.getElementById("main-grid-inner");
 
     fetch("/main-blocks")
         .then(res => res.json())
         .then(slots => {
             if (!slots.length) {
-                container.innerHTML += "<p>No blocks found.</p>";
+                gridContainer.innerHTML = "<p>No blocks found.</p>";
                 return;
             }
 
             const lastOccupiedIndex = slots.reduce((last, slot, idx) => slot.block ? idx : last, -1);
-            let gridHtml = '<div class="street-grid">';
+            let gridHtml = '';
 
             slots.forEach((slot, idx) => {
                 const address = slot.address;
@@ -405,11 +410,11 @@ function showMainStreetGrid() {
                 gridHtml += '</div>';
             });
 
-            gridHtml += '</div>';
-            container.innerHTML += gridHtml;
+            gridContainer.innerHTML = gridHtml;
         })
         .catch(err => console.error("Error rendering main street grid:", err));
 }
+
 
 /*==============================================================
                     MAIN STREET DRAG & DROP
@@ -565,7 +570,7 @@ function showSecondaryStreetGrid(navId) {
     gridContainer.innerHTML = `
         <h2>Secondary Street Grid</h2>
          <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
-          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+             <a href="/secondary?navigationId=${navId}"><button type="button">Back to Secondary Overview</button></a>
     `;
 
     fetch(`/secondary-blocks?navigationId=${navId}`)
@@ -751,7 +756,7 @@ function showTertiaryStreetGrid(navId) {
     gridContainer.innerHTML = `
         <h2>Tertiary Street Grid</h2>
          <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
-          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+           <a href="/tertiary?navigationId=${navId}"><button type="button">Back to Tertiary Overview</button></a>
     `;
 
     fetch(`/tertiary-blocks?navigationId=${navId}`)
@@ -864,4 +869,9 @@ function loadFromMainStreetDropdown() {
             if (selectedValue) drop.value = selectedValue;
         })
         .catch(err => console.error("Error loading main blocks:", err));
+}
+
+function goBack() {
+    history.back();
+    setTimeout(() => location.reload(), 100);
 }
