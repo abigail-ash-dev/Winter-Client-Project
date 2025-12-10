@@ -93,7 +93,7 @@ public class BlockManagementService {
         String orgId = blockRepository.retrieveLastInsertId().orElseThrow(() -> new BlockCreationException("Failed to retrieve organisation ID"));
 
         executeOrThrow(() -> blockRepository.insertMapBlock("Organisation", navId, null, pos.getNs(), pos.getNr(), pos.getNl(), position, orgId), "insert map block");
-        executeOrThrow(() -> blockRepository.insertPanelContent(title, description, orgId), "insert panel content");
+        executeOrThrow(() -> blockRepository.insertPanelContent(svgData, title, description, orgId), "insert panel content");
         executeOrThrow(() -> blockRepository.insertPanelInfo(address, orgId), "insert panel info");
 
         // selected data INSERT

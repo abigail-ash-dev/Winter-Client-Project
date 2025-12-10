@@ -195,18 +195,19 @@ public class BlockManagementRepository {
     /**
      * Inserts panel content (SVG icon and main text) for an organisation
      *
+     * @param svgData     SVG markup for the block icon
      * @param title       main text title
      * @param description main text content
      * @param orgId       organisation ID
      * @return true if insert succeeds, false otherwise
      */
-    public boolean insertPanelContent(String title, String description, String orgId) {
+    public boolean insertPanelContent(String svgData, String title, String description, String orgId) {
         String sql = """
-                INSERT INTO panel_content (organisation_id, main_text_title, main_text_content)
+                INSERT INTO panel_content (organisation_id, svg_data, main_text_title, main_text_content)
                 VALUES (?, ?, ?, ?)
                 """;
         try {
-            jdbc.update(sql, orgId, title, description);
+            jdbc.update(sql, orgId, svgData, title, description);
             return true;
         } catch (DataAccessException e) {
             return false;
@@ -242,7 +243,10 @@ public class BlockManagementRepository {
      * @return true if insert succeeds, false otherwise
      */
     public boolean insertPanelLink(String type, String content, String orgId) {
-        String sql = "INSERT INTO panel_link (organisation_id, link_type, link_url) VALUES (?, ?, ?)";
+        String sql = """
+                INSERT INTO panel_link (organisation_id, link_type, link_description)
+                VALUES (?, ?, ?)
+                """;
         try {
             jdbc.update(sql, orgId, type, content);
             return true;
@@ -296,7 +300,12 @@ public class BlockManagementRepository {
         int updated = jdbc.update(sql,title, content, orgId);
 
         if (updated == 0) {
-            insertPanelContent(title, content, String.valueOf(orgId));
+            String currentSvg = jdbc.queryForObject(
+                    "SELECT svg_data FROM blocks WHERE id = ?",
+                    String.class,
+                    orgId
+            );
+            insertPanelContent(title, currentSvg, content, String.valueOf(orgId));
         }
     }
 
