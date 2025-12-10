@@ -79,23 +79,63 @@ function syncDestinationDropdowns() {
     const fromSecondary = document.getElementById("select-from-secondary-street").value;
     const fromTertiary = document.getElementById("select-from-tertiary-street").value;
 
-    // Destination dropdowns
     const destStreet = document.getElementById("select-street");
     const destSecondary = document.getElementById("select-secondary-street");
     const destTertiary = document.getElementById("select-tertiary-street");
 
-    if (destStreet) destStreet.value = fromStreet || "";
-    if (destSecondary) destSecondary.value = fromSecondary || "";
-    if (destTertiary) destTertiary.value = fromTertiary || "";
+    if (destStreet) {
+        destStreet.value = fromStreet || "";
+        // Trigger any listener that populates secondary options
+        destStreet.dispatchEvent(new Event("change"));
+    }
 
-    // Still keep them hidden
+    // Mirror secondary after options are populated
+    if (destSecondary) {
+        // Wait for the options to be available
+        setTimeout(() => {
+            if (fromSecondary) {
+                destSecondary.value = fromSecondary;
+                destSecondary.dispatchEvent(new Event("change")); // trigger tertiary population if needed
+            }
+        }, 50); // delay ensures options exist
+    }
+
+    // Mirror tertiary after secondary is populated
+    if (destTertiary) {
+        setTimeout(() => {
+            if (fromTertiary) {
+                destTertiary.value = fromTertiary;
+                destTertiary.dispatchEvent(new Event("change"));
+            }
+        }, 100); // slightly longer to wait for secondary → tertiary population
+    }
+
+    // Keep hidden
     if (destStreet) destStreet.style.display = "none";
     if (destSecondary) destSecondary.style.display = "none";
     if (destTertiary) destTertiary.style.display = "none";
 
-    // Load available addresses for the synced destination
+    // Only display main street grid if MAIN is selected ----
+    const mainGrid = document.getElementById("main-street-grid");
+    if (mainGrid) {
+        if (fromStreet === "MAIN") {
+            mainGrid.style.display = "block"; // show main street grid
+        } else {
+            mainGrid.style.display = "none"; // hide it otherwise
+        }
+    }
+
     loadAvailableAddresses();
+
+    console.log("[SYNC] Mirrored values:", {
+        destStreet: destStreet?.value,
+        destSecondary: destSecondary?.value,
+        destTertiary: destTertiary?.value
+    });
 }
+
+
+
 
 
 /*==============================================================
@@ -248,6 +288,9 @@ async function moveBlockToStreet() {
         navigationId
     };
 
+    // Debug: log all values before sending
+    console.log("Form values to send:", body);
+
     try {
         const res = await fetch("/move-block-cross-street", {
             method: "POST",
@@ -319,6 +362,7 @@ function showMainStreetGrid() {
     const container = document.getElementById("main-street-grid");
     container.innerHTML = `
         <h2>Main Street Grid</h2>
+        <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
          <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
@@ -408,13 +452,13 @@ function dropMain(event) {
                     showMainStreetGrid();
                     loadFromMainStreetDropdown();
 
-                    // ✅ Update the "from" inputs
+                    //  Update the "from" inputs
                     const fromStreetInput = document.getElementById("fromStreet");
                     const fromAddressInput = document.getElementById("fromAddress");
                     if (fromStreetInput) fromStreetInput.value = "MAIN";
                     if (fromAddressInput) fromAddressInput.value = fromAddress;
 
-                    // ✅ Load available addresses explicitly for MAIN
+                    // Load available addresses explicitly for MAIN
                     loadAvailableAddresses("MAIN");
 
                     // Show notification
@@ -521,6 +565,7 @@ function showSecondaryStreetGrid(navId) {
 
     gridContainer.innerHTML = `
         <h2>Secondary Street Grid</h2>
+         <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
           <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
@@ -706,6 +751,7 @@ function showTertiaryStreetGrid(navId) {
 
     gridContainer.innerHTML = `
         <h2>Tertiary Street Grid</h2>
+         <p>Drag and drop a block to a new position in the grid. Only valid positions are allowed. Release the block to move it.</p>
           <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
     `;
 
