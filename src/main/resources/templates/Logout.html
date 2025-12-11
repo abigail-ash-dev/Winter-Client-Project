@@ -84,10 +84,10 @@
         <!-- Title after -->
         <h2 class="after" id="success_logout"> Successfully Logged Out</h2>
         <!-- Text before -->
-        <p id="logout_text" class="before"> Are you sure you want to log out of Community Connect's  </p>
+        <p id="logout_text" class="before"> Are you sure you want to log out of Community Connect's?</p>
         <!-- Text after -->
         <p class="after" id="logout_text2"> You have been successfully logged out, Thank you for using the Community Connect's page </p>
-        <p class="after" id="logout_text3"> You will be redirected to the home page in 5 seconds</p>
+        <p class="after" id="logout_text3"> You will be redirected to the home page shortly.</p>
         <!-- Option buttons before -->
         <div id="logout_buttons" class="before">
             <button type = "button" class = "before" id="CancelButton" onclick="cancel_Logout()">Cancel</button>
@@ -101,7 +101,7 @@
     const before = document.querySelectorAll('.before');
     const after = document.querySelectorAll('.after');
     <!--  Delay in the amount of time before a user is redirected  -->
-    const Seconds = 5
+    const Seconds = 2
     function timeout(){
         window.location.href = "/";
     }
