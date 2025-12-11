@@ -7,7 +7,12 @@
     <link rel="stylesheet" href="/css/BlockEditorStyle.css">
 </head>
 <body>
-<div th:replace="fragments/header-login :: header"></div>
+<!--Role Based Header-->
+<!--The correct header is displayed based on the User Role during this session so the user can only access
+    what their role is allowed to access.-->
+<div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
+<div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
+
 
 <form id="blockEditorForm" class="editor-container" method="post">
     <div class="editor-back-wrapper">

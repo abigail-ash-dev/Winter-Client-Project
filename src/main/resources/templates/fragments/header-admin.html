@@ -3,6 +3,11 @@
 <div th:fragment="header">
 
     <style>
+        html, body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
         .site-header {
             font-family: -apple-system, sans-serif;
             color: #333;
@@ -85,9 +90,8 @@
         <nav class="header_navbar" id="navbar">
             <ul>
                 <li><a th:href="@{/main}">View Map</a></li>
-                <li><a th:href="@{/create_org}">Create Organisations</a></li>
-                <li><a th:href="@{/viewOrgBlocks_Organiser}">Edit Organisations</a></li>
-                <li><a th:href="@{/move-blocks-organiser}">Move Organisations</a></li>
+                <li><a th:href="@{/block-editor}">Create Organisations</a></li>
+                <li><a th:href="@{/move-blocks}">Move Organisations</a></li>
                 <li><a th:href="@{/ViewAllOrgs}">View All Organisations</a></li>
                 <li><a th:href="@{/adminResidentForms}">View Resident's Comments</a></li>
             </ul>
