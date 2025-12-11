@@ -17,6 +17,7 @@ import com.cardiff.comm.repository.BlockRepository;
 import com.cardiff.comm.service.BlockManagementService;
 import com.cardiff.comm.service.BlockMovementService;
 import com.cardiff.comm.service.BlockService;
+import com.cardiff.comm.utils.BlockValidationUtils;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,21 +26,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.*;
-
-
 import java.util.ArrayList;
-import java.util.HashMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -59,6 +54,8 @@ public class BlockController {
 
     private final BlockManagementService blockManagementService;
     private final BlockMovementService blockMovementService;
+
+    private final BlockValidationUtils blockValidation;
 
     /**
      * Main page - Displays Main Street
@@ -194,9 +191,52 @@ public class BlockController {
             RedirectAttributes redirectAttributes,
             HttpSession session
     ) {
+        List<String> allErrors = new ArrayList<>();
+
         String navDescription = (subNavId == null || subNavId.isEmpty())
                 ? navTitle + " category"
                 : "Under " + mainCategory;
+
+        List<String> navErrors = blockValidation.validateNavigationBlock(navTitle, navDescription, navSvgData);
+        if (!navErrors.isEmpty()) {
+            navErrors.forEach(e -> allErrors.add("[Navigation] " + e));
+        }
+
+        // Validate first organisation block
+        List<String> firstOrgErrors = blockValidation.validateOrganisationBlock(
+                firstOrgTitle, firstOrgDescription, firstOrgSvgData, firstOrgAddress,
+                firstOrgInstagram, firstOrgFacebook, firstOrgWeeklyPromo, firstOrgDailyPromo
+        );
+        if (!firstOrgErrors.isEmpty()) {
+            firstOrgErrors.forEach(e -> allErrors.add("[First Organisation] " + e));
+        }
+
+        // Validate second organisation block
+        List<String> secondOrgErrors = blockValidation.validateOrganisationBlock(
+                secondOrgTitle, secondOrgDescription, secondOrgSvgData, secondOrgAddress,
+                secondOrgInstagram, secondOrgFacebook, secondOrgWeeklyPromo, secondOrgDailyPromo
+        );
+        if (!secondOrgErrors.isEmpty()) {
+            secondOrgErrors.forEach(e -> allErrors.add("[Second Organisation] " + e));
+        }
+
+        // Validate navigation ID
+        String currentNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
+        List<String> navIdErrors = blockValidation.validateNavigationId(currentNavId);
+        if (!navIdErrors.isEmpty()) {
+            navIdErrors.forEach(e -> allErrors.add("[Location] " + e));
+        }
+
+        // If there are validation errors, return to the form with error messages
+        if (!allErrors.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessages", allErrors);
+            redirectAttributes.addFlashAttribute("errorMessage", "Validation failed. Please correct the errors below.");
+            return new ModelAndView("redirect:/block-editor");
+        }
+
+        // Sanitize and normalize inputs
+        navTitle = blockValidation.normalizeText(navTitle);
+        navSvgData = navSvgData.trim();
 
         NavigationBlockDTO navDto = NavigationBlockDTO.builder()
                 .title(navTitle)
@@ -204,65 +244,66 @@ public class BlockController {
                 .svgData(navSvgData)
                 .build();
 
-        String currentNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
         String targetId;
         Long userId = (Long) session.getAttribute("userId");
 
         try {
             targetId = blockManagementService.createNavigationBlock(navDto, currentNavId);
-            redirectAttributes.addFlashAttribute("successMessage", "Navigation Block created successfully!");
         } catch (BlockCreationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create navigation block: " + e.getMessage());
             return new ModelAndView("redirect:/block-editor");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred while creating navigation block.");
             return new ModelAndView("redirect:/block-editor");
         }
 
+        // Create first organisation block
         OrganisationBlockDTO firstOrg = OrganisationBlockDTO.builder()
-                .title(firstOrgTitle)
-                .description(firstOrgDescription)
-                .svgData(firstOrgSvgData)
-                .address(firstOrgAddress)
-                .instagram(firstOrgInstagram)
-                .facebook(firstOrgFacebook)
-                .weeklyPromo(firstOrgWeeklyPromo)
-                .dailyPromo(firstOrgDailyPromo)
+                .title(blockValidation.normalizeText(firstOrgTitle))
+                .description(blockValidation.normalizeText(firstOrgDescription))
+                .svgData(firstOrgSvgData.trim())
+                .address(blockValidation.normalizeText(firstOrgAddress))
+                .instagram(firstOrgInstagram != null ? firstOrgInstagram.trim() : null)
+                .facebook(firstOrgFacebook != null ? firstOrgFacebook.trim() : null)
+                .weeklyPromo(firstOrgWeeklyPromo != null ? blockValidation.normalizeText(firstOrgWeeklyPromo) : null)
+                .dailyPromo(firstOrgDailyPromo != null ? blockValidation.normalizeText(firstOrgDailyPromo) : null)
                 .build();
 
         try {
-            blockManagementService.createOrganisationBlock(firstOrg, targetId,userId);
+            blockManagementService.createOrganisationBlock(firstOrg, targetId, userId);
             redirectAttributes.addFlashAttribute("successMessage", "First Organisation Block created successfully!");
         } catch (BlockCreationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create first organisation block: " + e.getMessage());
             return new ModelAndView("redirect:/block-editor");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred while creating first organisation block.");
             return new ModelAndView("redirect:/block-editor");
         }
 
+        // Create second organisation block
         OrganisationBlockDTO secondOrg = OrganisationBlockDTO.builder()
-                .title(secondOrgTitle)
-                .description(secondOrgDescription)
-                .svgData(secondOrgSvgData)
-                .address(secondOrgAddress)
-                .instagram(secondOrgInstagram)
-                .facebook(secondOrgFacebook)
-                .weeklyPromo(secondOrgWeeklyPromo)
-                .dailyPromo(secondOrgDailyPromo)
+                .title(blockValidation.normalizeText(secondOrgTitle))
+                .description(blockValidation.normalizeText(secondOrgDescription))
+                .svgData(secondOrgSvgData.trim())
+                .address(blockValidation.normalizeText(secondOrgAddress))
+                .instagram(secondOrgInstagram != null ? secondOrgInstagram.trim() : null)
+                .facebook(secondOrgFacebook != null ? secondOrgFacebook.trim() : null)
+                .weeklyPromo(secondOrgWeeklyPromo != null ? blockValidation.normalizeText(secondOrgWeeklyPromo) : null)
+                .dailyPromo(secondOrgDailyPromo != null ? blockValidation.normalizeText(secondOrgDailyPromo) : null)
                 .build();
 
         try {
             blockManagementService.createOrganisationBlock(secondOrg, targetId, userId);
             redirectAttributes.addFlashAttribute("successMessage", "Second Organisation Block created successfully!");
         } catch (BlockCreationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create second organisation block: " + e.getMessage());
             return new ModelAndView("redirect:/block-editor");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred while creating second organisation block.");
             return new ModelAndView("redirect:/block-editor");
         }
 
+        redirectAttributes.addFlashAttribute("successMessage", "All blocks created successfully!");
         return new ModelAndView("redirect:/main");
     }
 
@@ -285,28 +326,50 @@ public class BlockController {
             RedirectAttributes redirectAttributes,
             HttpSession session
     ) {
-        OrganisationBlockDTO orgData = OrganisationBlockDTO.builder()
-                .title(title)
-                .description(description)
-                .svgData(svgData)
-                .address(address)
-                .instagram(instagram)
-                .facebook(facebook)
-                .weeklyPromo(weeklyPromo)
-                .dailyPromo(dailyPromo)
-                .build();
+        List<String> allErrors = new ArrayList<>();
 
+        List<String> orgErrors = blockValidation.validateOrganisationBlock(
+                title, description, svgData, address,
+                instagram, facebook, weeklyPromo, dailyPromo
+        );
+        allErrors.addAll(orgErrors);
+
+        // Validate navigation ID
         String finalNavId = (subNavId == null || subNavId.isEmpty()) ? mainNavId : subNavId;
         Long userId = (Long) session.getAttribute("userId");
 
+        List<String> navIdErrors = blockValidation.validateNavigationId(finalNavId);
+        if (!navIdErrors.isEmpty()) {
+            navIdErrors.forEach(e -> allErrors.add("[Location] " + e));
+        }
+
+        // If there are validation errors, return to the form with error messages
+        if (!allErrors.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessages", allErrors);
+            redirectAttributes.addFlashAttribute("errorMessage", "Validation failed. Please correct the errors below.");
+            return new ModelAndView("redirect:/block-editor");
+        }
+
+        // Sanitize and normalize inputs
+        OrganisationBlockDTO orgData = OrganisationBlockDTO.builder()
+                .title(blockValidation.normalizeText(title))
+                .description(blockValidation.normalizeText(description))
+                .svgData(svgData.trim())
+                .address(blockValidation.normalizeText(address))
+                .instagram(instagram != null ? instagram.trim() : null)
+                .facebook(facebook != null ? facebook.trim() : null)
+                .weeklyPromo(weeklyPromo != null ? blockValidation.normalizeText(weeklyPromo) : null)
+                .dailyPromo(dailyPromo != null ? blockValidation.normalizeText(dailyPromo) : null)
+                .build();
+
         try {
             blockManagementService.createOrganisationBlock(orgData, finalNavId,userId);
-            redirectAttributes.addFlashAttribute("successMessage", "Block created successfully!");
+            redirectAttributes.addFlashAttribute("successMessage", "Organisation block created successfully!");
         } catch (BlockCreationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create block: " + e.getMessage());
             return new ModelAndView("redirect:/block-editor");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred");
+            redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred.");
             return new ModelAndView("redirect:/block-editor");
         }
 

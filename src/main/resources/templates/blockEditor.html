@@ -5,6 +5,50 @@
     <title>Block Editor</title>
     <link rel="stylesheet" href="/css/DefaultStyle.css">
     <link rel="stylesheet" href="/css/BlockEditorStyle.css">
+    <style>
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px auto;
+            max-width: 800px;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            border: 1px solid #22c55e;
+            color: #166534;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .alert-icon {
+            font-size: 18px;
+        }
+
+        .error-list {
+            margin: 8px 0 0 0;
+            padding-left: 24px;
+        }
+
+        .error-list li {
+            margin-bottom: 4px;
+        }
+
+        .form-hints p {
+            margin: 4px 0;
+        }
+    </style>
 </head>
 <body>
 <!--Role Based Header-->
@@ -13,6 +57,23 @@
 <div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
 <div th:if="${role == 'ADMIN'}" th:replace="fragments/header-admin :: header"></div>
 
+
+<!-- Server-side validation error display -->
+<div th:if="${errorMessage}" class="alert alert-error">
+    <div class="alert-header">
+        <span class="alert-icon">⚠️</span>
+        <strong th:text="${errorMessage}">Error</strong>
+    </div>
+    <ul th:if="${errorMessages}" class="error-list">
+        <li th:each="error : ${errorMessages}" th:text="${error}"></li>
+    </ul>
+</div>
+
+<!-- Success message display -->
+<div th:if="${successMessage}" class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <span th:text="${successMessage}">Success</span>
+</div>
 
 <form id="blockEditorForm" class="editor-container" method="post">
     <div class="editor-back-wrapper">
@@ -90,5 +151,6 @@
     window.hierarchyList = /*[[${hierarchyList}]]*/ [];
 </script>
 <script src="/js/blockEditor.js"></script>
+<script src="/js/blockValidation.js"></script>
 </body>
 </html>
