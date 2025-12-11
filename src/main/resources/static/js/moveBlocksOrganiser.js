@@ -350,7 +350,7 @@ async function moveBlockToStreet() {
     const fromAddressInput = document.getElementById("fromAddress");
     const addressError = document.getElementById("address-error");
 
-    // Clear previous error
+     // Clear previous error
     addressError.style.display = "none";
     addressSelect.style.borderColor = "";
 
@@ -361,11 +361,6 @@ async function moveBlockToStreet() {
         addressSelect.style.borderColor = "red";
         addressSelect.focus();
         return; // Stop the function
-    }
-
-    if (!blockSelect.value || !streetSelect.value || !addressSelect.value) {
-        console.warn("One or more required fields are empty.");
-        return;
     }
 
     // Get the navigationId based on destination street
