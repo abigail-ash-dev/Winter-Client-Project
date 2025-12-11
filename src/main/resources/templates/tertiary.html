@@ -56,11 +56,13 @@
                     <g id="sign" transform="translate(235, 180)">
                         <rect x="-5" y="0" width="10" height="80" fill="#8B5A2B" stroke="#5D4037" stroke-width="1"/>
 
-                        <rect x="-48" y="10" width="96" height="30" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"
+                        <rect x="-53" y="10" width="110" height="30" fill="#CDB38B" stroke="#8B5A2B" stroke-width="2"
                               rx="3" ry="3"/>
 
-                        <text x="0" y="30" font-family="serif" font-size="16" fill="#3E2723" text-anchor="middle"
-                              font-weight="bold" th:text="${labelBlock.displayName}">Main Street
+                        <text x="3" y="30" font-family="serif" fill="#3E2723" text-anchor="middle" font-weight="bold"
+                              th:text="${labelBlock.displayName}"
+                              th:font-size="${#strings.length(labelBlock.displayName) <= 10 ? '18' : '14'}">
+                            Main Street
                         </text>
                     </g>
                 </svg>
