@@ -44,12 +44,12 @@ function loadOrganisationPanel(blockId) {
             });
 
             // Filter links with valid URL
-            const realLinks = (data.links || []).filter(l => l.url && l.url.trim() !== "");
+            const realLinks = (data.links || []).filter(l => l.description && l.description.trim() !== "");
             const linksDiv = document.getElementById("panel-links");
             linksDiv.innerHTML = "";
             realLinks.forEach(l => {
                 const linkText = l.description || l.url;
-                linksDiv.innerHTML += `<strong>${l.linkType}:</strong> <a href="${l.url}" target="_blank">${linkText}</a><br>`;
+                linksDiv.innerHTML += `<strong>${l.linkType}:</strong> <a href="${l.description}" target="_blank">${linkText}</a><br>`;
             });
 
             // Helper function to hide/show sections
