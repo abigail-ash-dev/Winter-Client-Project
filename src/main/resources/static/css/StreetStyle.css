@@ -75,7 +75,7 @@ body::after {
     display: flex;
     flex-direction: row;
     gap: 3rem;
-    padding: 3rem 3rem 2rem 3rem;
+    padding: 3rem 3rem 2rem 0rem;
     position: relative;
     z-index: 10;
     align-items: flex-end;
