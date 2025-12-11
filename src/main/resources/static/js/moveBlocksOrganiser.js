@@ -468,7 +468,7 @@ function showMainStreetGrid() {
     // Clear container
     container.innerHTML = `
         <h2>Main Street Grid</h2>
-        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <a href="/main"><button type="button">Back to Home</button></a>
         <div class="street-grid" id="main-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
 
@@ -542,7 +542,7 @@ function showSecondaryStreetGrid(navId) {
     // Clear container and add header + back button + inner grid container
     container.innerHTML = `
         <h2>Secondary Street Grid</h2>
-        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+        <a href="/secondary?navigationId=${navId}"><button type="button">Back to Secondary Overview</button></a>
         <div class="street-grid" id="secondary-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
 
@@ -618,7 +618,7 @@ function showTertiaryStreetGrid(navId) {
     // Clear container and add header + back button + inner grid container
     container.innerHTML = `
         <h2>Tertiary Street Grid</h2>
-        <button type="button" class="editor-back-btn" onclick="history.back()">← Back</button>
+         <a href="/tertiary?navigationId=${navId}"><button type="button">Back to Tertiary Overview</button></a>
         <div class="street-grid" id="tertiary-grid-inner" style="display: flex; flex-wrap: nowrap; overflow-x: auto;"></div>
     `;
 
