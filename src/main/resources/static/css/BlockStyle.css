@@ -1,3 +1,7 @@
+.street a{
+    text-decoration: none;
+}
+
 .block {
     text-align: center;
     transition: all 0.3s ease;
@@ -25,6 +29,8 @@
     font-weight: bold;
     font-size: 1.1rem;
     text-align: center;
+    color: black;
+    text-decoration: none;
 }
 
 .first-block {
