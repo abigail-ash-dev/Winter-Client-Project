@@ -1,0 +1,141 @@
+.street a{
+    text-decoration: none;
+}
+
+.block {
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    cursor: pointer;
+    width: 240px;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.block svg {
+    transition: transform 0.2s;
+}
+
+.block:hover svg {
+    transform: scale(1.05);
+}
+
+.block-name {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-align: center;
+    color: black;
+    text-decoration: none;
+}
+
+.first-block {
+    cursor: default;
+}
+/*.special-block svg circle {*/
+/*    fill: #4CAF50;        !* green background *!*/
+/*    stroke: #2e7d32;      !* dark green border *!*/
+/*    stroke-width: 4;*/
+/*}*/
+
+/*.special-block svg path {*/
+/*    fill: white;          !* the white symbol inside the circle *!*/
+/*}*/
+
+/*.special-block svg text {*/
+/*    fill: white;*/
+/*    font-size: 16px;*/
+/*    font-weight: bold;*/
+/*}*/
+
+.special-block .block-name {
+    margin-top: 10px;
+    font-weight: bold;
+    text-align: center;
+    color: #2e7d32;       /* dark green text */
+}
+.info-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 380px;
+    height: 100%;
+    background: #fff;
+    padding: 100px 25px 30px 25px;
+    box-shadow: -3px 0 10px rgba(0,0,0,0.2);
+    overflow-y: auto;
+    z-index: 1000;
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.55;
+}
+
+.hidden {
+    display: none;
+}
+
+.section-title {
+    margin-top: 25px;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    border-left: 4px solid black;
+    padding-left: 8px;
+    color: black;
+}
+
+.info-panel h2 {
+    text-align: center;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: 700;
+    border-bottom: 3px solid #222;
+}
+
+.info-panel p {
+    margin-bottom: 15px;
+    font-size: 15px;
+    color: #444;
+}
+
+#panel-description,
+#panel-infoText {
+    background: #E5E4E2;
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+#panel-promos .promo {
+    background: #E5E4E2;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+#panel-links {
+    margin-top: 15px;
+    padding: 12px;
+    background: #E5E4E2;
+    border-radius: 6px;
+}
+
+#panel-links strong {
+    display: inline-block;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+#close-panel {
+    float: right;
+    font-size: 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #000;
+    padding: 5px;
+}

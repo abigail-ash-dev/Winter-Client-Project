@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title> Log-out</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+</head>
+<style>
+    html{
+        font-family: "Courier New", Courier, monospace;
+    }
+    .before{
+        display: block ;
+    }
+    .after{
+        display: none;
+    }
+    #outercontainer{
+        padding-top: 10%;
+        padding-left: 25%;
+        padding-right: 25%;
+        align-items: center;
+        text-align: center;
+    }
+    #container{
+        background-color: white;
+        opacity: 0.9;
+        border: white;
+        border-radius: 8px;
+    }
+    #logo{
+        margin-top: 20px;
+        width: 30%;
+        height: 40%;
+    }
+    #CancelButton, #LogoutButton{
+        width: 40%;
+        margin-bottom: 20px;
+        padding: 15px 20px;
+        font-size: 15px;
+        font-weight: 550;
+        outline: none;
+        cursor: pointer;
+        border-radius: 3px;
+
+    }
+    #CancelButton{
+        background-color: lightgreen;
+        border-color: lightgreen;
+    }
+    #LogoutButton{
+        background-color: red;
+        color: white;
+        border-color: red;
+    }
+    #logout_buttons{
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin-top: 20px;
+    }
+    #success_logout{
+        color: green;
+    }
+    #logout_text,#logout_text2, #logout_text3{
+        font-size: 20px;
+        font-weight: 400;
+    }
+</style>
+<body>
+
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
+<!--Logging out confirmation-->
+<div id="outercontainer">
+    <div id = "container">
+        <img th:src="@{/images/logo.png}" alt="Community Connect Logo" id = "logo" />
+        <!-- Title before -->
+        <h2 class="before"> Logging out</h2>
+        <!-- Title after -->
+        <h2 class="after" id="success_logout"> Successfully Logged Out</h2>
+        <!-- Text before -->
+        <p id="logout_text" class="before"> Are you sure you want to log out of Community Connect's?</p>
+        <!-- Text after -->
+        <p class="after" id="logout_text2"> You have been successfully logged out, Thank you for using the Community Connect's page </p>
+        <p class="after" id="logout_text3"> You will be redirected to the home page shortly.</p>
+        <!-- Option buttons before -->
+        <div id="logout_buttons" class="before">
+            <button type = "button" class = "before" id="CancelButton" onclick="cancel_Logout()">Cancel</button>
+            <button type = "button" class = "before" id ="LogoutButton" onclick="confirm_Logout()">Logout</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+<script>
+    const before = document.querySelectorAll('.before');
+    const after = document.querySelectorAll('.after');
+    <!--  Delay in the amount of time before a user is redirected  -->
+    const Seconds = 2
+    function timeout(){
+        window.location.href = "/";
+    }
+    // Function to go back to where the user came from
+    function cancel_Logout() {
+        history.back()
+    }
+    // Function to hide the options before and to show you have been successfully logged out
+    // and redirected to the home page
+    function confirm_Logout(){
+        before.forEach(element => {element.style.display = "none" });
+        after.forEach(element => {element.style.display = "block"});
+        setTimeout(timeout, Seconds*1000)
+    }
+</script>

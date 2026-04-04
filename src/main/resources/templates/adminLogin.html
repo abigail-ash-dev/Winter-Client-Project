@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/css/BackgroundDecorateStyle.css">
+    <link rel="stylesheet" href="/css/StreetStyle.css">
+    <link rel="stylesheet" href="/css/AdminLogin.css">
+</head>
+<body>
+<!-- Navigation Area to other Login Pages -->
+<div th:replace="fragments/header-login :: header"></div>
+<!-- Decorations -->
+<div class="sky-decoration-container">
+    <div th:replace="fragments/bg-sun :: bg-sun"></div>
+    <div th:replace="fragments/bg-clouds :: bg-clouds"></div>
+</div>
+<!-- Administrator Login Form -->
+<form action="/AdminCodeSubmission" method="post" th:object="${adminlogin}" id="organiserLoginForm">
+    <div id="formcontainer">
+        <h2 id="organiserLogInHeader"> Local Administrator Login</h2>
+        <label name="AdminUserName">
+            <input type="text"  class="organiser_input-fields" placeholder="Enter your Administrator Username" required="required" th:field="*{organiser_username} " maxlength="100"/>
+            <div th:errors="*{organiser_username}" th:if="${#fields.hasErrors('organiser_username')}">Username Error</div>
+        </label><br>
+        <label name="AdminAccess_code">
+            <input type="password"  class="organiser_input-fields" placeholder="Enter your Administrator Access Code" required="required" th:field="*{organiser_access_code} " maxlength="20"/>
+            <div th:errors="*{organiser_access_code}" th:if="${#fields.hasErrors('organiser_access_code')}">Access Code Error</div>
+        </label><br>
+        <!-- Button for showing the Access Code -->
+        <div class="show_organiser_code">
+            <input type="checkbox" onclick="showFunction()">
+            <label>Show Access Code</label>
+        </div>
+        <br>
+        <button type="submit" id="login_submit_button">Log in</button>
+    </div>
+</form>
+</body>
+<script>
+
+    //Function to show the Access Code to the user by changing it from a password to a text type when clicking
+    // the check-box (and vice-vera)
+    function showFunction(){
+        var input = document.getElementById("organiser_access_code")
+        if (input.type === "password") {
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+</script>
+</html>

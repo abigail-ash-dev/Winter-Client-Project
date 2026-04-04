@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Move Blocks</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/moveBlocks.css">
+    <link rel="stylesheet" href="/css/DefaultStyle.css">
+
+</head>
+
+<body>
+
+<!-- Header Fragment -->
+<div th:if="${role == 'ORGANISER'}" th:replace="fragments/header-organiser :: header"></div>
+
+<main class="container">
+
+    <!-- FLEX WRAPPER FOR FORM + NOTIFICATION-->
+    <div class="flex-wrapper">
+
+        <!-- ---------------- Move Block Form ---------------- -->
+        <div class="move-block-form">
+
+            <!-- TITLE + BACK BUTTON -->
+            <div class="editor-back-wrapper">
+                <h1 class="editor-title">Manage a Block</h1>
+                <a href="/main"><button type="button">Back to Home</button></a>
+            </div>
+
+            <!-- Description -->
+            <p>Select a source street and block, then choose a destination street and address.</p>
+
+            <!-- Hidden Inputs for tracking selections -->
+            <input type="hidden" id="fromStreet">
+            <input type="hidden" id="fromAddress">
+            <input type="hidden" id="navigationId">
+
+            <select id="select-from-street" style="display:none;"></select>
+            <select id="select-from-secondary-street" style="display:none;"></select>
+            <select id="select-from-tertiary-street" style="display:none;"></select>
+            <select id="select-block" style="display:none;"></select>
+            <select id="select-street" style="display:none;"></select>
+            <select id="select-secondary-street" style="display:none;"></select>
+            <select id="select-tertiary-street" style="display:none;"></select>
+
+           <!-- Available Address Selection -->
+            <label>Available Slot:</label>
+            <select id="select-address">
+                <option value="">--Select Address--</option>
+            </select>
+            <!-- Error message placeholder -->
+            <div id="address-error" style="color: red; font-size: 0.9em; margin-top: 5px; display: none;"></div>
+
+            <!-- Submit Button -->
+            <button type="button" onclick="moveBlockToStreet()">Move Block</button>
+
+        </div> <!-- end of move-block-form -->
+
+        <!-- ---------------- Notification Box ---------------- -->
+        <div class="notification-container" id="notification-container">
+            <h1 class="notification-title">ALERT: ADDRESS CHANGES</h1>
+            <ul class="notification-list" id="notification-list">
+                <!-- JS will inject notifications here -->
+            </ul>
+        </div>
+
+    </div> <!-- end of flex-wrapper -->
+
+    <!-- ---------------- Street Grids Container ---------------- -->
+    <div id="street-grids-container" style="position: relative; min-height: 200px;">
+        <div id="main-street-grid" class="street-wrapper"></div>
+        <div id="secondary-street-grid" class="street-wrapper"></div>
+        <div id="tertiary-street-grid" class="street-wrapper"></div>
+    </div>
+
+</main>
+
+<!-- Scripts -->
+<script th:src="@{/js/notification.js}"></script>
+<script th:src="@{/js/moveBlocksOrganiser.js}"></script>
+
+<script th:inline="javascript">
+    window.mainBlocks = /*[[${mainBlocks}]]*/ [];
+    window.secondaryBlocks = /*[[${secondaryBlocks}]]*/ [];
+    window.tertiaryBlocks = /*[[${tertiaryBlocks}]]*/ [];
+
+    // Call after all relevant data is set
+    document.addEventListener("DOMContentLoaded", function () {
+        const storedInfo = localStorage.getItem('latestStreetInfo');
+        if (storedInfo) {
+            window.latestStreetInfo = JSON.parse(storedInfo);
+            console.log("Latest street info:", window.latestStreetInfo);
+
+            // Populate hidden dropdowns
+            if (typeof populateHiddenDropdowns === "function") {
+                populateHiddenDropdowns();
+            }
+
+            // Log the populated dropdowns
+            const hiddenDropdowns = [
+                "select-from-street",
+                "select-from-secondary-street",
+                "select-from-tertiary-street",
+                "select-block",
+                "select-street",
+                "select-secondary-street",
+                "select-tertiary-street"
+            ];
+
+            hiddenDropdowns.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const values = Array.from(select.options).map(opt => ({
+                    value: opt.value,
+                    text: opt.text,
+                    selected: opt.selected
+                }));
+                console.log(`Dropdown "${id}":`, values);
+            });
+
+        } else {
+            console.warn("No stored street info found.");
+        }
+    });
+</script>
+
+</body>
+</html>

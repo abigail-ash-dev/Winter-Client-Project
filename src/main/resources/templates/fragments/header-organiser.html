@@ -1,0 +1,109 @@
+<!--Organiser Header-->
+<!--Only available to users with role "Organiser"-->
+<div th:fragment="header">
+
+    <style>
+        html, body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        .site-header {
+            font-family: -apple-system, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 5%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .header_logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .header_logo img {
+            height: 75px;
+            width: auto;
+            display: block;
+        }
+
+        .header_navbar ul {
+            list-style: none;
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .header_navbar a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 650;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .header_navbar a:hover {
+            color: #000;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header_bttn {
+            padding: 0.6rem 1.4rem;
+            background-color: #111;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .header_bttn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+
+    <!--  If the session role is "Organiser" show the header  -->
+    <header class="site-header" th:if="${session.role == 'ORGANISER'}">
+
+        <!--  Logo  -->
+        <a th:href="@{/main}" class="header_logo">
+            <img th:src="@{/images/logo.png}" alt="Community Connect Logo" />
+        </a>
+
+        <!--  Navigation Links  -->
+        <nav class="header_navbar" id="navbar">
+            <ul>
+                <li><a th:href="@{/main}">View Map</a></li>
+                <li><a th:href="@{/block-editor}">Create Organisation</a></li>
+                <li><a th:href="@{/viewOrgBlocks_Organiser}">View/Edit Organisation Details</a></li>
+                <li><a th:href="@{/move-blocks-organiser}">Move Organisation</a></li>
+
+            </ul>
+        </nav>
+
+        <!--  Logout Button  -->
+        <div class="header-right" style="display:flex; align-items:center; gap:1.5rem;">
+            <div class="header-actions">
+                <a th:href="@{/logout}" class="header_bttn">Logout</a>
+            </div>
+        </div>
+
+    </header>
+
+</div>
