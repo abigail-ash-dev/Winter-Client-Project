@@ -9,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class OriginalLoginRespositoryTest {
 
+
     @Mock
     private JdbcTemplate jdbc;
 
@@ -25,9 +27,9 @@ public class OriginalLoginRespositoryTest {
     private LoginRepository loginRepository;
 
     @Test
-    @DisplayName("checkOrgAccessCode: should return when a username and the accesscode match")
-    void checkOrgAccessCode_Success(){
-        String username = "Org1";
+    @DisplayName("checkUserAccessCode:  accesscode match")
+    void checkUserAccessCode_Success(){
+        String username = "MainOrg";
         String accessCode = "Org12345";
 
         when(jdbc.queryForObject(anyString(),eq(Integer.class),eq(username),eq(accessCode))).thenReturn(1);
