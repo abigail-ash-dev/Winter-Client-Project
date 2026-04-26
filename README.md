@@ -6,7 +6,7 @@
 | **[Hanseul](https://git.cardiff.ac.uk/c25020419)**| [Main Street Label Block](https://git.cardiff.ac.uk/c25090804/team-5-community-communication-broadcast-system/-/issues/3) |
 | **[Kelly](https://git.cardiff.ac.uk/c25090804)**| [Category Block -> Secondary Street Navigation](https://git.cardiff.ac.uk/c25090804/team-5-community-communication-broadcast-system/-/issues/13) |
 | **[Marina](https://git.cardiff.ac.uk/c25015946)**| [Non-Navigational Main Street Label](https://git.cardiff.ac.uk/c25090804/team-5-community-communication-broadcast-system/-/issues/4) |
-| **[Maxine](https://git.cardiff.ac.uk/d21010909)**| [Organisation Block -> Info Panel (Main Street)](https://git.cardiff.ac.uk/c25090804/team-5-community-communication-broadcast-system/-/issues/5) |
+| **[Abigail](https://git.cardiff.ac.uk/d21010909)**| [Organisation Block -> Info Panel (Main Street)](https://git.cardiff.ac.uk/c25090804/team-5-community-communication-broadcast-system/-/issues/5) |
 
 ### 📋 Proposal 
 <details>
